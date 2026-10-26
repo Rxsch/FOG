@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.SceneManagement;
 
 public class WeepingAngel : MonoBehaviour
 {
@@ -8,7 +9,12 @@ public class WeepingAngel : MonoBehaviour
     public Camera playerCam;
     public float speed = 4f;
 
+    [Header("Death")]
+    public string deathSceneName = "DeathScene";
+    public float catchDistance = 1.5f;
+
     Renderer rend;
+    bool hasCaughtPlayer = false;
 
     void Start()
     {
@@ -19,17 +25,28 @@ public class WeepingAngel : MonoBehaviour
 
     void Update()
     {
+        if (hasCaughtPlayer) return;
+
+        // Check if the angel reached the player
+        Vector3 toPlayer = player.position - transform.position;
+        toPlayer.y = 0f;
+        if (toPlayer.magnitude <= catchDistance)
+        {
+            CatchPlayer();
+            return;
+        }
+
         Plane[] planes = GeometryUtility.CalculateFrustumPlanes(playerCam);
         bool inView = GeometryUtility.TestPlanesAABB(planes, rend.bounds);
         Vector3 c = rend.bounds.center;
         Vector3 e = rend.bounds.extents;
         Vector3[] points =
         {
-            c,                                  // middle
-            c + Vector3.up * e.y * 0.9f,        // head
-            c - Vector3.up * e.y * 0.9f,        // feet
-            c + playerCam.transform.right * e.x * 0.9f,  // right side
-            c - playerCam.transform.right * e.x * 0.9f   // left side
+            c,                                           
+            c + Vector3.up * e.y * 0.9f,
+            c - Vector3.up * e.y * 0.9f,
+            c + playerCam.transform.right * e.x * 0.9f,
+            c - playerCam.transform.right * e.x * 0.9f
         };
 
         bool canSeeAnyPart = false;
@@ -58,5 +75,19 @@ public class WeepingAngel : MonoBehaviour
             ai.speed = speed;
             ai.SetDestination(player.position);
         }
+    }
+
+    void CatchPlayer()
+    {
+        hasCaughtPlayer = true;
+
+        ai.isStopped = true;
+        ai.velocity = Vector3.zero;
+
+        // Free the mouse so the death scene's buttons (e.g. Retry) can be clicked
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+
+        SceneManager.LoadScene(deathSceneName);
     }
 }
