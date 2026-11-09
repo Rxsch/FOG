@@ -346,6 +346,13 @@ PrefabInstance:
       propertyPath: m_Name
       value: Arli
       objectReference: {fileID: 0}
+<<<<<<< Updated upstream
+=======
+    - target: {fileID: 6762261151972836315, guid: d8e0daec0b767d3459213ac7f2ea01ba, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+>>>>>>> Stashed changes
     m_RemovedComponents:
     - {fileID: 6783353490471226635, guid: d8e0daec0b767d3459213ac7f2ea01ba, type: 3}
     m_RemovedGameObjects: []
@@ -674,6 +681,13 @@ PrefabInstance:
       propertyPath: m_Name
       value: Aileen
       objectReference: {fileID: 0}
+<<<<<<< Updated upstream
+=======
+    - target: {fileID: 6762261151972836315, guid: d8e0daec0b767d3459213ac7f2ea01ba, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+>>>>>>> Stashed changes
     m_RemovedComponents:
     - {fileID: 6783353490471226635, guid: d8e0daec0b767d3459213ac7f2ea01ba, type: 3}
     m_RemovedGameObjects: []
@@ -4464,6 +4478,13 @@ PrefabInstance:
       propertyPath: m_Name
       value: Polina
       objectReference: {fileID: 0}
+<<<<<<< Updated upstream
+=======
+    - target: {fileID: 6762261151972836315, guid: d8e0daec0b767d3459213ac7f2ea01ba, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+>>>>>>> Stashed changes
     m_RemovedComponents:
     - {fileID: 6783353490471226635, guid: d8e0daec0b767d3459213ac7f2ea01ba, type: 3}
     m_RemovedGameObjects: []
@@ -4888,7 +4909,11 @@ MonoBehaviour:
   m_OverrideVoxelSize: 0
   m_VoxelSize: 0.16666667
   m_MinRegionArea: 2
+<<<<<<< Updated upstream
   m_NavMeshData: {fileID: 23800000, guid: 56e8ec899538962dfa7345d7424be44a, type: 2}
+=======
+  m_NavMeshData: {fileID: 23800000, guid: b8b622743b9a395d294297d1715a3325, type: 2}
+>>>>>>> Stashed changes
   m_BuildHeightMesh: 1
 --- !u!4 &1377276688
 Transform:
@@ -5236,6 +5261,13 @@ PrefabInstance:
       propertyPath: m_Name
       value: Dariana
       objectReference: {fileID: 0}
+<<<<<<< Updated upstream
+=======
+    - target: {fileID: 6762261151972836315, guid: d8e0daec0b767d3459213ac7f2ea01ba, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+>>>>>>> Stashed changes
     m_RemovedComponents:
     - {fileID: 6783353490471226635, guid: d8e0daec0b767d3459213ac7f2ea01ba, type: 3}
     m_RemovedGameObjects: []
