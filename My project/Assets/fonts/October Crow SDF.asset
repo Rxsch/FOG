@@ -860,6 +860,26 @@ MonoBehaviour:
     m_Y: 111
     m_Width: 82
     m_Height: 912
+  - m_X: 306
+    m_Y: 207
+    m_Width: 717
+    m_Height: 816
+  - m_X: 306
+    m_Y: 203
+    m_Width: 278
+    m_Height: 820
+  - m_X: 405
+    m_Y: 202
+    m_Width: 179
+    m_Height: 821
+  - m_X: 647
+    m_Y: 111
+    m_Width: 376
+    m_Height: 912
+  - m_X: 647
+    m_Y: 97
+    m_Width: 15
+    m_Height: 926
   m_FontFeatureTable:
     m_MultipleSubstitutionRecords: []
     m_LigatureSubstitutionRecords: []
