@@ -2886,8 +2886,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 967948085}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -28.8517, y: -0.01118, z: 17.0402}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -28.851704, y: -0.01118, z: 17.0402}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -5032,7 +5032,7 @@ MonoBehaviour:
   m_OverrideVoxelSize: 0
   m_VoxelSize: 0.16666667
   m_MinRegionArea: 2
-  m_NavMeshData: {fileID: 23800000, guid: 6c8b338fea5c127498050897c11866c9, type: 2}
+  m_NavMeshData: {fileID: 23800000, guid: 876992d18988d6a738b3b3ca8ccbfe94, type: 2}
   m_BuildHeightMesh: 1
 --- !u!4 &1377276688
 Transform:
@@ -8606,6 +8606,63 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
+--- !u!1001 &5408209912678705665
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 530326077879087003, guid: dca3a5e17a6153e7094453260d2ad84c, type: 3}
+      propertyPath: m_Name
+      value: CarnivalPuzzle2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3035905505832788319, guid: dca3a5e17a6153e7094453260d2ad84c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 37.24023
+      objectReference: {fileID: 0}
+    - target: {fileID: 3035905505832788319, guid: dca3a5e17a6153e7094453260d2ad84c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3035905505832788319, guid: dca3a5e17a6153e7094453260d2ad84c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 88.89452
+      objectReference: {fileID: 0}
+    - target: {fileID: 3035905505832788319, guid: dca3a5e17a6153e7094453260d2ad84c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3035905505832788319, guid: dca3a5e17a6153e7094453260d2ad84c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3035905505832788319, guid: dca3a5e17a6153e7094453260d2ad84c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3035905505832788319, guid: dca3a5e17a6153e7094453260d2ad84c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3035905505832788319, guid: dca3a5e17a6153e7094453260d2ad84c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3035905505832788319, guid: dca3a5e17a6153e7094453260d2ad84c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3035905505832788319, guid: dca3a5e17a6153e7094453260d2ad84c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: dca3a5e17a6153e7094453260d2ad84c, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -8624,3 +8681,4 @@ SceneRoots:
   - {fileID: 101263549}
   - {fileID: 1474942131}
   - {fileID: 967948086}
+  - {fileID: 5408209912678705665}
