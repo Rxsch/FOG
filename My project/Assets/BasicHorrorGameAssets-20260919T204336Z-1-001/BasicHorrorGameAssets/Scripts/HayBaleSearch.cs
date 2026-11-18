@@ -19,8 +19,8 @@ public class HayBaleSearch : MonoBehaviour
             searchCollider = gameObject.AddComponent<BoxCollider>();
         }
         searchCollider.isTrigger = true;
-        searchCollider.center = new Vector3(0f, 0.45f, 0f);
-        searchCollider.size = new Vector3(1.8f, 1.1f, 1.5f);
+        searchCollider.center = new Vector3(0f, 0.65f, 0f);
+        searchCollider.size = new Vector3(3.4f, 2.8f, 2.2f);
 
         Rigidbody body = GetComponent<Rigidbody>();
         if (body == null)
@@ -37,8 +37,8 @@ public class HayBaleSearch : MonoBehaviour
         }
         goldGlow.type = LightType.Point;
         goldGlow.color = new Color(1f, 0.65f, 0.12f);
-        goldGlow.intensity = 1.8f;
-        goldGlow.range = 3.5f;
+        goldGlow.intensity = 2.2f;
+        goldGlow.range = 5.5f;
         goldGlow.shadows = LightShadows.None;
         goldGlow.enabled = false;
     }
