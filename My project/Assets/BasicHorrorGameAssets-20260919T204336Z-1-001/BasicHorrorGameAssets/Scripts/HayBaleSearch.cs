@@ -13,16 +13,28 @@ public class HayBaleSearch : MonoBehaviour
 
     void Awake()
     {
-        searchCollider = gameObject.AddComponent<BoxCollider>();
+        searchCollider = GetComponent<BoxCollider>();
+        if (searchCollider == null)
+        {
+            searchCollider = gameObject.AddComponent<BoxCollider>();
+        }
         searchCollider.isTrigger = true;
         searchCollider.center = new Vector3(0f, 0.45f, 0f);
         searchCollider.size = new Vector3(1.8f, 1.1f, 1.5f);
 
-        Rigidbody body = gameObject.AddComponent<Rigidbody>();
+        Rigidbody body = GetComponent<Rigidbody>();
+        if (body == null)
+        {
+            body = gameObject.AddComponent<Rigidbody>();
+        }
         body.isKinematic = true;
         body.useGravity = false;
 
-        goldGlow = gameObject.AddComponent<Light>();
+        goldGlow = GetComponent<Light>();
+        if (goldGlow == null)
+        {
+            goldGlow = gameObject.AddComponent<Light>();
+        }
         goldGlow.type = LightType.Point;
         goldGlow.color = new Color(1f, 0.65f, 0.12f);
         goldGlow.intensity = 1.8f;
