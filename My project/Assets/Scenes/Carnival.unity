@@ -6193,9 +6193,45 @@ PrefabInstance:
       propertyPath: m_LocalScale.y
       value: 1.4
       objectReference: {fileID: 0}
+    - target: {fileID: 8267259686021793949, guid: 0c9baa53cf9cdb34db34cc531f786a0d, type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8268540449901846097, guid: 0c9baa53cf9cdb34db34cc531f786a0d, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 8268540449901846108, guid: 0c9baa53cf9cdb34db34cc531f786a0d, type: 3}
       propertyPath: m_LocalScale.y
       value: 1.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 8268540449901846109, guid: 0c9baa53cf9cdb34db34cc531f786a0d, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 36d4ba51f131f468a96a7276cd3e07dd, type: 2}
+    - target: {fileID: 8268540449901846109, guid: 0c9baa53cf9cdb34db34cc531f786a0d, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 9d4591601ce69427cb02f00b1aba02c9, type: 2}
+    - target: {fileID: 8268540449901846109, guid: 0c9baa53cf9cdb34db34cc531f786a0d, type: 3}
+      propertyPath: 'm_Materials.Array.data[4]'
+      value: 
+      objectReference: {fileID: 2100000, guid: cfb5a16c25446461b8d3d026d0042145, type: 2}
+    - target: {fileID: 8268540449901846109, guid: 0c9baa53cf9cdb34db34cc531f786a0d, type: 3}
+      propertyPath: 'm_Materials.Array.data[5]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 559bc67836b2f494b905e930edd9db48, type: 2}
+    - target: {fileID: 8268540449901846109, guid: 0c9baa53cf9cdb34db34cc531f786a0d, type: 3}
+      propertyPath: 'm_Materials.Array.data[6]'
+      value: 
+      objectReference: {fileID: 2100000, guid: c804e4326bad84a9db0773d62d9ddca9, type: 2}
+    - target: {fileID: 8268540449901846109, guid: 0c9baa53cf9cdb34db34cc531f786a0d, type: 3}
+      propertyPath: 'm_Materials.Array.data[7]'
+      value: 
+      objectReference: {fileID: 2100000, guid: c0950ad4022214501bfe675d9dd7c590, type: 2}
+    - target: {fileID: 8268540449901846111, guid: 0c9baa53cf9cdb34db34cc531f786a0d, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8419915502722966062, guid: 0c9baa53cf9cdb34db34cc531f786a0d, type: 3}
       propertyPath: m_LocalScale.y
