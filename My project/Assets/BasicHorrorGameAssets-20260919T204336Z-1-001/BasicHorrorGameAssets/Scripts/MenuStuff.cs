@@ -28,4 +28,15 @@ public class MenuStuff : MonoBehaviour
         Application.Quit();
 #endif
     }
+    
+    // DeathScene buttons
+    public void RetryCarnivalPuzzle2()
+    {
+        SceneManager.LoadScene("Carnival_Puzzle2");
+    }
+
+    public void GoToMainMenu()
+    {
+        SceneManager.LoadScene("mainMenu");
+    }
 }
