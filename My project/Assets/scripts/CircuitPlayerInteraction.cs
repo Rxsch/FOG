@@ -16,11 +16,23 @@ public class CircuitPlayerInteractor : MonoBehaviour
 
             if (Physics.Raycast(ray, out RaycastHit hit, interactionDistance))
             {
-                CircuitButton button = hit.collider.GetComponent<CircuitButton>();
+                // Normal circuit buttons
+                CircuitButton circuitButton =
+                    hit.collider.GetComponent<CircuitButton>();
 
-                if (button != null)
+                if (circuitButton != null)
                 {
-                    button.Press();
+                    circuitButton.Press();
+                    return;
+                }
+
+                // Reset button
+                PuzzleResetButton resetButton =
+                    hit.collider.GetComponent<PuzzleResetButton>();
+
+                if (resetButton != null)
+                {
+                    resetButton.Press();
                 }
             }
         }

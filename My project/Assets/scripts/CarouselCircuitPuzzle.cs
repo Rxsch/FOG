@@ -81,4 +81,21 @@ public class CarouselCircuitPuzzle : MonoBehaviour
 
         Debug.Log("CAROUSEL PUZZLE SOLVED!");
     }
+
+    public void ResetPuzzle()
+{
+    states[0] = false;
+    states[1] = true;
+    states[2] = true;
+
+    states[3] = true;
+    states[4] = false;
+    states[5] = true;
+
+    states[6] = true;
+    states[7] = true;
+    states[8] = false;
+
+    UpdateVisuals();
+}
 }
