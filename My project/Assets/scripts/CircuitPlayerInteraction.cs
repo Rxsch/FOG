@@ -5,36 +5,50 @@ public class CircuitPlayerInteractor : MonoBehaviour
     public Camera playerCamera;
     public float interactionDistance = 3f;
 
+    // Existing hand icon from HUD
+    public GameObject grabCrosshair;
+
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.E))
+        bool lookingAtInteractable = false;
+
+        Ray ray = new Ray(
+            playerCamera.transform.position,
+            playerCamera.transform.forward
+        );
+
+        if (Physics.Raycast(ray, out RaycastHit hit, interactionDistance))
         {
-            Ray ray = new Ray(
-                playerCamera.transform.position,
-                playerCamera.transform.forward
-            );
+            CircuitButton circuitButton =
+                hit.collider.GetComponent<CircuitButton>();
 
-            if (Physics.Raycast(ray, out RaycastHit hit, interactionDistance))
+            PuzzleResetButton resetButton =
+                hit.collider.GetComponent<PuzzleResetButton>();
+
+            // Show hand if looking at either type of button
+            if (circuitButton != null || resetButton != null)
             {
-                // Normal circuit buttons
-                CircuitButton circuitButton =
-                    hit.collider.GetComponent<CircuitButton>();
+                lookingAtInteractable = true;
+            }
 
+            // Press E
+            if (Input.GetKeyDown(KeyCode.E))
+            {
                 if (circuitButton != null)
                 {
                     circuitButton.Press();
-                    return;
                 }
-
-                // Reset button
-                PuzzleResetButton resetButton =
-                    hit.collider.GetComponent<PuzzleResetButton>();
-
-                if (resetButton != null)
+                else if (resetButton != null)
                 {
                     resetButton.Press();
                 }
             }
+        }
+
+        // Turn hand icon on/off
+        if (grabCrosshair != null)
+        {
+            grabCrosshair.SetActive(lookingAtInteractable);
         }
     }
 }

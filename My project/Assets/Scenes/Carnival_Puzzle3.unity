@@ -880,6 +880,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 681555802086542351, guid: 9d67b926db6cfc94ea15c1f452042c17, type: 3}
   m_PrefabInstance: {fileID: 2023838670}
   m_PrefabAsset: {fileID: 0}
+--- !u!95 &285413955 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 8267259686021793949, guid: 0c9baa53cf9cdb34db34cc531f786a0d, type: 3}
+  m_PrefabInstance: {fileID: 1864365503}
+  m_PrefabAsset: {fileID: 0}
 --- !u!136 &289855772
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -1005,37 +1010,6 @@ CapsuleCollider:
   m_Height: 3
   m_Direction: 1
   m_Center: {x: -0.7554224, y: 4.593249, z: -0.000011559811}
---- !u!1 &353007809
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 7963467495055046120, guid: fd688a27e643206f4b53125e2f6e1a39, type: 3}
-  m_PrefabInstance: {fileID: 1814225312693235654}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 353007810}
-  m_Layer: 0
-  m_Name: CarnivalPuzzle3
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &353007810
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 7322145286537710397, guid: fd688a27e643206f4b53125e2f6e1a39, type: 3}
-  m_PrefabInstance: {fileID: 1814225312693235654}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 353007809}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 37.24023, y: -0, z: 88.89452}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &359637497
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3729,6 +3703,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 967948086}
+  - component: {fileID: 967948087}
   m_Layer: 0
   m_Name: Usables
   m_TagString: Untagged
@@ -3756,6 +3731,21 @@ Transform:
   - {fileID: 62687699}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &967948087
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 967948085}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ad736ec39dc04a729bd2ef6b8c1d5a42, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CarnivalTicketManager
+  requiredTickets: 3
+  doorUnlockObject: {fileID: 0}
+  ticketManager: {fileID: 0}
 --- !u!136 &970996151
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -4483,6 +4473,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CircuitPlayerInteractor
   playerCamera: {fileID: 2125823740}
   interactionDistance: 3
+  grabCrosshair: {fileID: 492890641}
 --- !u!1 &1108656660
 GameObject:
   m_ObjectHideFlags: 0
@@ -7574,6 +7565,13 @@ MonoBehaviour:
   - {fileID: 438029907}
   onMaterial: {fileID: 2100000, guid: 0540da51facd24aa7aaa0cfa47c86f21, type: 2}
   offMaterial: {fileID: 2100000, guid: 1cbffcef713ef421b9eabd8988464449, type: 2}
+  carouselAnimator: {fileID: 285413955}
+  horse1Material: {fileID: 2100000, guid: cfb5a16c25446461b8d3d026d0042145, type: 2}
+  horse2Material: {fileID: 2100000, guid: 559bc67836b2f494b905e930edd9db48, type: 2}
+  horse3Material: {fileID: 2100000, guid: c804e4326bad84a9db0773d62d9ddca9, type: 2}
+  horse4Material: {fileID: 2100000, guid: c0950ad4022214501bfe675d9dd7c590, type: 2}
+  midTrimMaterial: {fileID: 2100000, guid: 9d4591601ce69427cb02f00b1aba02c9, type: 2}
+  ticketManager: {fileID: 967948087}
   states: 000000000000000000
 --- !u!64 &1742050564
 MeshCollider:
@@ -8644,7 +8642,7 @@ PrefabInstance:
     m_RemovedGameObjects: []
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 2770254122644458414, guid: 0c9baa53cf9cdb34db34cc531f786a0d, type: 3}
-      insertIndex: -1
+      insertIndex: 1
       addedObject: {fileID: 359637498}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 8268540449901846111, guid: 0c9baa53cf9cdb34db34cc531f786a0d, type: 3}

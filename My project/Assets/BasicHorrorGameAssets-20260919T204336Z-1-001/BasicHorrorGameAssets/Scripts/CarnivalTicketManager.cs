@@ -9,6 +9,10 @@ public class CarnivalTicketManager : MonoBehaviour
     private string statusMessage;
     private float statusMessageUntil;
 
+    public CarnivalTicketManager ticketManager;
+
+    private bool ticketAwarded = false;
+
     void Start()
     {
         ticketsCollected = 0;
