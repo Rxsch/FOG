@@ -151,6 +151,12 @@ public class CarouselCircuitPuzzle : MonoBehaviour
         // Stop horses
         SetHorseSpeeds(0f, 0f, 0f, 0f);
 
+        // Turn off carousel lights
+        if (midTrimMaterial != null)
+        {
+            midTrimMaterial.SetFloat("_Use_Emissive", 0f);
+        }
+
         UpdateVisuals();
     }
 }
