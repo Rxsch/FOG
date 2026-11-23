@@ -9,30 +9,44 @@ public class PuzzleManager : MonoBehaviour
 
     [Header("Setup")]
     public TorchStand[] stands;
-    public int[] correctOrder = { 1, 2, 3, 4 };   // torch IDs in the correct order
+    public int[] correctOrder = { 1, 2, 3, 4 };
 
     [Header("Fail fade")]
-    public float failFadeTime = 4f;   // seconds from "all lit" to darkness
-    public Light[] sceneLights;       // optional
+    public float failFadeTime = 4f;
+    public float darkHoldTime = 2.5f;
+    public float recoverTime = 3f;
+    public float fogDarkMultiplier = 2f;
+    public Light[] sceneLights;
+
+    [Header("Blackout overlay")]
+    public CanvasGroup blackout;
+    public float maxBlackout = 0.92f;   // 1 = fully black
 
     [Header("Events (story content plugs in here)")]
-    public UnityEvent onTorchLit;     // every press, no hint about correctness
-    public UnityEvent onFail;         // play the memory hint here
-    public UnityEvent onSolved;       // open the door here
+    public UnityEvent onTorchLit;
+    public UnityEvent onFail;           // fires at the darkest moment
+    public UnityEvent onSolved;
 
     List<int> attempt = new List<int>();
     bool busy, solved;
     float[] sceneLightBase;
     Color baseAmbient;
+    float baseFogDensity;
+    float baseReflection;
 
     void Awake() { Instance = this; }
 
     void Start()
     {
         baseAmbient = RenderSettings.ambientLight;
+        baseFogDensity = RenderSettings.fogDensity;
+        baseReflection = RenderSettings.reflectionIntensity;
+
         sceneLightBase = new float[sceneLights.Length];
         for (int i = 0; i < sceneLights.Length; i++)
             sceneLightBase[i] = sceneLights[i].intensity;
+
+        if (blackout != null) blackout.alpha = 0f;
     }
 
     public void OnTorchPressed(TorchStand stand)
@@ -68,20 +82,32 @@ public class PuzzleManager : MonoBehaviour
     IEnumerator FailRoutine()
     {
         busy = true;
+
         float t = 0f;
         while (t < failFadeTime)
         {
             t += Time.deltaTime;
-            float b = 1f - (t / failFadeTime);
-            ApplyBrightness(b, true);
+            ApplyBrightness(1f - Mathf.Clamp01(t / failFadeTime), true);
             yield return null;
         }
 
         foreach (var s in stands) s.SetLit(false);
         attempt.Clear();
+        ApplyBrightness(0f, false);
+        onFail.Invoke();
+
+        yield return new WaitForSeconds(darkHoldTime);
+
+        t = 0f;
+        while (t < recoverTime)
+        {
+            t += Time.deltaTime;
+            ApplyBrightness(Mathf.Clamp01(t / recoverTime), false);
+            yield return null;
+        }
+
         ApplyBrightness(1f, false);
         busy = false;
-        onFail.Invoke();
     }
 
     void ApplyBrightness(float b, bool flicker)
@@ -93,5 +119,10 @@ public class PuzzleManager : MonoBehaviour
             sceneLights[i].intensity = sceneLightBase[i] * b;
 
         RenderSettings.ambientLight = baseAmbient * b;
+        RenderSettings.reflectionIntensity = baseReflection * b;
+        RenderSettings.fogDensity = baseFogDensity * Mathf.Lerp(fogDarkMultiplier, 1f, b);
+
+        if (blackout != null)
+            blackout.alpha = (1f - b) * maxBlackout;
     }
 }
