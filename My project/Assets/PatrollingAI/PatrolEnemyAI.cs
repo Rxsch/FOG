@@ -1,6 +1,11 @@
 using UnityEngine;
 using UnityEngine.AI;
 
+/// <summary>
+/// Patrolling enemy with a vision cone.
+/// Patrol -> (sees player) -> Chase -> (loses player) -> Investigate last seen spot -> Patrol
+/// Requires: a baked NavMesh, a NavMeshAgent on this object, and the player tagged "Player".
+/// </summary>
 [RequireComponent(typeof(NavMeshAgent))]
 public class PatrolEnemyAI : MonoBehaviour
 {
@@ -12,21 +17,25 @@ public class PatrolEnemyAI : MonoBehaviour
     [Tooltip("Where the enemy 'sees' from. Use an empty child at head height. Defaults to this transform.")]
     public Transform eyes;
 
+    public enum PatrolMode { RoamTowardPlayer, PatrolPoints }
+
     [Header("Patrol")]
+    [Tooltip("RoamTowardPlayer: wanders toward the player's general area (no points needed).\nPatrolPoints: walks the points below.")]
+    public PatrolMode patrolMode = PatrolMode.RoamTowardPlayer;
     public Transform[] patrolPoints;
     public float patrolSpeed = 2f;
     public float waitAtPointTime = 1.5f;
     public bool randomPatrolOrder = false;
-    [Tooltip("If no patrol points are set, he wanders to random spots within this distance.")]
-    public float wanderRadius = 20f;
 
-    [Header("Hunt (roam near the player)")]
-    [Tooltip("If on, he always roams around the player's general area instead of using patrol points.")]
-    public bool huntPlayerArea = true;
-    [Tooltip("How close to the player his random spots are. Smaller = he finds you faster.")]
-    public float huntRadius = 12f;
-    [Tooltip("Seconds before he picks a new spot near the player, even if he hasn't reached the last one.")]
-    public float huntRefreshTime = 8f;
+    [Header("Roam Toward Player (only used in RoamTowardPlayer mode)")]
+    [Tooltip("How far from the player's REAL position each guess can land. Bigger = vaguer sense of direction.")]
+    public float guessRadius = 12f;
+    [Tooltip("Each new guess gets this much more accurate, so the enemy slowly closes in.")]
+    public float guessShrinkPerPick = 1.5f;
+    [Tooltip("The guess never gets more accurate than this (so it never walks straight to the player).")]
+    public float minGuessRadius = 4f;
+    [Tooltip("Pick a fresh guess at least this often, even if the enemy hasn't reached the last one (the player moves).")]
+    public float repickInterval = 8f;
 
     [Header("Vision Cone")]
     public float viewDistance = 15f;
@@ -42,11 +51,29 @@ public class PatrolEnemyAI : MonoBehaviour
     public float loseSightGraceTime = 0.5f;
 
     [Header("Attack")]
-    public float attackRange = 2f;
-    [Tooltip("Seconds between attacks.")]
+    [Tooltip("How close the enemy must be to hit the player.")]
+    public float attackRange = 1.8f;
+    [Tooltip("Seconds between attacks. Gives the player a chance to run after the first hit.")]
     public float attackCooldown = 1.5f;
-    [Tooltip("How long he stands still while the attack animation plays.")]
-    public float attackDuration = 1f;
+    [Tooltip("Animator that plays the attack animation. Its clip needs a 'DealHit' Animation Event on the impact frame.")]
+    public Animator animator;
+    public string attackTrigger = "Attack";
+    [Tooltip("Float parameter set to the enemy's current movement speed (drives walking <-> run).")]
+    public string speedParameter = "Speed";
+    [Tooltip("Safety net: if no 'EndAttack' event fires, the enemy can move again after this many seconds.")]
+    public float maxAttackDuration = 1.5f;
+
+    [Header("Attack Sound")]
+    public AudioSource audioSource;
+    [Tooltip("Played when the attack animation starts. Add several to pick one at random.")]
+    public AudioClip[] attackSounds;
+    [Tooltip("Optional: played when the hit actually lands on the player.")]
+    public AudioClip hitSound;
+    [Range(0f, 1f)] public float attackVolume = 1f;
+    [Tooltip("Small random pitch change so repeated swings don't sound identical.")]
+    [Range(0f, 0.3f)] public float pitchVariation = 0.1f;
+    [Tooltip("Turn OFF if you'd rather trigger the sound with a 'PlayAttackSound' Animation Event instead.")]
+    public bool playSoundOnAttackStart = true;
 
     [Header("Investigate")]
     public float investigateSpeed = 3f;
@@ -60,29 +87,31 @@ public class PatrolEnemyAI : MonoBehaviour
     public State CurrentState { get; private set; } = State.Patrol;
 
     NavMeshAgent agent;
-    Animator animator;
     int patrolIndex;
     float waitTimer;
-    float huntTimer;
     float searchTimer;
     float lastSeenTime;
-    float lastAttackTime = -999f;
     Vector3 lastSeenPosition;
     bool canSeePlayer;
+    float nextAttackTime;
+    bool isAttacking;
+    float attackStartTime;
+    float currentGuessRadius;
+    float nextRoamPickTime;
+    PlayerHealth playerHealth;
 
     void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
-        animator = GetComponentInChildren<Animator>();
-        if (animator == null) Debug.LogWarning(name + ": no Animator found on this object or its children.");
-
         if (eyes == null) eyes = transform;
         if (player == null)
         {
             GameObject p = GameObject.FindGameObjectWithTag("Player");
             if (p != null) player = p.transform;
-            else Debug.LogWarning(name + ": no object tagged 'Player' found.");
         }
+        if (player != null) playerHealth = player.GetComponentInParent<PlayerHealth>();
+        if (animator == null) animator = GetComponentInChildren<Animator>();
+        if (audioSource == null) audioSource = GetComponent<AudioSource>();
     }
 
     void Start()
@@ -92,7 +121,8 @@ public class PatrolEnemyAI : MonoBehaviour
 
     void Update()
     {
-        if (animator != null) animator.SetFloat("Speed", agent.velocity.magnitude);
+        // Safety net: never stay stuck "attacking" (e.g. if the state changed mid-swing).
+        if (isAttacking && Time.time - attackStartTime >= maxAttackDuration) isAttacking = false;
 
         canSeePlayer = CheckVision();
         if (canSeePlayer)
@@ -107,6 +137,10 @@ public class PatrolEnemyAI : MonoBehaviour
             case State.Chase:       UpdateChase();       break;
             case State.Investigate: UpdateInvestigate(); break;
         }
+
+        // Send the real movement speed to the Animator (walking below 4, run above 4).
+        if (animator != null && !string.IsNullOrEmpty(speedParameter))
+            animator.SetFloat(speedParameter, agent.velocity.magnitude, 0.1f, Time.deltaTime);
     }
 
     // ---------------- VISION ----------------
@@ -131,8 +165,6 @@ public class PatrolEnemyAI : MonoBehaviour
         // 3. Line of sight not blocked?
         if (Physics.Raycast(eyePos, toPlayer.normalized, out RaycastHit hit, distance, obstacleMask, QueryTriggerInteraction.Ignore))
         {
-            // Ignore hits on the enemy's own body.
-            if (hit.transform.IsChildOf(transform)) return true;
             // If the ray hits something that isn't the player, sight is blocked.
             if (!hit.transform.IsChildOf(player) && hit.transform != player) return false;
         }
@@ -148,19 +180,19 @@ public class PatrolEnemyAI : MonoBehaviour
         agent.speed = patrolSpeed;
         agent.isStopped = false;
         waitTimer = 0f;
-        if (huntPlayerArea && player != null)
+
+        if (patrolMode == PatrolMode.RoamTowardPlayer)
         {
-            PickHuntSpot();
+            currentGuessRadius = guessRadius;   // start vague again after each chase
+            PickRoamTarget();
+            return;
         }
-        else if (patrolPoints != null && patrolPoints.Length > 0)
+
+        if (patrolPoints != null && patrolPoints.Length > 0)
         {
             // Resume from the nearest point instead of walking back across the map.
             patrolIndex = NearestPatrolIndex();
             agent.SetDestination(patrolPoints[patrolIndex].position);
-        }
-        else
-        {
-            agent.SetDestination(RandomNavPoint(transform.position, wanderRadius));
         }
     }
 
@@ -168,34 +200,13 @@ public class PatrolEnemyAI : MonoBehaviour
     {
         if (canSeePlayer) { EnterChase(); return; }
 
-        // Hunt mode: keep roaming around the player's general area.
-        if (huntPlayerArea && player != null)
+        if (patrolMode == PatrolMode.RoamTowardPlayer)
         {
-            huntTimer += Time.deltaTime;
-            if (ReachedDestination())
-            {
-                waitTimer += Time.deltaTime;
-                if (waitTimer >= waitAtPointTime) PickHuntSpot();
-            }
-            // The player keeps moving, so update the target every so often.
-            if (huntTimer >= huntRefreshTime) PickHuntSpot();
+            UpdateRoam();
             return;
         }
 
-        // No patrol points set: wander around randomly instead.
-        if (patrolPoints == null || patrolPoints.Length == 0)
-        {
-            if (ReachedDestination())
-            {
-                waitTimer += Time.deltaTime;
-                if (waitTimer >= waitAtPointTime)
-                {
-                    waitTimer = 0f;
-                    agent.SetDestination(RandomNavPoint(transform.position, wanderRadius));
-                }
-            }
-            return;
-        }
+        if (patrolPoints == null || patrolPoints.Length == 0) return;
 
         if (ReachedDestination())
         {
@@ -211,13 +222,50 @@ public class PatrolEnemyAI : MonoBehaviour
         }
     }
 
+    void UpdateRoam()
+    {
+        if (Time.time >= nextRoamPickTime) { PickRoamTarget(); return; }
+
+        if (ReachedDestination())
+        {
+            waitTimer += Time.deltaTime;
+            if (waitTimer >= waitAtPointTime) PickRoamTarget();
+        }
+    }
+
+    /// <summary>
+    /// Picks a random walkable spot somewhere around the player. The enemy knows the
+    /// general area, not the exact position, and the guess tightens a little each time.
+    /// </summary>
+    void PickRoamTarget()
+    {
+        waitTimer = 0f;
+        if (player == null) return;
+
+        for (int attempt = 0; attempt < 5; attempt++)
+        {
+            Vector2 offset = Random.insideUnitCircle * currentGuessRadius;
+            Vector3 guess = player.position + new Vector3(offset.x, 0f, offset.y);
+
+            if (NavMesh.SamplePosition(guess, out NavMeshHit hit, currentGuessRadius, NavMesh.AllAreas))
+            {
+                agent.SetDestination(hit.position);
+                currentGuessRadius = Mathf.Max(minGuessRadius, currentGuessRadius - guessShrinkPerPick);
+                nextRoamPickTime = Time.time + repickInterval;
+                return;
+            }
+        }
+
+        // Nothing walkable found near the guesses; try again shortly.
+        nextRoamPickTime = Time.time + 0.5f;
+    }
+
     int NearestPatrolIndex()
     {
         int best = 0;
         float bestDist = float.MaxValue;
         for (int i = 0; i < patrolPoints.Length; i++)
         {
-            if (patrolPoints[i] == null) continue;
             float d = (patrolPoints[i].position - transform.position).sqrMagnitude;
             if (d < bestDist) { bestDist = d; best = i; }
         }
@@ -235,18 +283,23 @@ public class PatrolEnemyAI : MonoBehaviour
 
     void UpdateChase()
     {
-        // Still finishing an attack: stand still and wait.
-        if (Time.time - lastAttackTime < attackDuration) return;
-        agent.isStopped = false;
+        if (playerHealth != null && playerHealth.IsDead) { agent.isStopped = true; return; }
 
-        // Close enough to the player? Attack.
-        if (canSeePlayer && player != null &&
-            Vector3.Distance(transform.position, player.position) <= attackRange &&
-            Time.time - lastAttackTime >= attackCooldown)
+        // Close enough to attack?
+        float distToPlayer = Vector3.Distance(transform.position, player.position);
+        if (canSeePlayer && distToPlayer <= attackRange)
         {
-            Attack();
+            agent.isStopped = true;
+            FacePlayer();
+            if (!isAttacking && Time.time >= nextAttackTime)
+                StartAttack();
             return;
         }
+
+        // Safety net in case the EndAttack event is missing.
+        if (isAttacking && Time.time - attackStartTime >= maxAttackDuration) isAttacking = false;
+        if (isAttacking) return;      // finish the swing before moving again
+        agent.isStopped = false;
 
         bool withinGrace = Time.time - lastSeenTime <= loseSightGraceTime;
 
@@ -263,19 +316,62 @@ public class PatrolEnemyAI : MonoBehaviour
         }
     }
 
-    void Attack()
+    void StartAttack()
     {
-        lastAttackTime = Time.time;
-        agent.isStopped = true;
-        agent.velocity = Vector3.zero;
+        isAttacking = true;
+        attackStartTime = Time.time;
+        nextAttackTime = Time.time + attackCooldown;
 
-        // Turn to face the player (without tilting up or down).
-        Vector3 lookTarget = new Vector3(player.position.x, transform.position.y, player.position.z);
-        transform.LookAt(lookTarget);
+        if (animator != null && !string.IsNullOrEmpty(attackTrigger))
+            animator.SetTrigger(attackTrigger);
+        else
+            Debug.LogWarning("PatrolEnemyAI: No Animator assigned, so DealHit will never be called.");
 
-        if (animator != null) animator.SetTrigger("Attack");
+        if (playSoundOnAttackStart) PlayAttackSound();
+    }
 
-        // Later: damage the player or trigger a jumpscare here.
+    // ---------------- ANIMATION EVENTS ----------------
+    // Add these as Animation Events on the attack clip. The Animator must be on the SAME
+    // GameObject as this script; if it's on a child model, add EnemyAnimationEvents to that child.
+
+    /// <summary>Animation Event: put on the impact frame of the attack clip.</summary>
+    public void DealHit()
+    {
+        // Only land the hit if the player is still in range (they can dodge by backing off).
+        if (player == null) return;
+        if (Vector3.Distance(transform.position, player.position) > attackRange + 0.3f) return;
+
+        if (playerHealth != null)
+        {
+            playerHealth.TakeHit();
+            if (hitSound != null && audioSource != null) audioSource.PlayOneShot(hitSound, attackVolume);
+        }
+        else Debug.LogWarning("PatrolEnemyAI: Player has no PlayerHealth component.");
+    }
+
+    /// <summary>Animation Event (optional): put on the last frame so the enemy can move again right away.</summary>
+    public void EndAttack()
+    {
+        isAttacking = false;
+    }
+
+    /// <summary>Plays a random attack sound. Can also be used as an Animation Event.</summary>
+    public void PlayAttackSound()
+    {
+        if (audioSource == null || attackSounds == null || attackSounds.Length == 0) return;
+        AudioClip clip = attackSounds[Random.Range(0, attackSounds.Length)];
+        if (clip == null) return;
+        audioSource.pitch = 1f + Random.Range(-pitchVariation, pitchVariation);
+        audioSource.PlayOneShot(clip, attackVolume);
+    }
+
+    void FacePlayer()
+    {
+        Vector3 dir = player.position - transform.position;
+        dir.y = 0f;
+        if (dir.sqrMagnitude < 0.001f) return;
+        Quaternion target = Quaternion.LookRotation(dir);
+        transform.rotation = Quaternion.RotateTowards(transform.rotation, target, 360f * Time.deltaTime);
     }
 
     // ---------------- INVESTIGATE ----------------
@@ -304,28 +400,6 @@ public class PatrolEnemyAI : MonoBehaviour
 
     // ---------------- HELPERS ----------------
 
-    void PickHuntSpot()
-    {
-        waitTimer = 0f;
-        huntTimer = 0f;
-        // A random spot near the player, not the player's exact position,
-        // so he searches the area instead of walking straight to you.
-        agent.SetDestination(RandomNavPoint(player.position, huntRadius));
-    }
-
-    Vector3 RandomNavPoint(Vector3 center, float radius)
-    {
-        // Try a few random spots and keep the first one that's on the NavMesh.
-        for (int i = 0; i < 10; i++)
-        {
-            Vector2 circle = Random.insideUnitCircle * radius;
-            Vector3 randomSpot = center + new Vector3(circle.x, 0f, circle.y);
-            if (NavMesh.SamplePosition(randomSpot, out NavMeshHit hit, 3f, NavMesh.AllAreas))
-                return hit.position;
-        }
-        return center;
-    }
-
     bool ReachedDestination()
     {
         if (agent.pathPending) return false;
@@ -353,10 +427,6 @@ public class PatrolEnemyAI : MonoBehaviour
             Gizmos.DrawLine(prev, next);
             prev = next;
         }
-
-        // Attack range
-        Gizmos.color = Color.magenta;
-        Gizmos.DrawWireSphere(transform.position, attackRange);
 
         if (Application.isPlaying && CurrentState != State.Patrol)
         {
