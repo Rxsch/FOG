@@ -37,7 +37,6 @@ public class NoteItem : MonoBehaviour
         if (highlightLight != null) highlightLight.enabled = false;
 
         if (doorToOpen != null) doorToOpen.Open();
-        else Debug.LogWarning("NoteItem: no door assigned.");
 //8
         onFirstRead.Invoke();
     }
