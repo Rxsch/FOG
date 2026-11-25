@@ -6,7 +6,6 @@ public class UVFlashlightController : MonoBehaviour
 
     void OnEnable()
     {
-        // When the flashlight is picked up, start with the light ON
         if (uvLight != null)
             uvLight.enabled = true;
     }
@@ -17,6 +16,47 @@ public class UVFlashlightController : MonoBehaviour
         {
             if (uvLight != null)
                 uvLight.enabled = !uvLight.enabled;
+        }
+
+        CheckForUVClue();
+    }
+
+    void CheckForUVClue()
+    {
+        UVReveal[] clues = FindObjectsByType<UVReveal>(
+            FindObjectsSortMode.None
+        );
+
+        foreach (UVReveal clue in clues)
+        {
+            clue.Hide();
+
+            if (uvLight == null ||
+                !uvLight.isActiveAndEnabled ||
+                uvLight.range <= 0f ||
+                uvLight.intensity <= 0f)
+                continue;
+
+            Vector3 directionToClue =
+                clue.transform.position -
+                uvLight.transform.position;
+
+            float distance = directionToClue.magnitude;
+
+            if (distance > uvLight.range)
+                continue;
+
+            float angle = Vector3.Angle(
+                uvLight.transform.forward,
+                directionToClue
+            );
+
+            float halfSpotAngle = uvLight.spotAngle / 2f;
+
+            if (angle <= halfSpotAngle)
+            {
+                clue.Show();
+            }
         }
     }
 }
