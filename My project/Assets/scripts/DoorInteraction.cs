@@ -2,20 +2,33 @@ using UnityEngine;
 
 public class DoorInteraction : MonoBehaviour
 {
+    public Transform hingePoint;
+    public Transform windowObject;
+
     public float openAngle = 90f;
-    public float openSpeed = 3f;
+    public float openSpeed = 250f;
     public float interactionDistance = 3f;
 
     private bool isOpen = false;
-    private Quaternion closedRotation;
-    private Quaternion openRotation;
+
+    private float currentAngle = 0f;
+    private float targetAngle = 0f;
+
+    private Vector3 windowLocalPosition;
+    private Quaternion windowLocalRotation;
 
     void Start()
     {
-        closedRotation = transform.localRotation;
+        if (windowObject != null)
+        {
+            windowLocalPosition =
+                transform.InverseTransformPoint(
+                    windowObject.position);
 
-        openRotation = closedRotation *
-            Quaternion.Euler(0, openAngle, 0);
+            windowLocalRotation =
+                Quaternion.Inverse(transform.rotation)
+                * windowObject.rotation;
+        }
     }
 
     void Update()
@@ -24,21 +37,49 @@ public class DoorInteraction : MonoBehaviour
 
         if (cam != null && Input.GetKeyDown(KeyCode.E))
         {
-            if (Physics.Raycast(cam.transform.position,
+            if (Physics.Raycast(
+                cam.transform.position,
                 cam.transform.forward,
-                out RaycastHit hit, interactionDistance))
+                out RaycastHit hit,
+                interactionDistance))
             {
                 if (hit.collider.gameObject == gameObject)
                 {
                     isOpen = !isOpen;
+                    targetAngle = isOpen ? openAngle : 0f;
                 }
             }
         }
 
-        transform.localRotation = Quaternion.Slerp(
-            transform.localRotation,
-            isOpen ? openRotation : closedRotation,
-            Time.deltaTime * openSpeed
+        float newAngle = Mathf.MoveTowards(
+            currentAngle,
+            targetAngle,
+            openSpeed * Time.deltaTime
         );
+
+        float difference = newAngle - currentAngle;
+
+        if (hingePoint != null)
+        {
+            transform.RotateAround(
+                hingePoint.position,
+                Vector3.up,
+                difference
+            );
+
+            currentAngle = newAngle;
+        }
+    }
+
+    void LateUpdate()
+    {
+        if (windowObject != null)
+        {
+            windowObject.position =
+                transform.TransformPoint(windowLocalPosition);
+
+            windowObject.rotation =
+                transform.rotation * windowLocalRotation;
+        }
     }
 }
