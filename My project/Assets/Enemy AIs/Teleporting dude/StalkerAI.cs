@@ -5,18 +5,19 @@ using UnityEngine.Events;
 
 /// <summary>
 /// Aggressive "stalker" enemy for FOG.
-/// Lifecycle: Dormant (invisible) -> Appearing (spawn sound) -> Chasing / Searching -> Vanishing (vanish sound) -> Dormant ...
+/// Lifecycle: Dormant (invisible) -> Appearing (spawn sound) -> Roaming / Chasing / Searching -> Vanishing (vanish sound) -> Dormant ...
 ///
-/// Hiding rules:
-///  - Breaking line of sight and staying quiet (not sprinting) makes it lose you, then it searches.
-///  - If it loses you for long enough it gets a rough "hunch" of where you are and moves there, so it keeps the pressure on.
-///  - Standing still out of sight gives it no hunch, so freezing behind cover is how you hide.
+/// Behaviour:
+///  - Roaming: walks in short legs in the player's general direction (with some randomness) until it sees or hears them.
+///  - Chasing: runs at the player once it senses them.
+///  - Searching: after losing the player it checks around the last known position, then goes back to roaming.
+///  - Standing still out of sight makes it roam randomly instead of toward you, so freezing behind cover is how you hide.
 /// </summary>
 [RequireComponent(typeof(NavMeshAgent))]
 [RequireComponent(typeof(AudioSource))]
 public class StalkerAI : MonoBehaviour
 {
-    public enum State { Dormant, Appearing, Chasing, Searching, Vanishing }
+    public enum State { Dormant, Appearing, Roaming, Chasing, Searching, Vanishing }
 
     [Header("References")]
     [Tooltip("Leave empty to find the object tagged 'Player'.")]
@@ -52,12 +53,18 @@ public class StalkerAI : MonoBehaviour
     public Vector2 activeTimeRange = new Vector2(20f, 40f);
 
     [Header("Movement")]
-    public float chaseSpeed = 6.5f;
-    public float searchSpeed = 4f;
+    [Tooltip("Speed while wandering toward the player.")]
+    public float roamSpeed = 2f;
+    [Tooltip("Speed while checking around where it lost the player.")]
+    public float searchSpeed = 2.5f;
+    [Tooltip("Speed once it has seen or heard the player.")]
+    public float chaseSpeed = 4.5f;
     [Tooltip("How long it stands still on appearing while the spawn sound plays.")]
     public float appearPause = 1.2f;
     [Tooltip("Distance at which the player counts as caught.")]
     public float catchDistance = 1.5f;
+    [Tooltip("Sanity the player loses when caught. Needs PlayerSanity on the player.")]
+    public float sanityDamage = 25f;
 
     [Header("Senses")]
     public float sightRange = 30f;
@@ -65,8 +72,6 @@ public class StalkerAI : MonoBehaviour
     public float eyeHeight = 1.6f;
     [Tooltip("Layers that block sight (walls, props). Exclude the monster's own layer.")]
     public LayerMask sightBlockers = ~0;
-    [Tooltip("Right after appearing it knows exactly where you are for this long, unless you're hidden.")]
-    public float initialTrackingTime = 4f;
     [Tooltip("After losing sight it still 'sees which way you went' for this long.")]
     public float pursuitMemory = 1f;
     public float hearingRadius = 12f;
@@ -77,12 +82,16 @@ public class StalkerAI : MonoBehaviour
     [Tooltip("Player moving slower than this (m/s) counts as standing still: out of sight and still = hidden.")]
     public float stillSpeedThreshold = 0.3f;
 
+    [Header("Roaming")]
+    [Tooltip("How far it walks before picking its next wander point.")]
+    public float roamStepDistance = 6f;
+    [Tooltip("How far (degrees) each step can drift from the player's direction. 0 = straight at you, 90 = very loose.")]
+    [Range(0f, 180f)] public float roamAngle = 50f;
+
     [Header("Searching")]
-    [Tooltip("How long it searches around the last known position before getting a hunch.")]
+    [Tooltip("How long it searches around the last known position before going back to roaming.")]
     public float searchDuration = 6f;
     public float searchWanderRadius = 6f;
-    [Tooltip("How far off its hunch of your position can be. Smaller = harder.")]
-    public float hunchFuzz = 8f;
 
     [Header("Audio")]
     public AudioClip spawnClip;
@@ -101,10 +110,10 @@ public class StalkerAI : MonoBehaviour
 
     NavMeshAgent agent;
     AudioSource audioSource;
+    PlayerSanity playerSanity;
     State state = State.Dormant;
 
     float activeUntil;
-    float trackUntil;
     float lastSeenTime = -999f;
     Vector3 lastKnownPos;
     Vector3 searchCenter;
@@ -127,7 +136,12 @@ public class StalkerAI : MonoBehaviour
             if (p != null) player = p.transform;
         }
         if (playerCamera == null) playerCamera = Camera.main;
-        if (player != null) lastPlayerPos = player.position;
+        if (player != null)
+        {
+            lastPlayerPos = player.position;
+            playerSanity = player.GetComponentInParent<PlayerSanity>();
+            if (playerSanity == null) playerSanity = player.GetComponentInChildren<PlayerSanity>();
+        }
         else Debug.LogError("[StalkerAI] No player found. Tag your player object 'Player' or drag it into the Player slot.", this);
         if (body == null) Debug.LogWarning("[StalkerAI] Body slot is empty, so the monster will never be visible.", this);
         Log("Started. First appearance in " + firstSpawnDelayRange.x + "-" + firstSpawnDelayRange.y + " seconds.");
@@ -161,8 +175,7 @@ public class StalkerAI : MonoBehaviour
             yield return new WaitForSeconds(appearPause);
 
             activeUntil = Time.time + Random.Range(activeTimeRange.x, activeTimeRange.y);
-            trackUntil = Time.time + initialTrackingTime;
-            EnterChase();
+            EnterRoam();
 
             // Update() drives the hunt; caught -> state becomes Vanishing.
             while (Time.time < activeUntil && state != State.Vanishing)
@@ -217,7 +230,7 @@ public class StalkerAI : MonoBehaviour
     {
         TrackPlayerSpeed();
 
-        if (state == State.Chasing || state == State.Searching)
+        if (state == State.Roaming || state == State.Chasing || state == State.Searching)
             TickHunt();
 
         if (animator != null && !string.IsNullOrEmpty(speedParam))
@@ -248,6 +261,8 @@ public class StalkerAI : MonoBehaviour
 
             if (senses && Vector3.Distance(transform.position, player.position) <= catchDistance)
             {
+                Log("Caught the player.");
+                if (playerSanity != null) playerSanity.LoseSanity(sanityDamage);
                 onPlayerCaught.Invoke();
                 state = State.Vanishing; // Lifecycle picks this up and vanishes
                 return;
@@ -256,29 +271,59 @@ public class StalkerAI : MonoBehaviour
             if (!senses && ReachedDestination())
                 EnterSearch(lastKnownPos);
         }
+        else if (state == State.Roaming)
+        {
+            agent.speed = roamSpeed;
+            if (ReachedDestination()) PickRoamPoint();
+        }
         else // Searching
         {
             agent.speed = searchSpeed;
 
             if (Time.time >= searchEndTime)
             {
-                // Aggressive: get a rough hunch of the player's position and keep hunting.
-                // A player standing still out of sight gives it nothing, so it keeps wandering where it is.
-                if (playerSpeed > stillSpeedThreshold)
-                {
-                    Vector2 off = Random.insideUnitCircle * hunchFuzz;
-                    EnterSearch(player.position + new Vector3(off.x, 0f, off.y));
-                }
-                else
-                {
-                    EnterSearch(transform.position);
-                }
+                EnterRoam();
             }
             else if (ReachedDestination())
             {
                 Vector2 off = Random.insideUnitCircle * searchWanderRadius;
                 if (NavMesh.SamplePosition(searchCenter + new Vector3(off.x, 0f, off.y), out NavMeshHit hit, 3f, NavMesh.AllAreas))
                     agent.SetDestination(hit.position);
+            }
+        }
+    }
+
+    void EnterRoam()
+    {
+        state = State.Roaming;
+        agent.isStopped = false;
+        if (huntLoopSource != null && !huntLoopSource.isPlaying) huntLoopSource.Play();
+        PickRoamPoint();
+    }
+
+    void PickRoamPoint()
+    {
+        for (int i = 0; i < 6; i++)
+        {
+            Vector3 dir;
+            // Moving player: drift toward them. Still player: wander randomly.
+            if (player != null && playerSpeed > stillSpeedThreshold)
+            {
+                Vector3 toPlayer = player.position - transform.position;
+                toPlayer.y = 0f;
+                dir = Quaternion.Euler(0f, Random.Range(-roamAngle, roamAngle), 0f) * toPlayer.normalized;
+            }
+            else
+            {
+                Vector2 r = Random.insideUnitCircle.normalized;
+                dir = new Vector3(r.x, 0f, r.y);
+            }
+
+            Vector3 target = transform.position + dir * roamStepDistance;
+            if (NavMesh.SamplePosition(target, out NavMeshHit hit, 4f, NavMesh.AllAreas))
+            {
+                agent.SetDestination(hit.position);
+                return;
             }
         }
     }
@@ -311,8 +356,6 @@ public class StalkerAI : MonoBehaviour
 
     bool CanSensePlayer()
     {
-        if (Time.time < trackUntil) return true;
-
         float dist = Vector3.Distance(transform.position, player.position);
         if (dist <= closeSenseRadius) return true;
         if (dist <= hearingRadius && playerSpeed > noiseSpeedThreshold) return true;
