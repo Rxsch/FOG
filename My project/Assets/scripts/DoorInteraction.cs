@@ -38,6 +38,18 @@ public class DoorInteraction : MonoBehaviour
     {
         Camera cam = Camera.main;
 
+        if (codePanel != null && !codePanel.IsSolved && cam != null &&
+            !FogCodePanel.IsModalOpen && Time.timeScale > 0f)
+        {
+            if (Physics.Raycast(cam.transform.position, cam.transform.forward,
+                out RaycastHit visibleDoor, interactionDistance) &&
+                (visibleDoor.collider.gameObject == gameObject ||
+                 visibleDoor.collider.transform.IsChildOf(transform)))
+            {
+                FogFeedbackOverlay.RequestPrompt("E  ENTER EXIT CODE", 20);
+            }
+        }
+
         if (cam != null && !FogCodePanel.IsModalOpen && Input.GetKeyDown(KeyCode.E))
         {
             if (Physics.Raycast(
