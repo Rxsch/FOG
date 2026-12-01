@@ -31,7 +31,9 @@ public class CircuitPlayerInteractor : MonoBehaviour
             {
                 lookingAtInteractable = true;
                 if (resetButton != null)
-                    FogFeedbackOverlay.RequestPrompt("E  RESET CIRCUIT", 15);
+                    FogFeedbackOverlay.RequestPrompt("E  RESET PUZZLE", 15);
+                else if (circuitButton != null)
+                    FogFeedbackOverlay.RequestPrompt("E  TOGGLE LIGHT - NEIGHBORS ALSO CHANGE", 14);
             }
 
             // Press E
