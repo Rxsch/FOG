@@ -4621,7 +4621,7 @@ MonoBehaviour:
   UIText: {fileID: 1206786081}
   invKey: {fileID: 6500000000000002}
   fadeFX: {fileID: 810390552}
-  nextSceneName: Asylum
+  nextSceneName: Carnival_Puzzle3
 --- !u!64 &1771264499
 MeshCollider:
   m_ObjectHideFlags: 0
