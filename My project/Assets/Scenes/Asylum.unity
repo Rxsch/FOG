@@ -1159,6 +1159,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6351972635962259136, guid: 83dc3f18145cfbf4eb4ae9be6ffa9a84, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1940292144}
+    - targetCorrespondingSourceObject: {fileID: 6351972635962259136, guid: 83dc3f18145cfbf4eb4ae9be6ffa9a84, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2300010012}
     - targetCorrespondingSourceObject: {fileID: 3577662594754764238, guid: 83dc3f18145cfbf4eb4ae9be6ffa9a84, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1783762402}
@@ -4812,6 +4815,24 @@ MonoBehaviour:
   openAngle: -90
   openSpeed: 250
   interactionDistance: 3
+  codePanel: {fileID: 2300010012}
+--- !u!114 &2300010012
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1940292139}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9111cd393cf44e4dba837eab1133c002, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::FogCodePanel
+  correctCode: '48267'
+  heading: ASYLUM EXIT - UV ACCESS
+  clueText: 'Five hidden numbers. Follow their order in the ultraviolet light.'
+  requireUvEvidence: 1
+  completeGameOnSolve: 1
 --- !u!1001 &1962985523
 PrefabInstance:
   m_ObjectHideFlags: 0
