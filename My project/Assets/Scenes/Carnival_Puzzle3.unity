@@ -7100,7 +7100,8 @@ MonoBehaviour:
   UIText: {fileID: 1206786081}
   invKey: {fileID: 1356366326}
   fadeFX: {fileID: 810390552}
-  nextSceneName: Asylum
+  nextSceneName: School
+  requiredCarouselPuzzle: {fileID: 1731197233}
 --- !u!64 &1771264499
 MeshCollider:
   m_ObjectHideFlags: 0
