@@ -24,6 +24,9 @@ public class CarouselCircuitPuzzle : MonoBehaviour
 
     private bool ticketAwarded = false;
 
+    // Used only by doors that explicitly require the carousel puzzle.
+    public bool IsSolved { get; private set; }
+
     public bool[] states = new bool[9];
 
     void Start()
@@ -80,6 +83,7 @@ public class CarouselCircuitPuzzle : MonoBehaviour
                 return;
         }
 
+        IsSolved = true;
         Debug.Log("CAROUSEL PUZZLE SOLVED!");
 
         // Restart carousel spinning
@@ -132,6 +136,7 @@ public class CarouselCircuitPuzzle : MonoBehaviour
 
     public void ResetPuzzle()
     {
+        IsSolved = false;
         states[0] = false;
         states[1] = true;
         states[2] = true;
