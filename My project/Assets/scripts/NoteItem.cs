@@ -29,6 +29,11 @@ public class NoteItem : MonoBehaviour
 
     public void Read()
     {
+        if (NoteUI.Instance == null || !NoteUI.Instance.IsReady)
+        {
+            Debug.LogWarning("Cannot display note: NoteUI or its references are missing.", this);
+            return;
+        }
         NoteUI.Instance.Show(noteText);
 
         if (hasBeenRead) return;
@@ -37,7 +42,6 @@ public class NoteItem : MonoBehaviour
         if (highlightLight != null) highlightLight.enabled = false;
 
         if (doorToOpen != null) doorToOpen.Open();
-//8
-        onFirstRead.Invoke();
+        onFirstRead?.Invoke();
     }
 }
