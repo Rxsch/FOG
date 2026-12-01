@@ -17,6 +17,13 @@ public class PauseMenu : MonoBehaviour
     private const string VolumePreference = "FOG.MasterVolume";
     public static bool IsPaused { get; private set; }
 
+    // Apply the saved setting even if the game starts in a menu without a PauseMenu.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void RestoreSavedVolumeAtLaunch()
+    {
+        AudioListener.volume = Mathf.Clamp01(PlayerPrefs.GetFloat(VolumePreference, 1f));
+    }
+
     private void Start()
     {
         // Disable this component if its required references are missing.
