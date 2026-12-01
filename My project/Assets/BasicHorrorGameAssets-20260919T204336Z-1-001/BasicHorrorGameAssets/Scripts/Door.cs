@@ -22,7 +22,7 @@ public class Door : MonoBehaviour
             UIText.SetActive(false);
         }
 
-        handUI.SetActive(false);
+        if (handUI != null) handUI.SetActive(false);
 
         if (fadeFX != null)
         {
@@ -35,7 +35,7 @@ public class Door : MonoBehaviour
         if (other.CompareTag("Reach"))
         {
             inReach = true;
-            handUI.SetActive(true);
+            if (handUI != null) handUI.SetActive(true);
         }
     }
 
@@ -44,7 +44,7 @@ public class Door : MonoBehaviour
         if (other.CompareTag("Reach"))
         {
             inReach = false;
-            handUI.SetActive(false);
+            if (handUI != null) handUI.SetActive(false);
 
             // Let the text animation finish even after looking away.
         }
@@ -72,10 +72,10 @@ public class Door : MonoBehaviour
             return;
         }
 
-        handUI.SetActive(false);
-        UIText.SetActive(false);
+        if (handUI != null) handUI.SetActive(false);
+        if (UIText != null) UIText.SetActive(false);
 
-        SceneManager.LoadScene(nextSceneName);
+        FogSceneTransition.LoadScene(nextSceneName);
     }
 
     void ShowNoKeyText()
