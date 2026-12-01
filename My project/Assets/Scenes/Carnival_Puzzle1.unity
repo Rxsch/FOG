@@ -6925,6 +6925,7 @@ GameObject:
   - component: {fileID: 1771264500}
   - component: {fileID: 1771264499}
   - component: {fileID: 1771264498}
+  - component: {fileID: 2300010011}
   m_Layer: 0
   m_Name: Door
   m_TagString: Untagged
@@ -6949,6 +6950,24 @@ MonoBehaviour:
   invKey: {fileID: 1356366326}
   fadeFX: {fileID: 810390552}
   nextSceneName: Carnival_Puzzle2
+  requiredCodePanel: {fileID: 2300010011}
+--- !u!114 &2300010011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1771264497}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9111cd393cf44e4dba837eab1133c002, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::FogCodePanel
+  correctCode: '462'
+  heading: CARNIVAL COMBINATION
+  clueText: 'The cage. The barbell. The carousel. Three marks, one way forward.'
+  requireUvEvidence: 0
+  completeGameOnSolve: 0
 --- !u!64 &1771264499
 MeshCollider:
   m_ObjectHideFlags: 0
