@@ -10,6 +10,7 @@ public class CircuitPlayerInteractor : MonoBehaviour
 
     void Update()
     {
+        if (playerCamera == null || Time.timeScale == 0f) return;
         bool lookingAtInteractable = false;
 
         Ray ray = new Ray(
@@ -20,15 +21,17 @@ public class CircuitPlayerInteractor : MonoBehaviour
         if (Physics.Raycast(ray, out RaycastHit hit, interactionDistance))
         {
             CircuitButton circuitButton =
-                hit.collider.GetComponent<CircuitButton>();
+                hit.collider.GetComponentInParent<CircuitButton>();
 
             PuzzleResetButton resetButton =
-                hit.collider.GetComponent<PuzzleResetButton>();
+                hit.collider.GetComponentInParent<PuzzleResetButton>();
 
             // Show hand if looking at either type of button
             if (circuitButton != null || resetButton != null)
             {
                 lookingAtInteractable = true;
+                if (resetButton != null)
+                    FogFeedbackOverlay.RequestPrompt("E  RESET CIRCUIT", 15);
             }
 
             // Press E
