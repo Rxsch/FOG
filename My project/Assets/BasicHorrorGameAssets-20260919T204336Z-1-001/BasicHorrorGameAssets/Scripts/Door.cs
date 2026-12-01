@@ -11,6 +11,9 @@ public class Door : MonoBehaviour
 
     public string nextSceneName;
 
+    // Optional additional puzzle condition. Unassigned on existing doors.
+    public CarouselCircuitPuzzle requiredCarouselPuzzle;
+
     private bool inReach;
     private Animator noKeyAnimator;
 
@@ -69,6 +72,13 @@ public class Door : MonoBehaviour
         if (!invKey.activeInHierarchy)
         {
             ShowNoKeyText();
+            return;
+        }
+
+        // Carnival Puzzle 3 requires the key AND the solved carousel circuit.
+        if (requiredCarouselPuzzle != null && !requiredCarouselPuzzle.IsSolved)
+        {
+            FogFeedbackOverlay.ShowNotice("Solve the carousel puzzle first.", 2f);
             return;
         }
 
