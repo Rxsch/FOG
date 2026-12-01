@@ -47,7 +47,7 @@ public class PauseMenu : MonoBehaviour
 
     private void Update()
     {
-        if (!Input.GetKeyDown(KeyCode.Escape)) return;
+        if (FogCodePanel.IsModalOpen || !Input.GetKeyDown(KeyCode.Escape)) return;
 
         if (!IsPaused) Pause();
         else if (optionsPanel.activeSelf) CloseOptions();
