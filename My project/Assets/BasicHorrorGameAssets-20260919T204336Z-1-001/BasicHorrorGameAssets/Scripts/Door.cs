@@ -58,6 +58,15 @@ public class Door : MonoBehaviour
 
     void Update()
     {
+        if (inReach && !FogCodePanel.IsModalOpen && Time.timeScale > 0f &&
+            requiredCodePanel != null && !requiredCodePanel.IsSolved)
+        {
+            FogFeedbackOverlay.RequestPrompt(
+                invKey != null && invKey.activeInHierarchy
+                    ? "E  ENTER CARNIVAL CODE"
+                    : "FIND THE KEY FIRST", 20);
+        }
+
         if (!inReach || FogCodePanel.IsModalOpen || !Input.GetButtonDown("Interact"))
         {
             return;
