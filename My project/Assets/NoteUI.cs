@@ -11,16 +11,28 @@ public class NoteUI : MonoBehaviour
     [HideInInspector] public int closedFrame = -1;
     int openedFrame;
 
-    public bool IsOpen => panel.activeSelf;
+    public bool IsOpen => panel != null && panel.activeSelf;
+    public bool IsReady => panel != null && bodyText != null;
 
     void Awake()
     {
         Instance = this;
-        panel.SetActive(false);
+        if (panel != null) panel.SetActive(false);
+        else Debug.LogError("NoteUI is missing its Panel reference.", this);
+    }
+
+    void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
     }
 
     public void Show(string text)
     {
+        if (!IsReady)
+        {
+            Debug.LogError("NoteUI needs both Panel and Body Text references.", this);
+            return;
+        }
         bodyText.text = text;
         panel.SetActive(true);
         openedFrame = Time.frameCount;
@@ -29,6 +41,7 @@ public class NoteUI : MonoBehaviour
 
     public void Hide()
     {
+        if (panel == null) return;
         panel.SetActive(false);
         Time.timeScale = 1f;
         closedFrame = Time.frameCount;

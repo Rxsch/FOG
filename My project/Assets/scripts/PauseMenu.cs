@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 
 public class PauseMenu : MonoBehaviour
@@ -10,7 +11,18 @@ public class PauseMenu : MonoBehaviour
     [Header("Main Menu Scene")]
     [SerializeField] private string mainMenuSceneName = "mainMenu";
 
+    [Header("Audio (optional UI reference)")]
+    [SerializeField] private Slider volumeSlider;
+
+    private const string VolumePreference = "FOG.MasterVolume";
     public static bool IsPaused { get; private set; }
+
+    // Apply the saved setting even if the game starts in a menu without a PauseMenu.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void RestoreSavedVolumeAtLaunch()
+    {
+        AudioListener.volume = Mathf.Clamp01(PlayerPrefs.GetFloat(VolumePreference, 1f));
+    }
 
     private void Start()
     {
@@ -26,30 +38,22 @@ public class PauseMenu : MonoBehaviour
             return;
         }
 
+        float savedVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(VolumePreference, AudioListener.volume));
+        AudioListener.volume = savedVolume;
+        if (volumeSlider != null) volumeSlider.SetValueWithoutNotify(savedVolume);
+
         Resume();
     }
 
- private void Update()
-{
-    if (!Input.GetKeyDown(KeyCode.Escape))
-        return;
+    private void Update()
+    {
+        if (!Input.GetKeyDown(KeyCode.Escape)) return;
 
-    if (!IsPaused)
-        Pause();
-    else if (optionsPanel.activeSelf)
-        CloseOptions();
-    else
-        Resume();
+        if (!IsPaused) Pause();
+        else if (optionsPanel.activeSelf) CloseOptions();
+        else Resume();
+    }
 
-    Debug.Log(
-        $"Frame: {Time.frameCount} | Component: {GetEntityId()} | " +
-        $"Paused: {IsPaused} | Time scale: {Time.timeScale} | " +
-        $"Panel: {pausePanel.name} | " +
-        $"Panel active: {pausePanel.activeSelf} | " +
-        $"Panel visible in hierarchy: {pausePanel.activeInHierarchy}",
-        this
-    );
-}
     public void Pause()
     {
         pausePanel.SetActive(true);
@@ -94,11 +98,14 @@ public class PauseMenu : MonoBehaviour
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
 
-        SceneManager.LoadScene(mainMenuSceneName);
+        FogSceneTransition.LoadScene(mainMenuSceneName);
     }
 
     public void SetVolume(float value)
     {
-        AudioListener.volume = Mathf.Clamp01(value);
+        float clamped = Mathf.Clamp01(value);
+        AudioListener.volume = clamped;
+        PlayerPrefs.SetFloat(VolumePreference, clamped);
+        PlayerPrefs.Save();
     }
 }

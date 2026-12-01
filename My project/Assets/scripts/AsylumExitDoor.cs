@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 // An exit door that is only usable after PuzzleManager has solved the puzzle.
 [RequireComponent(typeof(Collider))]
@@ -16,16 +15,17 @@ public class AsylumExitDoor : MonoBehaviour
     public void UnlockDoor()
     {
         isUnlocked = true;
-        Debug.Log("Asylum exit unlocked.", this);
     }
 
     private void Update()
     {
-        if (!isUnlocked || !playerNearby || loadingScene || Time.timeScale == 0f)
-            return;
+        if (!playerNearby || loadingScene || Time.timeScale == 0f) return;
 
-        if (!Input.GetKeyDown(interactKey))
-            return;
+        FogFeedbackOverlay.RequestPrompt(
+            isUnlocked ? interactKey + "  ENTER ASYLUM" : "DOOR LOCKED",
+            20);
+
+        if (!isUnlocked || !Input.GetKeyDown(interactKey)) return;
 
         if (!Application.CanStreamedLevelBeLoaded(nextSceneName))
         {
@@ -35,7 +35,7 @@ public class AsylumExitDoor : MonoBehaviour
 
         loadingScene = true;
         Time.timeScale = 1f;
-        SceneManager.LoadScene(nextSceneName);
+        FogSceneTransition.LoadScene(nextSceneName);
     }
 
     private void OnTriggerEnter(Collider other)
