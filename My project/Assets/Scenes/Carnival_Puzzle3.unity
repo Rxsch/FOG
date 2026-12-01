@@ -251,7 +251,7 @@ Transform:
   m_GameObject: {fileID: 196101268}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.04, y: 0.02, z: 0.82}
+  m_LocalPosition: {x: 0, y: 1.6, z: 0.82}
   m_LocalScale: {x: 0.8, y: 0.8, z: 0.03}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -274,7 +274,7 @@ MeshCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 5
   m_Convex: 0
   m_CookingOptions: 30
@@ -6885,7 +6885,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0.5, z: 0.107}
-  m_LocalScale: {x: 0.06, y: 0.06, z: 0.03}
+  m_LocalScale: {x: 0.1, y: 0.08, z: 0.03}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 196101269}
