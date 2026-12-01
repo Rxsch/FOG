@@ -4,6 +4,7 @@ using UnityEngine.Rendering.Universal;
 public class UVReveal : MonoBehaviour
 {
     public DecalProjector decal;
+    private bool recorded;
 
     void Start()
     {
@@ -13,8 +14,13 @@ public class UVReveal : MonoBehaviour
 
     public void Show()
     {
-        if (decal != null)
-            decal.enabled = true;
+        if (decal == null) return;
+        decal.enabled = true;
+        if (!recorded)
+        {
+            recorded = true;
+            FogInventoryHUD.RecordUVClue(gameObject.name);
+        }
     }
 
     public void Hide()
