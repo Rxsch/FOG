@@ -17,7 +17,7 @@ public class MenuStuff : MonoBehaviour
 
     public void B_LoadScene()
     {
-        SceneManager.LoadScene(nextSceneName);
+        FogSceneTransition.LoadScene(nextSceneName);
     }
 
     public void B_QuitGame()
@@ -32,11 +32,11 @@ public class MenuStuff : MonoBehaviour
     // DeathScene buttons
     public void RetryCarnivalPuzzle2()
     {
-        SceneManager.LoadScene("Carnival_Puzzle2");
+        FogSceneTransition.LoadScene("Carnival_Puzzle2");
     }
 
     public void GoToMainMenu()
     {
-        SceneManager.LoadScene("mainMenu");
+        FogSceneTransition.LoadScene("mainMenu");
     }
 }
