@@ -14,6 +14,9 @@ public class Door : MonoBehaviour
     // Optional additional puzzle condition. Unassigned on existing doors.
     public CarouselCircuitPuzzle requiredCarouselPuzzle;
 
+    // Assigned only on exits with an additional combination puzzle.
+    public FogCodePanel requiredCodePanel;
+
     private bool inReach;
     private Animator noKeyAnimator;
 
@@ -55,7 +58,7 @@ public class Door : MonoBehaviour
 
     void Update()
     {
-        if (!inReach || !Input.GetButtonDown("Interact"))
+        if (!inReach || FogCodePanel.IsModalOpen || !Input.GetButtonDown("Interact"))
         {
             return;
         }
@@ -79,6 +82,12 @@ public class Door : MonoBehaviour
         if (requiredCarouselPuzzle != null && !requiredCarouselPuzzle.IsSolved)
         {
             FogFeedbackOverlay.ShowNotice("Solve the carousel puzzle first.", 2f);
+            return;
+        }
+
+        if (requiredCodePanel != null && !requiredCodePanel.IsSolved)
+        {
+            requiredCodePanel.Open();
             return;
         }
 
