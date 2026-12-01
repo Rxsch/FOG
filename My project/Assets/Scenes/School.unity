@@ -369,8 +369,8 @@ MonoBehaviour:
     Then wake the flames, one
     by one.'
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 59732ad43861149c3abca809fb6145fb, type: 2}
-  m_sharedMaterial: {fileID: 6278914080783600694, guid: 59732ad43861149c3abca809fb6145fb, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -467,7 +467,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 6278914080783600694, guid: 59732ad43861149c3abca809fb6145fb, type: 2}
+  - {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -11431,10 +11431,15 @@ MonoBehaviour:
 
     10:15 PM  Please pick up.
 
-    10:58 PM 
-    I''m not angry. I''m worried.
+    10:58 PM  I''m not angry. I''m worried.
 
-    11:07 PM  Please don''t drive.'
+    11:07 PM  Please don''t drive.
+
+    Before the CRASH, the PHONE kept ringing.
+    After the impact, the HEARTBEAT was all we could hear.
+    Then there was SILENCE.
+
+    Follow the memories, not the rooms.'
   highlightLight: {fileID: 1582808631}
   pulseSpeed: 2
   minIntensity: 0.8

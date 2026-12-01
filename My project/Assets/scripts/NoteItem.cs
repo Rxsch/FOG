@@ -38,6 +38,7 @@ public class NoteItem : MonoBehaviour
 
         if (hasBeenRead) return;
         hasBeenRead = true;
+        FogInventoryHUD.RecordNote();
 
         if (highlightLight != null) highlightLight.enabled = false;
 
