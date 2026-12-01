@@ -6963,7 +6963,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9111cd393cf44e4dba837eab1133c002, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::FogCodePanel
-  correctCode: '462'
+  correctCode: '837'
   heading: CARNIVAL COMBINATION
   clueText: 'The cage. The barbell. The carousel. Three marks, one way forward.'
   requireUvEvidence: 0
