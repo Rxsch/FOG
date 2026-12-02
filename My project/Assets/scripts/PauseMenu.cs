@@ -24,6 +24,11 @@ public class PauseMenu : MonoBehaviour
 
     public static bool IsPaused { get; private set; }
 
+    private Slider cameraSensitivitySlider;
+    private Slider movementSpeedSlider;
+    private Text cameraSensitivityValueLabel;
+    private Text movementSpeedValueLabel;
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void RestoreSavedVolumeAtLaunch()
     {
@@ -70,39 +75,97 @@ public class PauseMenu : MonoBehaviour
         float sensitivity = Mathf.Clamp(PlayerPrefs.GetFloat(SensitivityPreference, 1f), MinSensitivity, MaxSensitivity);
         float movementSpeed = Mathf.Clamp(PlayerPrefs.GetFloat(MovementSpeedPreference, 1f), MinMovementSpeed, MaxMovementSpeed);
 
-        Slider sensitivitySlider = CreateOptionSlider(
+        cameraSensitivitySlider = CreateOptionSlider(
             "CameraSensitivitySlider", "Camera Sensitivity", -65f,
-            MinSensitivity, MaxSensitivity, sensitivity, out Text sensitivityValue);
-        Slider movementSlider = CreateOptionSlider(
+            MinSensitivity, MaxSensitivity, sensitivity, out cameraSensitivityValueLabel);
+        movementSpeedSlider = CreateOptionSlider(
             "PlayerMovementSpeedSlider", "Player Movement Speed", -155f,
-            MinMovementSpeed, MaxMovementSpeed, movementSpeed, out Text movementValue);
+            MinMovementSpeed, MaxMovementSpeed, movementSpeed, out movementSpeedValueLabel);
 
-        if (sensitivitySlider != null)
+        if (cameraSensitivitySlider != null)
         {
-            sensitivitySlider.onValueChanged.AddListener(value =>
+            cameraSensitivitySlider.onValueChanged.AddListener(value =>
             {
                 SetCameraSensitivity(value);
-                if (sensitivityValue != null) sensitivityValue.text = value.ToString("0.00") + "x";
+                if (cameraSensitivityValueLabel != null) cameraSensitivityValueLabel.text = value.ToString("0.00") + "x";
             });
-            if (sensitivityValue != null) sensitivityValue.text = sensitivity.ToString("0.00") + "x";
+            if (cameraSensitivityValueLabel != null) cameraSensitivityValueLabel.text = sensitivity.ToString("0.00") + "x";
         }
 
-        if (movementSlider != null)
+        if (movementSpeedSlider != null)
         {
-            movementSlider.onValueChanged.AddListener(value =>
+            movementSpeedSlider.onValueChanged.AddListener(value =>
             {
                 SetPlayerMovementSpeed(value);
-                if (movementValue != null) movementValue.text = value.ToString("0.00") + "x";
+                if (movementSpeedValueLabel != null) movementSpeedValueLabel.text = value.ToString("0.00") + "x";
             });
-            if (movementValue != null) movementValue.text = movementSpeed.ToString("0.00") + "x";
+            if (movementSpeedValueLabel != null) movementSpeedValueLabel.text = movementSpeed.ToString("0.00") + "x";
         }
 
         Transform backButton = optionsPanel.transform.Find("BackButton");
         if (backButton != null)
         {
             RectTransform backRect = backButton.GetComponent<RectTransform>();
-            if (backRect != null) backRect.anchoredPosition = new Vector2(0f, -270f);
+            if (backRect != null) backRect.anchoredPosition = new Vector2(0f, -320f);
         }
+
+        CreateResetButton();
+    }
+
+    private void CreateResetButton()
+    {
+        if (optionsPanel.transform.Find("ResetOptionsButton") != null) return;
+
+        GameObject buttonObject = new GameObject(
+            "ResetOptionsButton", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+        buttonObject.transform.SetParent(optionsPanel.transform, false);
+
+        RectTransform buttonRect = buttonObject.GetComponent<RectTransform>();
+        buttonRect.anchorMin = new Vector2(0.5f, 0.5f);
+        buttonRect.anchorMax = new Vector2(0.5f, 0.5f);
+        buttonRect.anchoredPosition = new Vector2(0f, -245f);
+        buttonRect.sizeDelta = new Vector2(250f, 48f);
+
+        Image buttonImage = buttonObject.GetComponent<Image>();
+        buttonImage.color = new Color(0.48f, 0.2f, 0.16f, 1f);
+
+        Button button = buttonObject.GetComponent<Button>();
+        button.onClick.AddListener(ResetOptionsToDefaults);
+
+        GameObject labelObject = new GameObject(
+            "Label", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
+        labelObject.transform.SetParent(buttonObject.transform, false);
+
+        RectTransform labelRect = labelObject.GetComponent<RectTransform>();
+        labelRect.anchorMin = Vector2.zero;
+        labelRect.anchorMax = Vector2.one;
+        labelRect.offsetMin = Vector2.zero;
+        labelRect.offsetMax = Vector2.zero;
+
+        Text label = labelObject.GetComponent<Text>();
+        label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        label.fontSize = 18;
+        label.fontStyle = FontStyle.Bold;
+        label.color = Color.white;
+        label.alignment = TextAnchor.MiddleCenter;
+        label.text = "RESET TO DEFAULTS";
+    }
+
+    private void ResetOptionsToDefaults()
+    {
+        PlayerPrefs.SetFloat(VolumePreference, 1f);
+        PlayerPrefs.SetFloat(SensitivityPreference, 1f);
+        PlayerPrefs.SetFloat(MovementSpeedPreference, 1f);
+        PlayerPrefs.Save();
+
+        AudioListener.volume = 1f;
+        if (volumeSlider != null) volumeSlider.SetValueWithoutNotify(1f);
+        if (cameraSensitivitySlider != null) cameraSensitivitySlider.SetValueWithoutNotify(1f);
+        if (movementSpeedSlider != null) movementSpeedSlider.SetValueWithoutNotify(1f);
+        if (cameraSensitivityValueLabel != null) cameraSensitivityValueLabel.text = "1.00x";
+        if (movementSpeedValueLabel != null) movementSpeedValueLabel.text = "1.00x";
+
+        ApplyPlayerSettings();
     }
 
     private Slider CreateOptionSlider(
