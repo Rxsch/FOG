@@ -69,10 +69,19 @@ public class PuzzleManager : MonoBehaviour
         SetMessageAlpha(0f);
     }
 
+    public bool CanInteract => !solved && !busy;
+
     public void OnTorchPressed(TorchStand stand)
     {
-        if (stand == null || solved || busy || stand.IsLit ||
+        if (stand == null || solved || busy ||
             correctOrder == null || correctOrder.Length == 0) return;
+
+        if (stand.IsLit)
+        {
+            stand.SetLit(false);
+            attempt.Remove(stand.torchId);
+            return;
+        }
 
         stand.SetLit(true);
         attempt.Add(stand.torchId);

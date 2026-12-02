@@ -3491,7 +3491,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ad736ec39dc04a729bd2ef6b8c1d5a42, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CarnivalTicketManager
-  requiredTickets: 3
+  requiredTickets: 1
   doorUnlockObject: {fileID: 0}
   ticketManager: {fileID: 0}
 --- !u!136 &970996151

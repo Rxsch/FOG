@@ -4,6 +4,10 @@ public class CarnivalTicketManager : MonoBehaviour
 {
     public int requiredTickets = 3;
     public GameObject doorUnlockObject;
+    [SerializeField] private AudioClip successSound;
+    [SerializeField, Range(0f, 1f)] private float successVolume = 0.35f;
+    private AudioClip generatedSuccessSound;
+    private AudioSource successSource;
 
     private int ticketsCollected;
     private string statusMessage;
@@ -37,10 +41,49 @@ public class CarnivalTicketManager : MonoBehaviour
             : "Carnival ticket found!";
         statusMessageUntil = Time.unscaledTime + 3f;
 
-        if (ticketsCollected >= requiredTickets && doorUnlockObject != null)
+        if (ticketsCollected >= requiredTickets)
         {
-            doorUnlockObject.SetActive(true);
+            if (doorUnlockObject != null) doorUnlockObject.SetActive(true);
+            PlaySuccessSound();
         }
+    }
+
+    private void PlaySuccessSound()
+    {
+        if (successSource == null)
+        {
+            successSource = gameObject.AddComponent<AudioSource>();
+            successSource.playOnAwake = false;
+            successSource.spatialBlend = 0f;
+        }
+        if (successSound == null && generatedSuccessSound == null)
+        {
+            // A quiet ascending chime; replace with an authored clip in the Inspector.
+            const int sampleRate = 44100;
+            float[] notes = { 523.25f, 659.25f, 783.99f };
+            float[] samples = new float[sampleRate];
+            for (int i = 0; i < samples.Length; i++)
+            {
+                float time = (float)i / sampleRate;
+                float value = 0f;
+                for (int n = 0; n < notes.Length; n++)
+                {
+                    float t = time - n * 0.18f;
+                    if (t < 0f || t > 0.55f) continue;
+                    float envelope = Mathf.Min(t / 0.015f, 1f) * Mathf.Pow(1f - t / 0.55f, 2f);
+                    value += Mathf.Sin(2f * Mathf.PI * notes[n] * t) * envelope * 0.3f;
+                }
+                samples[i] = value;
+            }
+            generatedSuccessSound = AudioClip.Create("Ticket completion", samples.Length, 1, sampleRate, false);
+            generatedSuccessSound.SetData(samples, 0);
+        }
+        successSource.PlayOneShot(successSound != null ? successSound : generatedSuccessSound, successVolume);
+    }
+
+    private void OnDestroy()
+    {
+        if (generatedSuccessSound != null) Destroy(generatedSuccessSound);
     }
 
     public void CollectAllTickets()
