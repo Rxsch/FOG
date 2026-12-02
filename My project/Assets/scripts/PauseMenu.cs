@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 public class PauseMenu : MonoBehaviour
 {
@@ -37,6 +38,7 @@ public class PauseMenu : MonoBehaviour
     private Text invertLookLabel;
     private Text fullscreenLabel;
     private Text vSyncLabel;
+    private bool menuReady;
     private GameObject controlsPanel;
     private GameObject mainMenuConfirmationPanel;
 
@@ -80,10 +82,12 @@ public class PauseMenu : MonoBehaviour
         BuildPauseExtras();
         ApplyPlayerSettings();
         Resume();
+        menuReady = true;
     }
 
     private void Update()
     {
+        if (IsPaused) NavigateWithTab();
         if (controlsPanel != null && controlsPanel.activeSelf)
         {
             if (Input.GetKeyDown(KeyCode.Escape)) CloseControls();
@@ -94,8 +98,7 @@ public class PauseMenu : MonoBehaviour
         {
             if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.N))
                 CancelMainMenuConfirmation();
-            else if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) ||
-                     Input.GetKeyDown(KeyCode.Y))
+            else if (Input.GetKeyDown(KeyCode.Y))
                 ConfirmMainMenuExit();
             return;
         }
@@ -106,6 +109,58 @@ public class PauseMenu : MonoBehaviour
         if (!IsPaused) Pause();
         else if (optionsPanel.activeSelf) CloseOptions();
         else Resume();
+    }
+
+
+    // Losing focus never resumes gameplay automatically.
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        if (!hasFocus) PauseIfPlaying();
+    }
+
+    private void OnApplicationPause(bool suspended)
+    {
+        if (suspended) PauseIfPlaying();
+    }
+
+    private void PauseIfPlaying()
+    {
+        if (!menuReady || !isActiveAndEnabled || IsPaused || Time.timeScale <= 0f ||
+            FogInventoryHUD.IsJournalOpen || FogCodePanel.IsModalOpen) return;
+        Pause();
+    }
+
+    private void NavigateWithTab()
+    {
+        if (!Input.GetKeyDown(KeyCode.Tab) || EventSystem.current == null) return;
+        GameObject panel = mainMenuConfirmationPanel != null && mainMenuConfirmationPanel.activeSelf
+            ? mainMenuConfirmationPanel
+            : controlsPanel != null && controlsPanel.activeSelf ? controlsPanel
+            : optionsPanel.activeSelf ? optionsPanel : pausePanel;
+        Selectable[] controls = panel.GetComponentsInChildren<Selectable>();
+        if (controls.Length == 0) return;
+        int current = -1;
+        for (int i = 0; i < controls.Length; i++)
+            if (controls[i].gameObject == EventSystem.current.currentSelectedGameObject) current = i;
+        bool reverse = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+        int next = current < 0 ? (reverse ? controls.Length - 1 : 0)
+            : (current + (reverse ? -1 : 1) + controls.Length) % controls.Length;
+        for (int i = 0; i < controls.Length; i++)
+        {
+            if (controls[next].IsActive() && controls[next].IsInteractable())
+            {
+                EventSystem.current.SetSelectedGameObject(controls[next].gameObject);
+                return;
+            }
+            next = (next + (reverse ? -1 : 1) + controls.Length) % controls.Length;
+        }
+    }
+
+    private void SelectMenuControl(GameObject panel, string preferredName)
+    {
+        if (EventSystem.current == null) return;
+        Transform preferred = panel.transform.Find(preferredName);
+        EventSystem.current.SetSelectedGameObject(preferred != null ? preferred.gameObject : null);
     }
 
     private void BuildCameraOptions()
@@ -191,6 +246,7 @@ public class PauseMenu : MonoBehaviour
             buttonRect.sizeDelta = new Vector2(185f, 42f);
             buttonObject.GetComponent<Image>().color = new Color(0.2f, 0.24f, 0.22f, 1f);
             button = buttonObject.GetComponent<Button>();
+            button.targetGraphic = buttonObject.GetComponent<Image>();
 
             GameObject labelObject = new GameObject(
                 "Label", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
@@ -234,6 +290,7 @@ public class PauseMenu : MonoBehaviour
         buttonImage.color = new Color(0.48f, 0.2f, 0.16f, 1f);
 
         Button button = buttonObject.GetComponent<Button>();
+        button.targetGraphic = buttonImage;
         button.onClick.AddListener(ResetOptionsToDefaults);
 
         GameObject labelObject = new GameObject(
@@ -427,6 +484,7 @@ public class PauseMenu : MonoBehaviour
         IsPaused = true;
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
+        SelectMenuControl(pausePanel, "ResumeButton");
     }
 
     public void Resume()
@@ -445,6 +503,7 @@ public class PauseMenu : MonoBehaviour
         ClosePauseOverlays();
         pausePanel.SetActive(false);
         optionsPanel.SetActive(true);
+        SelectMenuControl(optionsPanel, "BackButton");
     }
 
     public void CloseOptions()
@@ -457,7 +516,10 @@ public class PauseMenu : MonoBehaviour
     public void GoToMainMenu()
     {
         if (mainMenuConfirmationPanel != null)
+        {
             mainMenuConfirmationPanel.SetActive(true);
+            SelectMenuControl(mainMenuConfirmationPanel, "CancelMainMenuButton");
+        }
     }
 
     private void ConfirmMainMenuExit()
@@ -556,8 +618,8 @@ public class PauseMenu : MonoBehaviour
         GameObject card = CreateCard(overlay.transform, "ConfirmCard", new Vector2(640f, 300f));
         CreateChildText(card.transform, "ConfirmTitle", "RETURN TO MAIN MENU?",
             new Vector2(0f, 82f), new Vector2(580f, 48f), TextAnchor.MiddleCenter, 26, true);
-        CreateChildText(card.transform, "ConfirmBody", "Your progress in this scene may be lost.\nEnter/Y to return · Esc/N to cancel.",
-            new Vector2(0f, 32f), new Vector2(570f, 40f), TextAnchor.MiddleCenter, 18, false);
+        CreateChildText(card.transform, "ConfirmBody", "Your progress in this scene may be lost.\nY to return · Esc/N to cancel.",
+            new Vector2(0f, 32f), new Vector2(570f, 58f), TextAnchor.MiddleCenter, 18, false);
         CreateActionButton(overlay, "ConfirmMainMenuButton", "RETURN",
             new Vector2(-145f, -92f), new Vector2(210f, 52f), ConfirmMainMenuExit);
         CreateActionButton(overlay, "CancelMainMenuButton", "CANCEL",
@@ -649,7 +711,11 @@ public class PauseMenu : MonoBehaviour
     private void OpenControls()
     {
         if (mainMenuConfirmationPanel != null) mainMenuConfirmationPanel.SetActive(false);
-        if (controlsPanel != null) controlsPanel.SetActive(true);
+        if (controlsPanel != null)
+        {
+            controlsPanel.SetActive(true);
+            SelectMenuControl(controlsPanel, "ControlsBackButton");
+        }
     }
 
     private void ClosePauseOverlays()
