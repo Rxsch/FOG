@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.SceneManagement;
 
 public class PauseMenu : MonoBehaviour
 {
@@ -15,9 +14,16 @@ public class PauseMenu : MonoBehaviour
     [SerializeField] private Slider volumeSlider;
 
     private const string VolumePreference = "FOG.MasterVolume";
+    private const string SensitivityPreference = "FOG.CameraSensitivity";
+    private const string MovementSpeedPreference = "FOG.PlayerMovementSpeed";
+
+    private const float MinSensitivity = 0.25f;
+    private const float MaxSensitivity = 3f;
+    private const float MinMovementSpeed = 0.5f;
+    private const float MaxMovementSpeed = 2f;
+
     public static bool IsPaused { get; private set; }
 
-    // Apply the saved setting even if the game starts in a menu without a PauseMenu.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void RestoreSavedVolumeAtLaunch()
     {
@@ -26,22 +32,27 @@ public class PauseMenu : MonoBehaviour
 
     private void Start()
     {
-        // Disable this component if its required references are missing.
         if (pausePanel == null || optionsPanel == null)
         {
-            Debug.LogError(
-                "Assign Pause Panel and Options Panel on this object.",
-                this
-            );
-
+            Debug.LogError("Assign Pause Panel and Options Panel on this object.", this);
             enabled = false;
             return;
         }
 
+        volumeSlider = volumeSlider != null
+            ? volumeSlider
+            : optionsPanel.transform.Find("slider")?.GetComponent<Slider>();
+
         float savedVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(VolumePreference, AudioListener.volume));
         AudioListener.volume = savedVolume;
-        if (volumeSlider != null) volumeSlider.SetValueWithoutNotify(savedVolume);
+        if (volumeSlider != null)
+        {
+            volumeSlider.SetValueWithoutNotify(savedVolume);
+            volumeSlider.onValueChanged.AddListener(SetVolume);
+        }
 
+        BuildCameraOptions();
+        ApplyPlayerSettings();
         Resume();
     }
 
@@ -54,14 +65,154 @@ public class PauseMenu : MonoBehaviour
         else Resume();
     }
 
+    private void BuildCameraOptions()
+    {
+        float sensitivity = Mathf.Clamp(PlayerPrefs.GetFloat(SensitivityPreference, 1f), MinSensitivity, MaxSensitivity);
+        float movementSpeed = Mathf.Clamp(PlayerPrefs.GetFloat(MovementSpeedPreference, 1f), MinMovementSpeed, MaxMovementSpeed);
+
+        Slider sensitivitySlider = CreateOptionSlider(
+            "CameraSensitivitySlider", "Camera Sensitivity", -65f,
+            MinSensitivity, MaxSensitivity, sensitivity, out Text sensitivityValue);
+        Slider movementSlider = CreateOptionSlider(
+            "PlayerMovementSpeedSlider", "Player Movement Speed", -155f,
+            MinMovementSpeed, MaxMovementSpeed, movementSpeed, out Text movementValue);
+
+        if (sensitivitySlider != null)
+        {
+            sensitivitySlider.onValueChanged.AddListener(value =>
+            {
+                SetCameraSensitivity(value);
+                if (sensitivityValue != null) sensitivityValue.text = value.ToString("0.00") + "x";
+            });
+            if (sensitivityValue != null) sensitivityValue.text = sensitivity.ToString("0.00") + "x";
+        }
+
+        if (movementSlider != null)
+        {
+            movementSlider.onValueChanged.AddListener(value =>
+            {
+                SetPlayerMovementSpeed(value);
+                if (movementValue != null) movementValue.text = value.ToString("0.00") + "x";
+            });
+            if (movementValue != null) movementValue.text = movementSpeed.ToString("0.00") + "x";
+        }
+
+        Transform backButton = optionsPanel.transform.Find("BackButton");
+        if (backButton != null)
+        {
+            RectTransform backRect = backButton.GetComponent<RectTransform>();
+            if (backRect != null) backRect.anchoredPosition = new Vector2(0f, -270f);
+        }
+    }
+
+    private Slider CreateOptionSlider(
+        string objectName,
+        string label,
+        float y,
+        float minValue,
+        float maxValue,
+        float value,
+        out Text valueLabel)
+    {
+        valueLabel = null;
+        Transform existing = optionsPanel.transform.Find(objectName);
+        Slider existingSlider = existing != null ? existing.GetComponent<Slider>() : null;
+
+        if (existingSlider != null)
+        {
+            existingSlider.minValue = minValue;
+            existingSlider.maxValue = maxValue;
+            existingSlider.SetValueWithoutNotify(value);
+            valueLabel = existing.Find(objectName + "Value")?.GetComponent<Text>();
+            return existingSlider;
+        }
+
+        CreateOptionText(objectName + "Label", label, new Vector2(-235f, y),
+            new Vector2(290f, 38f), TextAnchor.MiddleLeft, 22);
+        valueLabel = CreateOptionText(objectName + "Value", value.ToString("0.00") + "x",
+            new Vector2(365f, y), new Vector2(85f, 38f), TextAnchor.MiddleCenter, 20);
+
+        GameObject sliderObject = new GameObject(
+            objectName, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Slider));
+        sliderObject.transform.SetParent(optionsPanel.transform, false);
+
+        RectTransform sliderRect = sliderObject.GetComponent<RectTransform>();
+        sliderRect.anchorMin = new Vector2(0.5f, 0.5f);
+        sliderRect.anchorMax = new Vector2(0.5f, 0.5f);
+        sliderRect.anchoredPosition = new Vector2(115f, y);
+        sliderRect.sizeDelta = new Vector2(280f, 28f);
+
+        Image background = sliderObject.GetComponent<Image>();
+        background.color = new Color(0.16f, 0.13f, 0.15f, 1f);
+
+        GameObject fillObject = new GameObject(
+            "Fill", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        fillObject.transform.SetParent(sliderObject.transform, false);
+        RectTransform fillRect = fillObject.GetComponent<RectTransform>();
+        fillRect.anchorMin = new Vector2(0f, 0.35f);
+        fillRect.anchorMax = new Vector2(1f, 0.65f);
+        fillRect.offsetMin = Vector2.zero;
+        fillRect.offsetMax = Vector2.zero;
+        fillObject.GetComponent<Image>().color = new Color(0.92f, 0.48f, 0.16f, 1f);
+
+        GameObject handleObject = new GameObject(
+            "Handle", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        handleObject.transform.SetParent(sliderObject.transform, false);
+        RectTransform handleRect = handleObject.GetComponent<RectTransform>();
+        handleRect.anchorMin = new Vector2(0f, 0.5f);
+        handleRect.anchorMax = new Vector2(0f, 0.5f);
+        handleRect.sizeDelta = new Vector2(22f, 38f);
+
+        Image handleImage = handleObject.GetComponent<Image>();
+        handleImage.color = Color.white;
+
+        Slider slider = sliderObject.GetComponent<Slider>();
+        slider.minValue = minValue;
+        slider.maxValue = maxValue;
+        slider.wholeNumbers = false;
+        slider.direction = Slider.Direction.LeftToRight;
+        slider.fillRect = fillRect;
+        slider.handleRect = handleRect;
+        slider.targetGraphic = handleImage;
+        slider.SetValueWithoutNotify(value);
+        return slider;
+    }
+
+    private Text CreateOptionText(
+        string objectName,
+        string value,
+        Vector2 position,
+        Vector2 size,
+        TextAnchor alignment,
+        int fontSize)
+    {
+        GameObject textObject = new GameObject(
+            objectName, typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
+        textObject.transform.SetParent(optionsPanel.transform, false);
+
+        RectTransform rect = textObject.GetComponent<RectTransform>();
+        rect.anchorMin = new Vector2(0.5f, 0.5f);
+        rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = position;
+        rect.sizeDelta = size;
+
+        Text text = textObject.GetComponent<Text>();
+        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        text.fontSize = fontSize;
+        text.color = Color.white;
+        text.alignment = alignment;
+        text.horizontalOverflow = HorizontalWrapMode.Overflow;
+        text.verticalOverflow = VerticalWrapMode.Truncate;
+        text.text = value;
+        return text;
+    }
+
     public void Pause()
     {
         pausePanel.SetActive(true);
         optionsPanel.SetActive(false);
-
         Time.timeScale = 0f;
         IsPaused = true;
-
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
     }
@@ -70,10 +221,8 @@ public class PauseMenu : MonoBehaviour
     {
         pausePanel.SetActive(false);
         optionsPanel.SetActive(false);
-
         Time.timeScale = 1f;
         IsPaused = false;
-
         Cursor.visible = false;
         Cursor.lockState = CursorLockMode.Locked;
     }
@@ -94,10 +243,8 @@ public class PauseMenu : MonoBehaviour
     {
         Time.timeScale = 1f;
         IsPaused = false;
-
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
-
         FogSceneTransition.LoadScene(mainMenuSceneName);
     }
 
@@ -107,5 +254,30 @@ public class PauseMenu : MonoBehaviour
         AudioListener.volume = clamped;
         PlayerPrefs.SetFloat(VolumePreference, clamped);
         PlayerPrefs.Save();
+    }
+
+    private void SetCameraSensitivity(float value)
+    {
+        PlayerPrefs.SetFloat(SensitivityPreference, Mathf.Clamp(value, MinSensitivity, MaxSensitivity));
+        PlayerPrefs.Save();
+        ApplyPlayerSettings();
+    }
+
+    private void SetPlayerMovementSpeed(float value)
+    {
+        PlayerPrefs.SetFloat(MovementSpeedPreference, Mathf.Clamp(value, MinMovementSpeed, MaxMovementSpeed));
+        PlayerPrefs.Save();
+        ApplyPlayerSettings();
+    }
+
+    private void ApplyPlayerSettings()
+    {
+        StarterAssets.FirstPersonController controller =
+            FindFirstObjectByType<StarterAssets.FirstPersonController>();
+        if (controller == null) return;
+
+        controller.ApplyCameraSettings(
+            PlayerPrefs.GetFloat(SensitivityPreference, 1f),
+            PlayerPrefs.GetFloat(MovementSpeedPreference, 1f));
     }
 }
