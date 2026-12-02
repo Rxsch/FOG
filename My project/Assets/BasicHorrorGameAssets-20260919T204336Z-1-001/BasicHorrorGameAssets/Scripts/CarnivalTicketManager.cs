@@ -43,6 +43,11 @@ public class CarnivalTicketManager : MonoBehaviour
         }
     }
 
+    public void CollectAllTickets()
+    {
+        while (ticketsCollected < requiredTickets) CollectTicket();
+    }
+
     public void ShowEmptyBale()
     {
         statusMessage = "This hay bale is empty.";
@@ -51,6 +56,7 @@ public class CarnivalTicketManager : MonoBehaviour
 
     void OnGUI()
     {
+        if (PauseMenu.IsPaused || Time.timeScale <= 0f) return;
         GUIStyle style = new GUIStyle(GUI.skin.box);
         style.fontSize = 20;
         style.alignment = TextAnchor.MiddleLeft;
