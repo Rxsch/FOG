@@ -7,6 +7,7 @@ public class Door : MonoBehaviour
     public GameObject UIText;
 
     public GameObject invKey;
+    public bool requiresKey = true;
     public GameObject fadeFX;
 
     public string nextSceneName;
@@ -62,17 +63,17 @@ public class Door : MonoBehaviour
             requiredCodePanel != null && !requiredCodePanel.IsSolved)
         {
             FogFeedbackOverlay.RequestPrompt(
-                invKey != null && invKey.activeInHierarchy
+                !requiresKey || (invKey != null && invKey.activeInHierarchy)
                     ? "E  ENTER CARNIVAL CODE"
                     : "FIND THE KEY FIRST", 20);
         }
 
-        if (!inReach || FogCodePanel.IsModalOpen || !Input.GetButtonDown("Interact"))
+        if (Time.timeScale <= 0f || !inReach || FogCodePanel.IsModalOpen || !Input.GetButtonDown("Interact"))
         {
             return;
         }
 
-        if (invKey == null)
+        if (requiresKey && invKey == null)
         {
             Debug.LogError(
                 "Assign Inv Key in the Door component.",
@@ -81,13 +82,13 @@ public class Door : MonoBehaviour
             return;
         }
 
-        if (!invKey.activeInHierarchy)
+        if (requiresKey && !invKey.activeInHierarchy)
         {
             ShowNoKeyText();
             return;
         }
 
-        // Carnival Puzzle 3 requires the key AND the solved carousel circuit.
+        // Puzzle conditions are independent of the optional key requirement.
         if (requiredCarouselPuzzle != null && !requiredCarouselPuzzle.IsSolved)
         {
             FogFeedbackOverlay.ShowNotice("Solve the carousel puzzle first.", 2f);
