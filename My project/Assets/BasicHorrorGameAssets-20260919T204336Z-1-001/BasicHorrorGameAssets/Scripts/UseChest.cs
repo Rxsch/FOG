@@ -12,8 +12,8 @@ public class UseChest : MonoBehaviour
     {
         animator = GetComponent<Animator>();
 
-        handUI.SetActive(false);
-        objToActivate.SetActive(false);
+        if (handUI != null) handUI.SetActive(false);
+        if (objToActivate != null) objToActivate.SetActive(false);
     }
 
     void OnTriggerEnter(Collider other)
@@ -21,7 +21,7 @@ public class UseChest : MonoBehaviour
         if (other.CompareTag("Reach"))
         {
             inReach = true;
-            handUI.SetActive(true);
+            if (handUI != null) handUI.SetActive(true);
         }
     }
 
@@ -30,25 +30,27 @@ public class UseChest : MonoBehaviour
         if (other.CompareTag("Reach"))
         {
             inReach = false;
-            handUI.SetActive(false);
+            if (handUI != null) handUI.SetActive(false);
         }
     }
 
     void Update()
     {
-        if (inReach && Input.GetKeyDown(KeyCode.E))
+        if (Time.timeScale > 0f && inReach && Input.GetKeyDown(KeyCode.E))
         {
-            handUI.SetActive(false);
-            objToActivate.SetActive(true);
-            FogInventoryHUD.RegisterActivatedItem(objToActivate);
+            if (handUI != null) handUI.SetActive(false);
+            if (objToActivate != null) objToActivate.SetActive(true);
+            if (objToActivate != null) FogInventoryHUD.RegisterActivatedItem(objToActivate);
 
             // First key evokes a fleeting memory of the accident (Bedroom only).
-            if (objToActivate.name == "Key")
+            if (objToActivate != null && objToActivate.name == "Key")
                 FogFirstKeyScare.Trigger();
 
-            animator.SetBool("open", true);
+            if (animator != null) animator.SetBool("open", true);
 
-            GetComponent<BoxCollider>().enabled = false;
+            BoxCollider trigger = GetComponent<BoxCollider>();
+            if (trigger != null) trigger.enabled = false;
+            inReach = false;
         }
     }
 }
