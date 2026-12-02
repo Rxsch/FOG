@@ -119,18 +119,13 @@ public class CarouselCircuitPuzzle : MonoBehaviour
 
         if (!ticketAwarded)
         {
-            ticketAwarded = true;
-
+            if (ticketManager == null)
+                ticketManager = FindFirstObjectByType<CarnivalTicketManager>();
             if (ticketManager != null)
             {
-                ticketManager.CollectTicket();
+                ticketManager.CollectAllTickets();
+                ticketAwarded = true;
             }
-        }
-
-        if (!ticketAwarded && ticketManager != null)
-        {
-            ticketAwarded = true;
-            ticketManager.CollectTicket();
         }
     }
 

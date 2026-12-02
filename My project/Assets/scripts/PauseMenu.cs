@@ -80,6 +80,7 @@ public class PauseMenu : MonoBehaviour
         BuildCameraOptions();
         BuildSystemOptions();
         BuildPauseExtras();
+        NormalizeMenuLayout();
         ApplyPlayerSettings();
         Resume();
         menuReady = true;
@@ -163,16 +164,88 @@ public class PauseMenu : MonoBehaviour
         EventSystem.current.SetSelectedGameObject(preferred != null ? preferred.gameObject : null);
     }
 
+
+    private void NormalizeMenuLayout()
+    {
+        Canvas canvas = pausePanel.GetComponentInParent<Canvas>();
+        CanvasScaler scaler = canvas != null ? canvas.GetComponent<CanvasScaler>() : null;
+        if (scaler != null)
+        {
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1280f, 900f);
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+        }
+        foreach (GameObject panel in new[] { pausePanel, optionsPanel })
+        {
+            Image background = panel.GetComponent<Image>();
+            if (background != null)
+            {
+                background.sprite = null;
+                background.color = new Color(0.035f, 0.025f, 0.035f, 0.96f);
+            }
+        }
+        LayoutButton(pausePanel, "ResumeButton", "RESUME", 120f);
+        LayoutButton(pausePanel, "OptionsButton", "OPTIONS", 40f);
+        LayoutButton(pausePanel, "ControlsButton", "CONTROLS", -40f);
+        LayoutButton(pausePanel, "MainMenuButton", "MAIN MENU", -120f);
+        LayoutButton(optionsPanel, "ResetOptionsButton", "RESET TO DEFAULTS", -200f);
+        LayoutButton(optionsPanel, "BackButton", "BACK", -280f);
+
+        if (volumeSlider != null) volumeSlider.gameObject.SetActive(false);
+        Transform oldLabel = optionsPanel.transform.Find("volumetext");
+        if (oldLabel != null) oldLabel.gameObject.SetActive(false);
+        Text volumeValue;
+        volumeSlider = CreateOptionSlider("MasterVolumeSlider", "Volume", 140f,
+            0f, 1f, AudioListener.volume, out volumeValue);
+        volumeValue.text = Mathf.RoundToInt(AudioListener.volume * 100f) + "%";
+        volumeSlider.onValueChanged.AddListener(value =>
+        {
+            SetVolume(value);
+            volumeValue.text = Mathf.RoundToInt(value * 100f) + "%";
+        });
+        volumeValueLabel = volumeValue;
+    }
+
+    private Text volumeValueLabel;
+
+    private void LayoutButton(GameObject panel, string name, string caption, float y)
+    {
+        Transform existing = panel.transform.Find(name);
+        if (existing == null) return;
+        // Replace the legacy labels, preserving the existing button's event bindings.
+        foreach (TMPro.TMP_Text text in existing.GetComponentsInChildren<TMPro.TMP_Text>(true))
+            text.gameObject.SetActive(false);
+        foreach (Text text in existing.GetComponentsInChildren<Text>(true))
+            if (text.gameObject.name != "Label") text.gameObject.SetActive(false);
+        RectTransform rect = existing.GetComponent<RectTransform>();
+        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.localScale = Vector3.one;
+        rect.anchoredPosition = new Vector2(0f, y);
+        rect.sizeDelta = new Vector2(360f, 60f);
+        Button button = existing.GetComponent<Button>();
+        Image image = existing.GetComponent<Image>();
+        image.sprite = null;
+        image.color = new Color(0.38f, 0.18f, 0.14f, 1f);
+        button.targetGraphic = image;
+        Text label = existing.Find("Label")?.GetComponent<Text>();
+        if (label == null)
+            label = CreateChildText(existing, "Label", caption, Vector2.zero,
+                new Vector2(340f, 52f), TextAnchor.MiddleCenter, 22, true);
+        label.text = caption;
+        label.fontSize = 22;
+        label.raycastTarget = false;
+    }
+
     private void BuildCameraOptions()
     {
         float sensitivity = Mathf.Clamp(PlayerPrefs.GetFloat(SensitivityPreference, 1f), MinSensitivity, MaxSensitivity);
         float movementSpeed = Mathf.Clamp(PlayerPrefs.GetFloat(MovementSpeedPreference, 1f), MinMovementSpeed, MaxMovementSpeed);
 
         cameraSensitivitySlider = CreateOptionSlider(
-            "CameraSensitivitySlider", "Camera Sensitivity", -55f,
+            "CameraSensitivitySlider", "Camera Sensitivity", 55f,
             MinSensitivity, MaxSensitivity, sensitivity, out cameraSensitivityValueLabel);
         movementSpeedSlider = CreateOptionSlider(
-            "PlayerMovementSpeedSlider", "Player Movement Speed", -130f,
+            "PlayerMovementSpeedSlider", "Player Movement Speed", -30f,
             MinMovementSpeed, MaxMovementSpeed, movementSpeed, out movementSpeedValueLabel);
 
         if (cameraSensitivitySlider != null)
@@ -211,11 +284,11 @@ public class PauseMenu : MonoBehaviour
 
     private void BuildSystemOptions()
     {
-        CreateOptionToggle("InvertLookYToggle", "INVERT Y", new Vector2(-255f, -195f),
+        CreateOptionToggle("InvertLookYToggle", "INVERT Y", new Vector2(-255f, -120f),
             out invertLookLabel, ToggleInvertLookY, invertLookY);
-        CreateOptionToggle("FullscreenToggle", "FULLSCREEN", new Vector2(0f, -195f),
+        CreateOptionToggle("FullscreenToggle", "FULLSCREEN", new Vector2(0f, -120f),
             out fullscreenLabel, ToggleFullscreen, fullscreenEnabled);
-        CreateOptionToggle("VSyncToggle", "VSYNC", new Vector2(255f, -195f),
+        CreateOptionToggle("VSyncToggle", "VSYNC", new Vector2(255f, -120f),
             out vSyncLabel, ToggleVSync, vSyncEnabled);
     }
 
@@ -330,6 +403,7 @@ public class PauseMenu : MonoBehaviour
         UpdateSystemToggleLabels();
 
         AudioListener.volume = 1f;
+        if (volumeValueLabel != null) volumeValueLabel.text = "100%";
         if (volumeSlider != null) volumeSlider.SetValueWithoutNotify(1f);
         if (cameraSensitivitySlider != null) cameraSensitivitySlider.SetValueWithoutNotify(1f);
         if (movementSpeedSlider != null) movementSpeedSlider.SetValueWithoutNotify(1f);
@@ -421,6 +495,7 @@ public class PauseMenu : MonoBehaviour
         fillRect.anchorMax = new Vector2(1f, 0.65f);
         fillRect.offsetMin = Vector2.zero;
         fillRect.offsetMax = Vector2.zero;
+        fillRect.sizeDelta = Vector2.zero;
         fillObject.GetComponent<Image>().color = new Color(0.92f, 0.48f, 0.16f, 1f);
 
         GameObject handleObject = new GameObject(
@@ -429,7 +504,7 @@ public class PauseMenu : MonoBehaviour
         RectTransform handleRect = handleObject.GetComponent<RectTransform>();
         handleRect.anchorMin = new Vector2(0f, 0.5f);
         handleRect.anchorMax = new Vector2(0f, 0.5f);
-        handleRect.sizeDelta = new Vector2(22f, 38f);
+        handleRect.sizeDelta = new Vector2(16f, 0f);
 
         Image handleImage = handleObject.GetComponent<Image>();
         handleImage.color = Color.white;
