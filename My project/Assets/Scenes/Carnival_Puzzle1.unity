@@ -6947,8 +6947,16 @@ MonoBehaviour:
   handUI: {fileID: 492890641}
   UIText: {fileID: 1206786081}
   invKey: {fileID: 1356366326}
+<<<<<<< Updated upstream
   fadeFX: {fileID: 810390552}
   nextSceneName: Asylum
+=======
+  requiresKey: 0
+  fadeFX: {fileID: 810390552}
+  nextSceneName: Carnival_Puzzle2
+  requiredCarouselPuzzle: {fileID: 0}
+  requiredCodePanel: {fileID: 2300010011}
+>>>>>>> Stashed changes
 --- !u!64 &1771264499
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -9444,6 +9452,23 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
+--- !u!114 &2300010011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1771264497}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9111cd393cf44e4dba837eab1133c002, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FogCodePanel
+  correctCode: 837
+  heading: CARNIVAL COMBINATION
+  clueText: The cage. The barbell. The carousel. Three marks, one way forward.
+  requireUvEvidence: 0
+  completeGameOnSolve: 0
 --- !u!1001 &3142192718625726234
 PrefabInstance:
   m_ObjectHideFlags: 0
