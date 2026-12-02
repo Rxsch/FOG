@@ -8,25 +8,30 @@ public class InteractionCrosshair : MonoBehaviour
 
     void Start()
     {
-        grabCrosshair.SetActive(false);
+        if (grabCrosshair != null)
+            grabCrosshair.SetActive(false);
     }
 
     void Update()
     {
-        bool showHand = false;
+        if (grabCrosshair == null) return;
 
-        Ray ray = new Ray(
-            playerCamera.transform.position,
-            playerCamera.transform.forward
-        );
-
-        if (Physics.Raycast(ray, out RaycastHit hit,
-            interactionDistance))
+        if (playerCamera == null || Time.timeScale <= 0f ||
+            FogCodePanel.IsModalOpen ||
+            (NoteUI.Instance != null &&
+             (NoteUI.Instance.IsOpen || NoteUI.Instance.closedFrame == Time.frameCount)))
         {
-            if (hit.collider.CompareTag("Interactable"))
-            {
-                showHand = true;
-            }
+            grabCrosshair.SetActive(false);
+            return;
+        }
+
+        bool showHand = false;
+        Ray ray = new Ray(playerCamera.transform.position, playerCamera.transform.forward);
+
+        if (Physics.Raycast(ray, out RaycastHit hit, interactionDistance) &&
+            hit.collider.CompareTag("Interactable"))
+        {
+            showHand = true;
         }
 
         grabCrosshair.SetActive(showHand);
