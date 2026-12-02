@@ -25,26 +25,24 @@ public class TorchInteractor : MonoBehaviour
         }
 
         TorchStand stand = hit.collider.GetComponentInParent<TorchStand>();
-        if (stand == null || stand.IsLit) return;
+        if (stand == null) return;
+        PuzzleManager manager = PuzzleManager.Instance;
+        if (manager == null || !manager.CanInteract) return;
 
-        FogFeedbackOverlay.RequestPrompt(key + "  LIGHT " + MemoryLabel(stand.torchId), 10);
+        FogFeedbackOverlay.RequestPrompt(key + (stand.IsLit ? "  EXTINGUISH — " : "  IGNITE — ") + MemoryLabel(stand.torchId), 10);
         if (!Input.GetKeyDown(key)) return;
 
-        PuzzleManager manager = PuzzleManager.Instance;
-        if (manager != null)
-            manager.OnTorchPressed(stand);
-        else
-            Debug.LogWarning("Torch interaction ignored: no PuzzleManager exists in this scene.", this);
+        manager.OnTorchPressed(stand);
     }
     // Labels are narrative clues, not the solution order or room arrangement.
     private static string MemoryLabel(int id)
     {
         switch (id)
         {
-            case 1: return "THE CRASH";
-            case 2: return "THE PHONE";
-            case 3: return "THE SILENCE";
-            case 4: return "THE HEARTBEAT";
+            case 1: return "DRINKING";
+            case 2: return "DIVORCE";
+            case 3: return "HOSPITAL";
+            case 4: return "CRASH";
             default: return "TORCH";
         }
     }
