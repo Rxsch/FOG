@@ -11,6 +11,12 @@ public class Door : MonoBehaviour
 
     public string nextSceneName;
 
+    // Optional additional puzzle condition. Unassigned on existing doors.
+    public CarouselCircuitPuzzle requiredCarouselPuzzle;
+
+    // Assigned only on exits with an additional combination puzzle.
+    public FogCodePanel requiredCodePanel;
+
     private bool inReach;
     private Animator noKeyAnimator;
 
@@ -22,7 +28,7 @@ public class Door : MonoBehaviour
             UIText.SetActive(false);
         }
 
-        handUI.SetActive(false);
+        if (handUI != null) handUI.SetActive(false);
 
         if (fadeFX != null)
         {
@@ -35,7 +41,7 @@ public class Door : MonoBehaviour
         if (other.CompareTag("Reach"))
         {
             inReach = true;
-            handUI.SetActive(true);
+            if (handUI != null) handUI.SetActive(true);
         }
     }
 
@@ -44,7 +50,7 @@ public class Door : MonoBehaviour
         if (other.CompareTag("Reach"))
         {
             inReach = false;
-            handUI.SetActive(false);
+            if (handUI != null) handUI.SetActive(false);
 
             // Let the text animation finish even after looking away.
         }
@@ -52,7 +58,16 @@ public class Door : MonoBehaviour
 
     void Update()
     {
-        if (!inReach || !Input.GetButtonDown("Interact"))
+        if (inReach && !FogCodePanel.IsModalOpen && Time.timeScale > 0f &&
+            requiredCodePanel != null && !requiredCodePanel.IsSolved)
+        {
+            FogFeedbackOverlay.RequestPrompt(
+                invKey != null && invKey.activeInHierarchy
+                    ? "E  ENTER CARNIVAL CODE"
+                    : "FIND THE KEY FIRST", 20);
+        }
+
+        if (!inReach || FogCodePanel.IsModalOpen || !Input.GetButtonDown("Interact"))
         {
             return;
         }
@@ -72,10 +87,23 @@ public class Door : MonoBehaviour
             return;
         }
 
-        handUI.SetActive(false);
-        UIText.SetActive(false);
+        // Carnival Puzzle 3 requires the key AND the solved carousel circuit.
+        if (requiredCarouselPuzzle != null && !requiredCarouselPuzzle.IsSolved)
+        {
+            FogFeedbackOverlay.ShowNotice("Solve the carousel puzzle first.", 2f);
+            return;
+        }
 
-        SceneManager.LoadScene(nextSceneName);
+        if (requiredCodePanel != null && !requiredCodePanel.IsSolved)
+        {
+            requiredCodePanel.Open();
+            return;
+        }
+
+        if (handUI != null) handUI.SetActive(false);
+        if (UIText != null) UIText.SetActive(false);
+
+        FogSceneTransition.LoadScene(nextSceneName);
     }
 
     void ShowNoKeyText()

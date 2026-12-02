@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
+using TMPro;
 
 public class PuzzleManager : MonoBehaviour
 {
@@ -20,12 +21,24 @@ public class PuzzleManager : MonoBehaviour
 
     [Header("Blackout overlay")]
     public CanvasGroup blackout;
-    public float maxBlackout = 0.92f;   // 1 = fully black
+    public float maxBlackout = 0.92f;
+
+    [Header("Fail message")]
+    public TMP_Text failMessage;
+    public string[] failLines = {
+        "That's not how it happened.",
+        "Explore the memories.",
+        "light the correct sequence."
+    };
+    public float messageFadeTime = 0.8f;
+    public float messageHoldTime = 2.5f;
 
     [Header("Events (story content plugs in here)")]
     public UnityEvent onTorchLit;
-    public UnityEvent onFail;           // fires at the darkest moment
+    public UnityEvent onFail;
     public UnityEvent onSolved;
+
+    [HideInInspector] public int failCount;
 
     List<int> attempt = new List<int>();
     bool busy, solved;
@@ -36,38 +49,45 @@ public class PuzzleManager : MonoBehaviour
 
     void Awake() { Instance = this; }
 
+    void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+    }
+
     void Start()
     {
         baseAmbient = RenderSettings.ambientLight;
         baseFogDensity = RenderSettings.fogDensity;
         baseReflection = RenderSettings.reflectionIntensity;
 
+        if (sceneLights == null) sceneLights = new Light[0];
         sceneLightBase = new float[sceneLights.Length];
         for (int i = 0; i < sceneLights.Length; i++)
-            sceneLightBase[i] = sceneLights[i].intensity;
+            if (sceneLights[i] != null) sceneLightBase[i] = sceneLights[i].intensity;
 
         if (blackout != null) blackout.alpha = 0f;
+        SetMessageAlpha(0f);
     }
 
     public void OnTorchPressed(TorchStand stand)
     {
-        if (solved || busy || stand.IsLit) return;
+        if (stand == null || solved || busy || stand.IsLit ||
+            correctOrder == null || correctOrder.Length == 0) return;
 
         stand.SetLit(true);
         attempt.Add(stand.torchId);
-        onTorchLit.Invoke();
+        onTorchLit?.Invoke();
 
         if (attempt.Count < correctOrder.Length) return;
 
         if (IsCorrect())
         {
             solved = true;
-            Debug.Log("Puzzle solved");
-            onSolved.Invoke();
+            FogFeedbackOverlay.ShowNotice("THE DOOR IS OPEN", 2.5f);
+            onSolved?.Invoke();
         }
         else
         {
-            Debug.Log("Wrong order: fading out");
             StartCoroutine(FailRoutine());
         }
     }
@@ -83,6 +103,7 @@ public class PuzzleManager : MonoBehaviour
     {
         busy = true;
 
+        // 1. Fade to darkness
         float t = 0f;
         while (t < failFadeTime)
         {
@@ -91,13 +112,30 @@ public class PuzzleManager : MonoBehaviour
             yield return null;
         }
 
-        foreach (var s in stands) s.SetLit(false);
+        // 2. Darkness: torches out, event fires
+        if (stands != null)
+            foreach (var s in stands)
+                if (s != null) s.SetLit(false);
         attempt.Clear();
         ApplyBrightness(0f, false);
-        onFail.Invoke();
+        onFail?.Invoke();
 
-        yield return new WaitForSeconds(darkHoldTime);
+        // 3. Show the message in the dark
+        if (failMessage != null && failLines != null && failLines.Length > 0)
+        {
+            failMessage.text = failLines[Mathf.Min(failCount, failLines.Length - 1)];
+            yield return FadeMessage(0f, 1f, messageFadeTime);
+            yield return new WaitForSeconds(messageHoldTime);
+            yield return FadeMessage(1f, 0f, messageFadeTime);
+        }
+        else
+        {
+            yield return new WaitForSeconds(darkHoldTime);
+        }
 
+        failCount++;
+
+        // 4. Light returns
         t = 0f;
         while (t < recoverTime)
         {
@@ -110,13 +148,34 @@ public class PuzzleManager : MonoBehaviour
         busy = false;
     }
 
+    IEnumerator FadeMessage(float from, float to, float duration)
+    {
+        float t = 0f;
+        while (t < duration)
+        {
+            t += Time.deltaTime;
+            SetMessageAlpha(Mathf.Lerp(from, to, t / duration));
+            yield return null;
+        }
+        SetMessageAlpha(to);
+    }
+
+    void SetMessageAlpha(float a)
+    {
+        if (failMessage == null) return;
+        Color c = failMessage.color;
+        c.a = a;
+        failMessage.color = c;
+    }
+
     void ApplyBrightness(float b, bool flicker)
     {
-        foreach (var s in stands)
-            s.SetBrightness(flicker ? b * Random.Range(0.5f, 1f) : b);
+        if (stands != null)
+            foreach (var s in stands)
+                if (s != null) s.SetBrightness(flicker ? b * Random.Range(0.5f, 1f) : b);
 
         for (int i = 0; i < sceneLights.Length; i++)
-            sceneLights[i].intensity = sceneLightBase[i] * b;
+            if (sceneLights[i] != null) sceneLights[i].intensity = sceneLightBase[i] * b;
 
         RenderSettings.ambientLight = baseAmbient * b;
         RenderSettings.reflectionIntensity = baseReflection * b;

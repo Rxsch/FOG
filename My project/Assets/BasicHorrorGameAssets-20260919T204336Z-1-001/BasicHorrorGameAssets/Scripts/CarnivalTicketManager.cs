@@ -16,6 +16,7 @@ public class CarnivalTicketManager : MonoBehaviour
     void Start()
     {
         ticketsCollected = 0;
+        FogInventoryHUD.RecordTicket(0, requiredTickets);
         if (doorUnlockObject != null)
         {
             doorUnlockObject.SetActive(false);
@@ -30,6 +31,7 @@ public class CarnivalTicketManager : MonoBehaviour
         }
 
         ticketsCollected++;
+        FogInventoryHUD.RecordTicket(ticketsCollected, requiredTickets);
         statusMessage = ticketsCollected >= requiredTickets
             ? "All tickets found. The exit is unlocked."
             : "Carnival ticket found!";

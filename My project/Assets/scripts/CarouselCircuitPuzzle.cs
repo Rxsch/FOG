@@ -24,6 +24,9 @@ public class CarouselCircuitPuzzle : MonoBehaviour
 
     private bool ticketAwarded = false;
 
+    // Used only by doors that explicitly require the carousel puzzle.
+    public bool IsSolved { get; private set; }
+
     public bool[] states = new bool[9];
 
     void Start()
@@ -33,6 +36,9 @@ public class CarouselCircuitPuzzle : MonoBehaviour
 
     public void PressCircuit(int index)
     {
+        if (IsSolved || index < 0 || index >= 9 || states == null || states.Length != 9)
+            return;
+
         Toggle(index);
 
         int row = index / 3;
@@ -52,6 +58,16 @@ public class CarouselCircuitPuzzle : MonoBehaviour
 
         UpdateVisuals();
         CheckSolved();
+
+        if (!IsSolved)
+        {
+            int lit = 0;
+            foreach (bool state in states)
+                if (state) lit++;
+
+            FogFeedbackOverlay.ShowNotice(
+                "LIGHTS " + lit + "/9 - EACH PRESS ALSO CHANGES ITS NEIGHBORS", 1.4f);
+        }
     }
 
     void Toggle(int index)
@@ -61,8 +77,10 @@ public class CarouselCircuitPuzzle : MonoBehaviour
 
     void UpdateVisuals()
     {
-        for (int i = 0; i < circuits.Length; i++)
+        if (circuits == null) return;
+        for (int i = 0; i < Mathf.Min(circuits.Length, states.Length); i++)
         {
+            if (circuits[i] == null) continue;
             Renderer r = circuits[i].GetComponent<Renderer>();
 
             if (r != null)
@@ -80,7 +98,8 @@ public class CarouselCircuitPuzzle : MonoBehaviour
                 return;
         }
 
-        Debug.Log("CAROUSEL PUZZLE SOLVED!");
+        IsSolved = true;
+        FogFeedbackOverlay.ShowNotice("ALL 9 LIGHTS ON - CAROUSEL RESTORED", 3f);
 
         // Restart carousel spinning
         if (carouselAnimator != null)
@@ -132,6 +151,7 @@ public class CarouselCircuitPuzzle : MonoBehaviour
 
     public void ResetPuzzle()
     {
+        IsSolved = false;
         states[0] = false;
         states[1] = true;
         states[2] = true;

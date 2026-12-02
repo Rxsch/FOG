@@ -15,6 +15,9 @@ EditorBuildSettings:
     path: Assets/Scenes/Carnival_Puzzle2.unity
     guid: 388c5d0649b8c6c9eb3d806f012324cc
   - enabled: 1
+    path: Assets/Scenes/Carnival_Puzzle3.unity
+    guid: d4440ce5429484803b9def6db4423554
+  - enabled: 1
     path: Assets/Scenes/DeathScene.unity
     guid: fcff25b0c6d87b449879b5933bbb4246
   - enabled: 1
@@ -23,6 +26,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Asylum.unity
     guid: 2bb0686549971b0489d10b419172dd97
+  - enabled: 1
+    path: Assets/Scenes/School.unity
+    guid: 1f993f05bf7498a40855ffa90e55908e
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

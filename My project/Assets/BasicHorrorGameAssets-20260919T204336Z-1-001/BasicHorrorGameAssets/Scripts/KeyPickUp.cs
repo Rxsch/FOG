@@ -50,6 +50,8 @@ public class KeyPickUp : MonoBehaviour
         {
             handUI.SetActive(false);
             objToActivate.SetActive(true);
+            FogInventoryHUD.RegisterActivatedItem(objToActivate);
+            FogFirstKeyScare.Trigger();
             ob.GetComponent<MeshRenderer>().enabled = false;
         }
     }
