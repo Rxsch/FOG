@@ -17,6 +17,7 @@ public class Door : MonoBehaviour
 
     // Assigned only on exits with an additional combination puzzle.
     public FogCodePanel requiredCodePanel;
+    public CarnivalProgressManager carnivalProgress;
 
     private bool inReach;
     private Animator noKeyAnimator;
@@ -98,6 +99,14 @@ public class Door : MonoBehaviour
         if (requiredCodePanel != null && !requiredCodePanel.IsSolved)
         {
             requiredCodePanel.Open();
+            return;
+        }
+
+        if (carnivalProgress != null && !carnivalProgress.CanExit)
+        {
+            FogFeedbackOverlay.ShowNotice(
+                "Complete the remaining carnival puzzles first.", 3f);
+
             return;
         }
 
