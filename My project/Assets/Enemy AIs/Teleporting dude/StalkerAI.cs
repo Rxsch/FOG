@@ -46,6 +46,8 @@ public class StalkerAI : MonoBehaviour
     public float maxSpawnDistance = 25f;
     [Tooltip("Try to spawn where the player's camera can't see it.")]
     public bool preferSpawnOutOfView = true;
+    [Tooltip("Max height difference (m) between the spawn point and the player's floor. Keep it below the height of one storey so it always spawns on the player's floor.")]
+    public float maxFloorHeightDifference = 1.5f;
     public int spawnAttempts = 30;
 
     [Header("Active Time (seconds)")]
@@ -61,10 +63,22 @@ public class StalkerAI : MonoBehaviour
     public float chaseSpeed = 4.5f;
     [Tooltip("How long it stands still on appearing while the spawn sound plays.")]
     public float appearPause = 1.2f;
+    [Tooltip("Picks its next roam/search point when this close to the current one, so it keeps moving without stopping.")]
+    public float arriveDistance = 1.5f;
     [Tooltip("Distance at which the player counts as caught.")]
     public float catchDistance = 1.5f;
     [Tooltip("Sanity the player loses when caught. Needs PlayerSanity on the player.")]
     public float sanityDamage = 25f;
+
+    [Header("Sanity Aggression")]
+    [Tooltip("Lower player sanity = shorter waits between appearances and faster movement.")]
+    public bool scaleWithSanity = true;
+    [Tooltip("Spawn waits are multiplied by this at 0 sanity (full sanity = x1). 0.35 = waits are about a third as long.")]
+    [Range(0.1f, 1f)] public float spawnDelayMultiplierAtZero = 0.35f;
+    [Tooltip("Movement speeds are multiplied by this at 0 sanity (full sanity = x1). 1.3 = 30% faster.")]
+    [Range(1f, 2f)] public float speedMultiplierAtZero = 1.3f;
+    [Tooltip("Also speed up the animations so the feet keep up with the faster movement.")]
+    public bool scaleAnimationSpeed = true;
 
     [Header("Senses")]
     public float sightRange = 30f;
@@ -126,6 +140,7 @@ public class StalkerAI : MonoBehaviour
     {
         agent = GetComponent<NavMeshAgent>();
         audioSource = GetComponent<AudioSource>();
+        agent.autoBraking = false; // don't slow down before each point, so it never drops to idle mid-search
     }
 
     void Start()
@@ -160,7 +175,9 @@ public class StalkerAI : MonoBehaviour
             state = State.Dormant;
             Vector2 delay = first ? firstSpawnDelayRange : spawnDelayRange;
             first = false;
-            yield return new WaitForSeconds(Random.Range(delay.x, delay.y));
+            float wait = Random.Range(delay.x, delay.y) * SpawnDelayMultiplier();
+            Log("Next appearance in " + wait.ToString("0.0") + "s (aggression " + Aggression().ToString("0.00") + ")");
+            yield return new WaitForSeconds(wait);
 
             Vector3 spawnPos;
             Log("Looking for a spawn point...");
@@ -233,8 +250,14 @@ public class StalkerAI : MonoBehaviour
         if (state == State.Roaming || state == State.Chasing || state == State.Searching)
             TickHunt();
 
-        if (animator != null && !string.IsNullOrEmpty(speedParam))
-            animator.SetFloat(speedParam, agent.enabled ? agent.velocity.magnitude : 0f);
+        if (animator != null)
+        {
+            // Divide by the multiplier so the blend tree still picks walk/run correctly.
+            float mult = SpeedMultiplier();
+            if (!string.IsNullOrEmpty(speedParam))
+                animator.SetFloat(speedParam, agent.enabled ? agent.velocity.magnitude / mult : 0f);
+            animator.speed = scaleAnimationSpeed ? mult : 1f;
+        }
     }
 
     void TickHunt()
@@ -256,7 +279,7 @@ public class StalkerAI : MonoBehaviour
 
         if (state == State.Chasing)
         {
-            agent.speed = chaseSpeed;
+            agent.speed = chaseSpeed * SpeedMultiplier();
             agent.SetDestination(lastKnownPos);
 
             if (senses && Vector3.Distance(transform.position, player.position) <= catchDistance)
@@ -273,12 +296,12 @@ public class StalkerAI : MonoBehaviour
         }
         else if (state == State.Roaming)
         {
-            agent.speed = roamSpeed;
+            agent.speed = roamSpeed * SpeedMultiplier();
             if (ReachedDestination()) PickRoamPoint();
         }
         else // Searching
         {
-            agent.speed = searchSpeed;
+            agent.speed = searchSpeed * SpeedMultiplier();
 
             if (Time.time >= searchEndTime)
             {
@@ -349,8 +372,20 @@ public class StalkerAI : MonoBehaviour
 
     bool ReachedDestination()
     {
-        return !agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + 0.5f;
+        return !agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + arriveDistance;
     }
+
+    // ---------------------------------------------------------------- Sanity aggression
+
+    /// <summary>0 at full sanity, 1 at zero sanity.</summary>
+    float Aggression()
+    {
+        if (!scaleWithSanity || playerSanity == null) return 0f;
+        return 1f - playerSanity.Normalized;
+    }
+
+    float SpawnDelayMultiplier() => Mathf.Lerp(1f, spawnDelayMultiplierAtZero, Aggression());
+    float SpeedMultiplier() => Mathf.Lerp(1f, speedMultiplierAtZero, Aggression());
 
     // ---------------------------------------------------------------- Senses
 
@@ -404,7 +439,7 @@ public class StalkerAI : MonoBehaviour
             Log("Player is not standing on the NavMesh (nothing within 3m of " + player.position + "). Is the NavMesh baked here?");
             return false;
         }
-        int noNavMesh = 0, noPath = 0, inView = 0;
+        int noNavMesh = 0, noPath = 0, inView = 0, wrongFloor = 0;
 
         for (int i = 0; i < spawnAttempts; i++)
         {
@@ -413,6 +448,9 @@ public class StalkerAI : MonoBehaviour
             Vector3 candidate = player.position + new Vector3(dir.x, 0f, dir.y) * d;
 
             if (!NavMesh.SamplePosition(candidate, out NavMeshHit hit, 3f, NavMesh.AllAreas)) { noNavMesh++; continue; }
+
+            // Must be on the same floor as the player.
+            if (Mathf.Abs(hit.position.y - playerHit.position.y) > maxFloorHeightDifference) { wrongFloor++; continue; }
 
             // Must be able to actually reach the player from here.
             if (!NavMesh.CalculatePath(hit.position, playerHit.position, NavMesh.AllAreas, path) ||
@@ -430,7 +468,7 @@ public class StalkerAI : MonoBehaviour
         }
 
         if (!haveFallback)
-            Log("Spawn attempts failed: " + noNavMesh + " had no NavMesh nearby, " + noPath + " couldn't reach the player.");
+            Log("Spawn attempts failed: " + noNavMesh + " had no NavMesh nearby, " + wrongFloor + " were on another floor, " + noPath + " couldn't reach the player.");
         result = fallback;
         return haveFallback;
     }
