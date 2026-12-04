@@ -4075,7 +4075,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &938264832
 Transform:
   m_ObjectHideFlags: 0
@@ -7502,7 +7502,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &1377276687
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7533,7 +7533,7 @@ MonoBehaviour:
   m_OverrideVoxelSize: 0
   m_VoxelSize: 0.16666667
   m_MinRegionArea: 2
-  m_NavMeshData: {fileID: 23800000, guid: 5ca4e43688614474f96b72aa4714f036, type: 2}
+  m_NavMeshData: {fileID: 23800000, guid: 24a80bba7e62be972ada8de18538e8b1, type: 2}
   m_BuildHeightMesh: 1
 --- !u!4 &1377276688
 Transform:
