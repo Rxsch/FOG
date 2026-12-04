@@ -198,7 +198,9 @@ public sealed class FogInventoryHUD : MonoBehaviour
 
     private void DrawInventory()
     {
-        int itemCount = (hasLantern ? 1 : 0) + (hasUV ? 1 : 0) +
+        // In the Asylum the UV lamp is the relevant tool; keep the lantern out of this HUD.
+        bool showLantern = hasLantern && SceneManager.GetActiveScene().name != "Asylum";
+        int itemCount = (showLantern ? 1 : 0) + (hasUV ? 1 : 0) +
                         (hasKey ? 1 : 0) + (tickets > 0 ? 1 : 0);
         if (itemCount == 0) return;
 
@@ -210,7 +212,7 @@ public sealed class FogInventoryHUD : MonoBehaviour
         float y = Screen.height - slotHeight - 18f;
         int slot = 0;
 
-        if (hasLantern)
+        if (showLantern)
             DrawInventorySlot(new Rect(x + slot++ * (slotWidth + gap), y, slotWidth, slotHeight),
                 "LANTERN", "lantern");
         if (hasUV)
