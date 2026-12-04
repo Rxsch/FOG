@@ -32,11 +32,13 @@ public class MenuStuff : MonoBehaviour
     // DeathScene buttons
     public void RetryCarnivalPuzzle2()
     {
-        FogSceneTransition.LoadScene("Carnival_Puzzle2");
+        FogSceneTransition.LoadScene(CarnivalProgressManager.HasPendingRetry
+            ? "Carnival_Combined" : "Carnival_Puzzle2");
     }
 
     public void GoToMainMenu()
     {
+        CarnivalProgressManager.ClearRetryCheckpoint();
         FogSceneTransition.LoadScene("mainMenu");
     }
 }
