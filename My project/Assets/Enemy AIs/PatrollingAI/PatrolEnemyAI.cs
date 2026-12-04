@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Patrolling enemy with a vision cone.
@@ -99,6 +100,7 @@ public class PatrolEnemyAI : MonoBehaviour
     float currentGuessRadius;
     float nextRoamPickTime;
     PlayerHealth playerHealth;
+    bool hitThisAttack;
 
     void Awake()
     {
@@ -319,7 +321,13 @@ public class PatrolEnemyAI : MonoBehaviour
     void StartAttack()
     {
         isAttacking = true;
+        hitThisAttack = false;
         attackStartTime = Time.time;
+
+        // The combined scene's imported attack clip may not carry a DealHit event.
+        // A single delayed impact keeps the two-hit mechanic working either way.
+        if (SceneManager.GetActiveScene().name == "Carnival_Combined")
+            Invoke(nameof(DealHit), 0.5f);
         nextAttackTime = Time.time + attackCooldown;
 
         if (animator != null && !string.IsNullOrEmpty(attackTrigger))
@@ -338,8 +346,9 @@ public class PatrolEnemyAI : MonoBehaviour
     public void DealHit()
     {
         // Only land the hit if the player is still in range (they can dodge by backing off).
-        if (player == null) return;
+        if (hitThisAttack || player == null) return;
         if (Vector3.Distance(transform.position, player.position) > attackRange + 0.3f) return;
+        hitThisAttack = true;
 
         if (playerHealth != null)
         {

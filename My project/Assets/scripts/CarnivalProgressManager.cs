@@ -21,6 +21,21 @@ public class CarnivalProgressManager : MonoBehaviour
     [Header("Current Progress")]
     public int currentStage = 1;
 
+    // Kept only across the trip through DeathScene, then consumed by Retry.
+    private static int pendingRetryStage;
+
+    public static bool HasPendingRetry => pendingRetryStage >= 2;
+
+    public static void RecordDeathCheckpoint()
+    {
+        if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "Carnival_Combined") return;
+        CarnivalProgressManager progress = FindFirstObjectByType<CarnivalProgressManager>();
+        if (progress != null && progress.currentStage >= 2 && progress.currentStage <= 3)
+            pendingRetryStage = progress.currentStage;
+    }
+
+    public static void ClearRetryCheckpoint() { pendingRetryStage = 0; }
+
     public bool CanExit =>
         currentStage == 4 && circuitPuzzle.IsSolved;
 
@@ -38,6 +53,11 @@ public class CarnivalProgressManager : MonoBehaviour
         circuitInteractor.enabled = false;
 
         FogInventoryHUD.RecordTicket(0, 0);
+
+        int retryStage = pendingRetryStage;
+        pendingRetryStage = 0;
+        if (retryStage == 2) { StartStage2(); return; }
+        if (retryStage == 3) { StartStage3(); return; }
 
         FogFeedbackOverlay.ShowNotice(
             "Find the hidden carnival code.", 4f);
@@ -81,6 +101,8 @@ public class CarnivalProgressManager : MonoBehaviour
         currentStage = 3;
 
         weepingAngels.SetActive(false);
+        // A retry skips Stage 2, so its bales start inactive in the fresh scene.
+        hayBales.SetActive(true);
 
         // Keep the hay bales visible,
         // but prevent further searching.

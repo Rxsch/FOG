@@ -63,6 +63,7 @@ public class PlayerHealth : MonoBehaviour
         // Screen fully bloody during the death delay.
         if (DamageVignette.Instance != null) DamageVignette.Instance.SetBaseline(1f);
 
+        CarnivalProgressManager.RecordDeathCheckpoint();
         onDeath?.Invoke();
         StartCoroutine(LoadDeathScene());
     }

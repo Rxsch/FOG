@@ -4866,6 +4866,7 @@ GameObject:
   - component: {fileID: 1106654658}
   - component: {fileID: 1106654657}
   - component: {fileID: 1106654663}
+  - component: {fileID: 2300900001}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -13933,6 +13934,30 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 2fe0e5196d59e1f7b9d4bfec8c7179d6, type: 3}
+--- !u!114 &2300900001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1106654655}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5d101f64d30ea345985f8e01254919d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
+  hitsToDie: 2
+  invulnerableTime: 1
+  woundedBlood: 0.5
+  deathSceneName: DeathScene
+  deathDelay: 1.5
+  disableOnDeath: []
+  onHit:
+    m_PersistentCalls:
+      m_Calls: []
+  onDeath:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
