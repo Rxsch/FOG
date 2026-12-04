@@ -79,6 +79,12 @@ public class CarnivalProgressManager : MonoBehaviour
 
     void Update()
     {
+#if UNITY_EDITOR
+        // Replay the Inspector text in Play Mode without restarting the scene.
+        if (Input.GetKeyDown(KeyCode.F8))
+            FogFeedbackOverlay.ShowSmokeMessage(stage1SmokeInstruction, 3f);
+#endif
+
         if (currentStage == 1 && codePanel.IsSolved)
         {
             StartStage2();
