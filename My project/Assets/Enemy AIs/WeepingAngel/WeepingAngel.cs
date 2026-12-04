@@ -260,6 +260,7 @@ public class WeepingAngel : MonoBehaviour
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
 
+        CarnivalProgressManager.RecordDeathCheckpoint();
         SceneManager.LoadScene(deathSceneName);
     }
 
