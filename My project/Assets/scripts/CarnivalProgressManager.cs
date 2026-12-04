@@ -73,8 +73,8 @@ public class CarnivalProgressManager : MonoBehaviour
         if (retryStage == 2) { StartStage2(true); return; }
         if (retryStage == 3) { StartStage3(true); return; }
 
-        FogFeedbackOverlay.ShowNotice(
-            "Find the hidden carnival code.", 4f);
+        FogFeedbackOverlay.ShowSmokeMessage(
+            "FIND THE HIDDEN CARNIVAL CODE", 3f);
     }
 
     void Update()
