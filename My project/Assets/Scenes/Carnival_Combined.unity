@@ -893,6 +893,11 @@ MonoBehaviour:
   attackVolume: 1
   pitchVariation: 0.1
   playSoundOnAttackStart: 1
+  chaseAudioSource: {fileID: 0}
+  chaseSounds: []
+  chaseVolume: 0.8
+  chasePitch: 1
+  chasePitchVariation: 0
   investigateSpeed: 3
   searchDuration: 3
   lookAroundSpeed: 120
@@ -4867,6 +4872,7 @@ GameObject:
   - component: {fileID: 1106654657}
   - component: {fileID: 1106654663}
   - component: {fileID: 2300900001}
+  - component: {fileID: 2300900002}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -13947,17 +13953,44 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
   hitsToDie: 2
-  invulnerableTime: 1
-  woundedBlood: 0.5
+  invulnerableTime: 2
+  woundedBlood: 0.8
   deathSceneName: DeathScene
-  deathDelay: 1.5
-  disableOnDeath: []
+  deathDelay: 0.5
+  disableOnDeath:
+  - {fileID: 2125823738}
+  - {fileID: 1106654658}
   onHit:
     m_PersistentCalls:
       m_Calls: []
   onDeath:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &2300900002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1106654655}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a728830c947d9146861a6044785a381, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DamageVignette
+  customTexture: {fileID: 0}
+  tint: {r: 0.22264141, g: 0.013022411, b: 0.013022411, a: 1}
+  clearCenter: 0.815
+  seed: 1337
+  hitStrength: 0.724
+  stackPerHit: 0.136
+  fadeInTime: 0.06
+  holdTime: 0.3
+  fadeOutTime: 1.6
+  rushScale: 1.15
+  rushTime: 0.15
+  heartbeatSpeed: 1.2
+  heartbeatAmount: 0.12
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
