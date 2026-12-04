@@ -76,6 +76,15 @@ public class PatrolEnemyAI : MonoBehaviour
     [Tooltip("Turn OFF if you'd rather trigger the sound with a 'PlayAttackSound' Animation Event instead.")]
     public bool playSoundOnAttackStart = true;
 
+    [Header("Chase Audio")]
+    [Tooltip("Optional dedicated source. If empty, one is created on this enemy when chase clips are assigned.")]
+    public AudioSource chaseAudioSource;
+    [Tooltip("Random clips played one at a time while chasing. The current clip finishes after chase ends.")]
+    public AudioClip[] chaseSounds;
+    [Range(0f, 1f)] public float chaseVolume = 0.8f;
+    [Range(0.1f, 3f)] public float chasePitch = 1f;
+    [Range(0f, 0.3f)] public float chasePitchVariation = 0f;
+
     [Header("Investigate")]
     public float investigateSpeed = 3f;
     [Tooltip("How long the enemy looks around at the last seen location before giving up.")]
@@ -101,6 +110,7 @@ public class PatrolEnemyAI : MonoBehaviour
     float nextRoamPickTime;
     PlayerHealth playerHealth;
     bool hitThisAttack;
+    int lastChaseSoundIndex = -1;
 
     void Awake()
     {
@@ -140,9 +150,58 @@ public class PatrolEnemyAI : MonoBehaviour
             case State.Investigate: UpdateInvestigate(); break;
         }
 
+        if (CurrentState == State.Chase && (playerHealth == null || !playerHealth.IsDead) &&
+            chaseSounds != null && chaseSounds.Length > 0 &&
+            (chaseAudioSource == null || !chaseAudioSource.isPlaying))
+            PlayNextChaseSound();
+
         // Send the real movement speed to the Animator (walking below 4, run above 4).
         if (animator != null && !string.IsNullOrEmpty(speedParameter))
             animator.SetFloat(speedParameter, agent.velocity.magnitude, 0.1f, Time.deltaTime);
+    }
+
+    private void PlayNextChaseSound()
+    {
+        if (chaseAudioSource == null)
+        {
+            // Do not reuse the enemy's attack or ambience source.
+            chaseAudioSource = gameObject.AddComponent<AudioSource>();
+            chaseAudioSource.spatialBlend = 1f;
+            chaseAudioSource.minDistance = 3f;
+            chaseAudioSource.maxDistance = 25f;
+        }
+
+        chaseAudioSource.playOnAwake = false;
+        chaseAudioSource.loop = false;
+
+        int first = Random.Range(0, chaseSounds.Length);
+        for (int offset = 0; offset < chaseSounds.Length; offset++)
+        {
+            int index = (first + offset) % chaseSounds.Length;
+            if (chaseSounds[index] == null || (chaseSounds.Length > 1 && index == lastChaseSoundIndex))
+                continue;
+
+            lastChaseSoundIndex = index;
+            chaseAudioSource.clip = chaseSounds[index];
+            chaseAudioSource.volume = chaseVolume;
+            chaseAudioSource.pitch = Mathf.Clamp(chasePitch +
+                Random.Range(-chasePitchVariation, chasePitchVariation), 0.1f, 3f);
+            chaseAudioSource.Play();
+            return;
+        }
+
+        // A single populated clip may be the only usable choice.
+        for (int i = 0; i < chaseSounds.Length; i++)
+        {
+            if (chaseSounds[i] == null) continue;
+            lastChaseSoundIndex = i;
+            chaseAudioSource.clip = chaseSounds[i];
+            chaseAudioSource.volume = chaseVolume;
+            chaseAudioSource.pitch = Mathf.Clamp(chasePitch +
+                Random.Range(-chasePitchVariation, chasePitchVariation), 0.1f, 3f);
+            chaseAudioSource.Play();
+            return;
+        }
     }
 
     // ---------------- VISION ----------------
