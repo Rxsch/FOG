@@ -6,6 +6,7 @@ public class CarnivalProgressManager : MonoBehaviour
 {
     [Header("Stage 1 - Code Puzzle")]
     public FogCodePanel codePanel;
+    [TextArea] public string stage1SmokeInstruction = "FIND THE HIDDEN CARNIVAL CODE";
 
     [Header("Stage 2 - Hidden Tickets")]
     public GameObject hayBales;
@@ -73,8 +74,7 @@ public class CarnivalProgressManager : MonoBehaviour
         if (retryStage == 2) { StartStage2(true); return; }
         if (retryStage == 3) { StartStage3(true); return; }
 
-        FogFeedbackOverlay.ShowNotice(
-            "Find the hidden carnival code.", 4f);
+        FogFeedbackOverlay.ShowSmokeMessage(stage1SmokeInstruction, 3f);
     }
 
     void Update()
