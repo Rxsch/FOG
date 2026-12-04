@@ -7,36 +7,29 @@ public class UVReveal : MonoBehaviour
 
     private bool recorded;
     private Material originalMaterial;
-    private Material greenMaterial;
-    private Light glow;
+    private Material fluorescentMaterial;
 
     void Start()
     {
         if (decal == null) return;
 
         originalMaterial = decal.material;
-        if (originalMaterial != null)
+        Material template = Resources.Load<Material>("UVFluorescent");
+        if (template != null && originalMaterial != null &&
+            originalMaterial.HasProperty("Base_Map"))
         {
-            // Keep each number's texture, but tint only this projector at runtime.
-            greenMaterial = new Material(originalMaterial);
-            greenMaterial.name = originalMaterial.name + " (UV green)";
-            if (greenMaterial.HasProperty("_BaseColor"))
-                greenMaterial.SetColor("_BaseColor", new Color(0.12f, 1f, 0.28f, 1f));
-            if (greenMaterial.HasProperty("_EmissionColor"))
-                greenMaterial.SetColor("_EmissionColor", new Color(0.08f, 1.8f, 0.22f, 1f));
-            decal.material = greenMaterial;
+            fluorescentMaterial = new Material(template);
+            fluorescentMaterial.name = originalMaterial.name + " (UV fluorescent)";
+            // The original image alpha masks both the green pigment and its emission.
+            fluorescentMaterial.SetTexture("Base_Map", originalMaterial.GetTexture("Base_Map"));
+            fluorescentMaterial.SetTextureScale("Base_Map", originalMaterial.GetTextureScale("Base_Map"));
+            fluorescentMaterial.SetTextureOffset("Base_Map", originalMaterial.GetTextureOffset("Base_Map"));
+            decal.material = fluorescentMaterial;
         }
-
-        GameObject halo = new GameObject("UV number green glow");
-        halo.transform.SetParent(decal.transform, false);
-        halo.transform.localPosition = Vector3.forward * 0.4f;
-        glow = halo.AddComponent<Light>();
-        glow.type = LightType.Point;
-        glow.color = new Color(0.16f, 1f, 0.3f);
-        glow.intensity = 0.8f;
-        glow.range = 1.3f;
-        glow.shadows = LightShadows.None;
-        glow.enabled = false;
+        else
+        {
+            Debug.LogWarning("UV fluorescent material or number texture is missing.", this);
+        }
         decal.enabled = false;
     }
 
@@ -44,7 +37,6 @@ public class UVReveal : MonoBehaviour
     {
         if (decal == null) return;
         decal.enabled = true;
-        if (glow != null) glow.enabled = true;
         if (!recorded)
         {
             recorded = true;
@@ -55,7 +47,6 @@ public class UVReveal : MonoBehaviour
     public void Hide()
     {
         if (decal != null) decal.enabled = false;
-        if (glow != null) glow.enabled = false;
     }
 
     void OnDisable()
@@ -65,9 +56,9 @@ public class UVReveal : MonoBehaviour
 
     void OnDestroy()
     {
-        if (decal != null && decal.material == greenMaterial)
+        if (decal != null && decal.material == fluorescentMaterial)
             decal.material = originalMaterial;
-        if (greenMaterial != null)
-            Destroy(greenMaterial);
+        if (fluorescentMaterial != null)
+            Destroy(fluorescentMaterial);
     }
 }
