@@ -30,6 +30,26 @@ public class BedroomTrafficLoop : MonoBehaviour
     private readonly List<Car> cars = new List<Car>();
     private BedroomTrafficCarFactory carFactory;
     private bool audioPaused;
+    private bool draining;
+
+    public Vector3 RoadStart => roadStart;
+    public Vector3 RoadEnd => roadEnd;
+    public float LaneOffset => laneOffset;
+    public float RideHeight => rideHeight;
+
+    // Let ordinary cars leave the road rather than teleporting them back into view.
+    public void BeginSilence() => draining = true;
+
+    public bool IsSilent
+    {
+        get
+        {
+            if (!draining) return false;
+            foreach (Car car in cars)
+                if (car.root != null && car.root.gameObject.activeSelf) return false;
+            return true;
+        }
+    }
 
     private class Car
     {
@@ -151,7 +171,7 @@ public class BedroomTrafficLoop : MonoBehaviour
         audioPaused = paused;
         foreach (Car car in cars)
         {
-            if (car.audio == null) continue;
+            if (car.audio == null || !car.root.gameObject.activeSelf) continue;
             if (paused)
                 car.audio.Pause();
             else
@@ -179,7 +199,14 @@ public class BedroomTrafficLoop : MonoBehaviour
 
         foreach (Car car in cars)
         {
+            if (!car.root.gameObject.activeSelf) continue;
             float laneSpeed = speed * (car.lane == 0 ? 1f : 0.85f);
+            if (draining && car.lastProgress >= 0f && car.lastProgress + laneSpeed * deltaTime >= travelLength)
+            {
+                if (car.audio != null) car.audio.Stop();
+                car.root.gameObject.SetActive(false);
+                continue;
+            }
             car.travelled = Mathf.Repeat(car.travelled + laneSpeed * deltaTime, travelLength);
             float distance = padding + Mathf.Repeat(car.phase * travelLength + car.travelled, travelLength);
             bool forward = car.lane == 0;
