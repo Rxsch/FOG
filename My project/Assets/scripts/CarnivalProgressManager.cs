@@ -4,9 +4,12 @@ using UnityEngine;
 
 public class CarnivalProgressManager : MonoBehaviour
 {
-    [Header("Stage 1 - Code Puzzle")]
+    [Header("Stage 3 - Code Puzzle")]
     public FogCodePanel codePanel;
-    [TextArea] public string stage1SmokeInstruction = "FIND THE HIDDEN CARNIVAL CODE";
+    [TextArea] public string stage1SmokeInstruction = "RESTORE POWER TO THE CAROUSEL - TURN ALL 9 SQUARES GREEN";
+    [TextArea] public string stage2SmokeInstruction = "SEARCH THE HAY BALES FOR 3 HIDDEN TICKETS";
+    [TextArea] public string stage3SmokeInstruction = "FIND THE HIDDEN NUMBERS AND UNLOCK THE EXIT";
+    public GameObject[] codeClues;
 
     [Header("Stage 2 - Hidden Tickets")]
     public GameObject hayBales;
@@ -14,7 +17,7 @@ public class CarnivalProgressManager : MonoBehaviour
     public GameObject stage2TicketManager;
     public GameObject allTicketsCollected;
 
-    [Header("Stage 3 - Circuit Puzzle")]
+    [Header("Circuit Puzzle (Stage 1) and Patrol Enemy (Stage 3)")]
     public GameObject patrolEnemies;
     public GameObject stage3TicketManager;
     public CarouselCircuitPuzzle circuitPuzzle;
@@ -50,7 +53,16 @@ public class CarnivalProgressManager : MonoBehaviour
     public static void ClearRetryCheckpoint() { pendingRetryStage = 0; }
 
     public bool CanExit =>
-        currentStage == 4 && circuitPuzzle.IsSolved;
+        currentStage == 4 && circuitPuzzle.IsSolved && codePanel.IsSolved;
+
+    public bool CanEnterCode => currentStage >= 3;
+
+    void SetCodeClues(bool visible)
+    {
+        if (codeClues == null) return;
+        foreach (GameObject clue in codeClues)
+            if (clue != null) clue.SetActive(visible);
+    }
 
     void Start()
     {
@@ -64,17 +76,35 @@ public class CarnivalProgressManager : MonoBehaviour
 
         patrolEnemies.SetActive(false);
         stage3TicketManager.SetActive(false);
+        SetCodeClues(false);
 
-        circuitInteractor.enabled = false;
+        circuitInteractor.enabled = true;
 
         FogInventoryHUD.RecordTicket(0, 0);
 
         int retryStage = pendingRetryStage;
         pendingRetryStage = 0;
-        if (retryStage == 2) { StartStage2(true); return; }
-        if (retryStage == 3) { StartStage3(true); return; }
+        if (retryStage >= 2)
+        {
+            circuitPuzzle.RestoreSolvedCheckpoint();
+            if (retryStage == 2) StartStage2(true);
+            else StartStage3(true);
+            return;
+        }
+        stage3TicketManager.SetActive(true);
 
-        FogFeedbackOverlay.ShowSmokeMessage(stage1SmokeInstruction, 3f);
+        StartCoroutine(ShowFirstInstruction());
+    }
+
+    IEnumerator ShowFirstInstruction()
+    {
+        yield return new WaitForSecondsRealtime(2f);
+
+        if (currentStage == 1)
+        {
+            FogFeedbackOverlay.ShowSmokeMessage(
+                stage1SmokeInstruction, 7f);
+        }
     }
 
     void Update()
@@ -82,10 +112,11 @@ public class CarnivalProgressManager : MonoBehaviour
 #if UNITY_EDITOR
         // Replay the Inspector text in Play Mode without restarting the scene.
         if (Input.GetKeyDown(KeyCode.F8))
-            FogFeedbackOverlay.ShowSmokeMessage(stage1SmokeInstruction, 3f);
+            FogFeedbackOverlay.ShowSmokeMessage(currentStage == 1 ? stage1SmokeInstruction :
+                currentStage == 2 ? stage2SmokeInstruction : stage3SmokeInstruction, 3f);
 #endif
 
-        if (currentStage == 1 && codePanel.IsSolved)
+        if (currentStage == 1 && circuitPuzzle.IsSolved)
         {
             StartStage2();
         }
@@ -95,7 +126,7 @@ public class CarnivalProgressManager : MonoBehaviour
             StartStage3();
         }
         else if (currentStage == 3 &&
-                 circuitPuzzle.IsSolved)
+                 codePanel.IsSolved)
         {
             CompleteCarnival();
         }
@@ -104,15 +135,15 @@ public class CarnivalProgressManager : MonoBehaviour
     void StartStage2(bool fromRetry = false)
     {
         currentStage = 2;
+        circuitInteractor.enabled = false;
+        stage3TicketManager.SetActive(false);
         ChangeMusic(stage2Music != null ? stage2Music : stage1Music, !fromRetry);
 
         stage2TicketManager.SetActive(true);
         hayBales.SetActive(true);
         weepingAngels.SetActive(true);
 
-        FogFeedbackOverlay.ShowNotice(
-            "Something has awakened. Find 3 hidden tickets.",
-            5f);
+        FogFeedbackOverlay.ShowSmokeMessage(stage2SmokeInstruction, 4f);
 
         Debug.Log("Carnival Stage 2 started.");
     }
@@ -151,13 +182,14 @@ public class CarnivalProgressManager : MonoBehaviour
         }
 
         stage2TicketManager.SetActive(false);
-        stage3TicketManager.SetActive(true);
+        stage3TicketManager.SetActive(false);
+        FogInventoryHUD.RecordTicket(0, 0);
+        SetCodeClues(true);
 
         patrolEnemies.SetActive(true);
-        circuitInteractor.enabled = true;
+        circuitInteractor.enabled = false;
 
-        FogFeedbackOverlay.ShowNotice(
-            "Restore power to the carousel.", 5f);
+        FogFeedbackOverlay.ShowSmokeMessage(stage3SmokeInstruction, 4f);
 
         Debug.Log("Carnival Stage 3 started.");
     }
@@ -247,7 +279,7 @@ public class CarnivalProgressManager : MonoBehaviour
         circuitInteractor.enabled = false;
 
         FogFeedbackOverlay.ShowNotice(
-            "Power restored. The exit is unlocked.", 5f);
+            "Code accepted. The exit is unlocked.", 5f);
 
         Debug.Log("All carnival puzzles completed.");
     }
