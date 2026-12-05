@@ -19239,10 +19239,16 @@ MonoBehaviour:
   whiskyFloorPosition: {x: 10.8, y: 4.04, z: 82.45}
   woodenDoor: {fileID: 1497355378}
   traffic: {fileID: 2301001003}
-  horn: {fileID: 8300000, guid: de5b0b9b52784169ae500d0480fe0041, type: 3}
+  horn: {fileID: 8300000, guid: b2ebb4b65cd56a972993c17463b658fc, type: 3}
   tyreScreech: {fileID: 8300000, guid: de5b0b9b52784169ae500d0480fe0042, type: 3}
   collision: {fileID: 8300000, guid: de5b0b9b52784169ae500d0480fe0043, type: 3}
   doorKnocks: {fileID: 8300000, guid: 4e026750f9a6390f1af61ed80a0fa7d8, type: 3}
+  screechAndCrash: {fileID: 8300000, guid: f020ff78b2ba9218581363885cbbf302, type: 3}
+  screechCue: 0.66
+  impactCue: 2.6
+  approachSpeed: 13.5
+  approachEngine: {fileID: 8300000, guid: 3c8beaf72c544ac6b48076eb5f0e44c1, type: 3}
+  oncomingEngine: {fileID: 8300000, guid: 3c8beaf72c544ac6b48076eb5f0e44c2, type: 3}
   doorHand: {fileID: 586330724}
   oldDoorText: {fileID: 2042036747}
   nextScene: Carnival_Puzzle1
