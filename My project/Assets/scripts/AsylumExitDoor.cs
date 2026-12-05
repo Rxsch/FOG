@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -12,7 +11,8 @@ public class AsylumExitDoor : MonoBehaviour
 
     private bool isUnlocked;
     private bool loadingScene;
-    private readonly HashSet<Collider> nearbyColliders = new HashSet<Collider>();
+    [SerializeField, Min(0.5f)] private float interactionDistance = 3f;
+    private Renderer[] doorRenderers;
 
     private bool IsUnlocked => puzzle != null ? puzzle.IsSolved : isUnlocked;
 
@@ -55,16 +55,19 @@ public class AsylumExitDoor : MonoBehaviour
         isUnlocked = true;
     }
 
+    private void Awake()
+    {
+        doorRenderers = GetComponentsInChildren<Renderer>(true);
+    }
+
     private void Update()
     {
-        nearbyColliders.RemoveWhere(collider => collider == null || !collider.enabled ||
-            !collider.gameObject.activeInHierarchy);
-        if (nearbyColliders.Count == 0 || loadingScene || Time.timeScale <= 0f ||
+        if (loadingScene || Time.timeScale <= 0f ||
             FogCodePanel.IsModalOpen || FogInventoryHUD.IsJournalOpen ||
-            NoteUI.Instance?.IsOpen == true) return;
+            NoteUI.Instance?.IsOpen == true || !IsLookingAtDoor()) return;
 
         FogFeedbackOverlay.RequestPrompt(
-            IsUnlocked ? interactKey + "  ENTER ASYLUM" : "COMPLETE THE TORCH PUZZLE FIRST",
+            IsUnlocked ? interactKey + "  ENTER ASYLUM" : "ASYLUM — COMPLETE THE TORCH PUZZLE FIRST",
             20);
 
         if (!Input.GetButtonDown("Interact") && !Input.GetKeyDown(interactKey)) return;
@@ -84,19 +87,39 @@ public class AsylumExitDoor : MonoBehaviour
         FogSceneTransition.LoadScene(nextSceneName);
     }
 
-    private void OnTriggerEnter(Collider other)
+    private bool IsLookingAtDoor()
     {
-        if (other.CompareTag("Reach") || other.CompareTag("Player"))
-            nearbyColliders.Add(other);
-    }
+        Camera view = Camera.main;
+        if (view == null) return false;
 
-    private void OnTriggerExit(Collider other)
-    {
-        nearbyColliders.Remove(other);
-    }
+        bool foundBounds = false;
+        Bounds bounds = new Bounds();
+        foreach (Renderer doorRenderer in doorRenderers)
+        {
+            if (doorRenderer == null || !doorRenderer.enabled ||
+                !doorRenderer.gameObject.activeInHierarchy) continue;
+            if (!foundBounds)
+            {
+                bounds = doorRenderer.bounds;
+                foundBounds = true;
+            }
+            else bounds.Encapsulate(doorRenderer.bounds);
+        }
+        if (!foundBounds) return false;
 
-    private void OnDisable()
-    {
-        nearbyColliders.Clear();
+        // Use the visible doorway rather than the prefab's elevated trigger.
+        bounds.Expand(0.2f);
+        Ray aim = new Ray(view.transform.position, view.transform.forward);
+        if (!bounds.IntersectRay(aim, out float distance) ||
+            distance > interactionDistance) return false;
+
+        // A wall in front of the doorway must still block interaction.
+        if (Physics.Raycast(aim, out RaycastHit hit, distance,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) &&
+            hit.distance + 0.15f < distance &&
+            !hit.transform.IsChildOf(transform))
+            return false;
+
+        return true;
     }
 }
