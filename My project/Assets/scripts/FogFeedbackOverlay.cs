@@ -114,7 +114,7 @@ public sealed class FogFeedbackOverlay : MonoBehaviour
                 typeof(CanvasRenderer), typeof(Image));
             puff.transform.SetParent(transform, false);
             RectTransform rect = puff.GetComponent<RectTransform>();
-            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.52f);
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.82f);
             rect.sizeDelta = Vector2.one * Random.Range(55f, 130f);
             puffOrigins[i] = new Vector2(Random.Range(-490f, 490f), Random.Range(-44f, 44f));
             Image image = puff.GetComponent<Image>();
@@ -124,7 +124,7 @@ public sealed class FogFeedbackOverlay : MonoBehaviour
             smokePuffs[i] = image;
         }
 
-        smokeLabel = CreateLabel("Smoke Message", 0.52f, 48f);
+        smokeLabel = CreateLabel("Smoke Message", 0.82f, 48f);
         smokeLabel.rectTransform.sizeDelta = new Vector2(1300f, 180f);
         smokeLabel.fontStyle = FontStyles.Bold;
         smokeLabel.color = new Color(0.86f, 0.88f, 0.89f, 1f);

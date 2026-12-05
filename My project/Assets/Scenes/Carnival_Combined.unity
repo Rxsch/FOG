@@ -623,6 +623,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CarnivalTicketManager
   requiredTickets: 1
   doorUnlockObject: {fileID: 0}
+  completionMessage: Power restored. Search for the hidden tickets.
   successSound: {fileID: 0}
   successVolume: 0.35
   ticketManager: {fileID: 0}
@@ -9773,6 +9774,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CarnivalProgressManager
   codePanel: {fileID: 2300010011}
+  stage1SmokeInstruction: RESTORE POWER TO THE CAROUSEL - TURN ALL 9 SQUARES GREEN
+  stage2SmokeInstruction: SEARCH THE HAY BALES FOR 3 HIDDEN TICKETS
+  stage3SmokeInstruction: FIND THE HIDDEN NUMBERS AND UNLOCK THE EXIT
+  codeClues:
+  - {fileID: 264869661}
+  - {fileID: 1533370248}
+  - {fileID: 1752315194}
   hayBales: {fileID: 1772130911}
   weepingAngels: {fileID: 938264831}
   stage2TicketManager: {fileID: 2116864817}
@@ -9781,6 +9789,11 @@ MonoBehaviour:
   stage3TicketManager: {fileID: 130281196}
   circuitPuzzle: {fileID: 230056069}
   circuitInteractor: {fileID: 1106654663}
+  backgroundMusic: {fileID: 0}
+  stage1Music: {fileID: 0}
+  stage2Music: {fileID: 0}
+  stage3Music: {fileID: 0}
+  musicFadeSeconds: 1.5
   currentStage: 1
 --- !u!1 &1730432449
 GameObject:
@@ -13536,6 +13549,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CarnivalTicketManager
   requiredTickets: 3
   doorUnlockObject: {fileID: 1562796838}
+  completionMessage: All tickets found. The exit is unlocked.
   successSound: {fileID: 0}
   successVolume: 0.35
   ticketManager: {fileID: 0}
@@ -13883,6 +13897,57 @@ MonoBehaviour:
   clueText: The cage. The barbell. The carousel. Three marks, one way forward.
   requireUvEvidence: 0
   completeGameOnSolve: 0
+--- !u!114 &2300900001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1106654655}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5d101f64d30ea345985f8e01254919d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
+  hitsToDie: 2
+  invulnerableTime: 2
+  woundedBlood: 0.8
+  deathSceneName: DeathScene
+  deathDelay: 0.5
+  disableOnDeath:
+  - {fileID: 2125823738}
+  - {fileID: 1106654658}
+  onHit:
+    m_PersistentCalls:
+      m_Calls: []
+  onDeath:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &2300900002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1106654655}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a728830c947d9146861a6044785a381, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DamageVignette
+  customTexture: {fileID: 0}
+  tint: {r: 0.22264141, g: 0.013022411, b: 0.013022411, a: 1}
+  clearCenter: 0.815
+  seed: 1337
+  hitStrength: 0.724
+  stackPerHit: 0.136
+  fadeInTime: 0.06
+  holdTime: 0.3
+  fadeOutTime: 1.6
+  rushScale: 1.15
+  rushTime: 0.15
+  heartbeatSpeed: 1.2
+  heartbeatAmount: 0.12
 --- !u!1001 &3142192718625726234
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -13940,57 +14005,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 2fe0e5196d59e1f7b9d4bfec8c7179d6, type: 3}
---- !u!114 &2300900001
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1106654655}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f5d101f64d30ea345985f8e01254919d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
-  hitsToDie: 2
-  invulnerableTime: 2
-  woundedBlood: 0.8
-  deathSceneName: DeathScene
-  deathDelay: 0.5
-  disableOnDeath:
-  - {fileID: 2125823738}
-  - {fileID: 1106654658}
-  onHit:
-    m_PersistentCalls:
-      m_Calls: []
-  onDeath:
-    m_PersistentCalls:
-      m_Calls: []
---- !u!114 &2300900002
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1106654655}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2a728830c947d9146861a6044785a381, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DamageVignette
-  customTexture: {fileID: 0}
-  tint: {r: 0.22264141, g: 0.013022411, b: 0.013022411, a: 1}
-  clearCenter: 0.815
-  seed: 1337
-  hitStrength: 0.724
-  stackPerHit: 0.136
-  fadeInTime: 0.06
-  holdTime: 0.3
-  fadeOutTime: 1.6
-  rushScale: 1.15
-  rushTime: 0.15
-  heartbeatSpeed: 1.2
-  heartbeatAmount: 0.12
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
