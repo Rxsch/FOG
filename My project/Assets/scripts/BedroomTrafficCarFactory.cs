@@ -86,9 +86,9 @@ internal sealed class BedroomTrafficCarFactory
             Light light = beam.AddComponent<Light>();
             light.type = LightType.Spot;
             light.color = new Color(1f, 0.88f, 0.68f);
-            light.range = 23f;
-            light.spotAngle = 48f;
-            light.intensity = 4f;
+            light.range = 26f;
+            light.spotAngle = 44f;
+            light.intensity = 12f;
             light.shadows = LightShadows.None;
         }
     }

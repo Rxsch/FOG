@@ -1,7 +1,5 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public class BedroomTrafficLoop : MonoBehaviour
 {
@@ -10,7 +8,6 @@ public class BedroomTrafficLoop : MonoBehaviour
     [SerializeField] private Vector3 roadEnd = new Vector3(41.607147f, 3.003113f, 34.837852f);
     [SerializeField, Min(0f)] private float laneOffset = 1.25f;
     [SerializeField] private float rideHeight = 0.04f;
-    [SerializeField] private bool loadRoadScene = true;
 
     [Header("Traffic")]
     [SerializeField, Range(1, 8)] private int carsPerLane = 3;
@@ -22,7 +19,6 @@ public class BedroomTrafficLoop : MonoBehaviour
     [SerializeField] private GameObject[] carPrefabs;
     [SerializeField] private float prefabYawOffset;
 
-    private const string RoadScenePath = "Assets/EasyRoads3D scenes/Demo Scene.unity";
     private readonly List<Car> cars = new List<Car>();
     private BedroomTrafficCarFactory carFactory;
 
@@ -34,40 +30,11 @@ public class BedroomTrafficLoop : MonoBehaviour
         public int lane;
     }
 
-    private IEnumerator Start()
+    private void Start()
     {
-        if (loadRoadScene)
-        {
-            Scene roadScene = SceneManager.GetSceneByPath(RoadScenePath);
-            if (!roadScene.isLoaded)
-            {
-                int index = SceneUtility.GetBuildIndexByScenePath(RoadScenePath);
-                if (index < 0)
-                {
-                    Debug.LogWarning("Bedroom traffic: add the EasyRoads demo scene to the build list.", this);
-                    yield break;
-                }
-
-                yield return SceneManager.LoadSceneAsync(index, LoadSceneMode.Additive);
-                roadScene = SceneManager.GetSceneByPath(RoadScenePath);
-            }
-
-            // Keep the Bedroom lighting; the road demo has its own directional light.
-            if (roadScene.isLoaded)
-            {
-                foreach (GameObject root in roadScene.GetRootGameObjects())
-                {
-                    foreach (Light sceneLight in root.GetComponentsInChildren<Light>(true))
-                    {
-                        if (sceneLight.type == LightType.Directional)
-                            sceneLight.enabled = false;
-                    }
-                }
-            }
-        }
-
+        // The road, terrain, trees and street lights are authored in Bedroom itself.
         if (Vector3.Distance(roadStart, roadEnd) < 12f)
-            yield break;
+            return;
 
         carFactory = new BedroomTrafficCarFactory();
         int count = Mathf.Clamp(carsPerLane, 1, 8);
