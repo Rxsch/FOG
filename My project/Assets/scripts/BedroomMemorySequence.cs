@@ -9,8 +9,6 @@ public sealed class BedroomMemorySequence : MonoBehaviour
     [SerializeField] private Camera playerCamera;
     [SerializeField] private Transform room;
     [SerializeField] private Transform note;
-    [SerializeField] private Transform drawingOne;
-    [SerializeField] private Transform drawingTwo;
     [SerializeField] private Transform whiskyBottle;
     [SerializeField] private Vector3 whiskyFloorPosition = new Vector3(10.8f, 4.04f, 82.45f);
     [SerializeField] private Collider woodenDoor;
@@ -48,15 +46,13 @@ public sealed class BedroomMemorySequence : MonoBehaviour
         "They're still waiting for you.\n\n" +
         "Please, just come home safely.";
 
-    private enum Stage { Explore, Reading, WaitingForWindow, Crash, AfterCrash, Exit, Leaving }
+    private enum Stage { Explore, Reading, WaitingForTraffic, Crash, AfterCrash, Exit, Leaving }
     private Stage stage;
     private NoteUI noteUI;
     private BedroomTrafficCarFactory carFactory;
     private Transform crashCar;
     private AudioSource roadSound, doorSound, crashEngine;
-    private Vector3 windowCentre, windowInward, windowRight, crashCentre, roadDirection, roadRight;
-    private float windowHalfWidth = 1.40f, windowHalfHeight = 1.08f;
-    private float gazeSeconds;
+    private Vector3 windowCentre, windowInward, crashCentre, roadDirection, roadRight;
     private float lane;
     private Vector3 impactHeading, impactCarPosition;
     private int impactSide = -1;
@@ -114,7 +110,6 @@ public sealed class BedroomMemorySequence : MonoBehaviour
     {
         windowCentre = room.TransformPoint(new Vector3(0.5f, 1.48f, -3.06f));
         windowInward = room.forward;
-        windowRight = room.right;
         Bounds glass = new Bounds();
         bool found = false;
         foreach (Renderer renderer in room.GetComponentsInChildren<Renderer>(true))
@@ -125,17 +120,7 @@ public sealed class BedroomMemorySequence : MonoBehaviour
         }
         if (!found) return;
         windowCentre = glass.center;
-        windowHalfWidth = Mathf.Max(0.5f, Vector3.Dot(glass.extents,
-            new Vector3(Mathf.Abs(windowRight.x), 0, Mathf.Abs(windowRight.z))));
-        windowHalfHeight = glass.extents.y;
-
-        // Put the paper just inside the wall face, on the two sides of the actual imported window.
-        Vector3 wall = windowCentre + windowInward * 0.245f;
-        note.position = wall - windowRight * (windowHalfWidth + 0.90f) - Vector3.up * 0.12f;
-        if (drawingOne != null)
-            drawingOne.position = wall + windowRight * (windowHalfWidth + 0.87f) + Vector3.up * 0.35f;
-        if (drawingTwo != null)
-            drawingTwo.position = wall + windowRight * (windowHalfWidth + 0.86f) - Vector3.up * 0.40f;
+        // Discover the exterior without moving any authored notes or wall drawings.
     }
 
     private void PlaceBottle()
@@ -165,7 +150,9 @@ public sealed class BedroomMemorySequence : MonoBehaviour
             {
                 if (restorePauseMenu && pauseMenu != null) pauseMenu.enabled = true;
                 restorePauseMenu = false;
-                stage = Stage.WaitingForWindow;
+                // Closing the message arms the memory exactly once. Looking at a
+                // particular point in the window is not an additional trigger.
+                stage = Stage.WaitingForTraffic;
                 traffic.BeginSilence();
                 FogFeedbackOverlay.ShowNotice("Something is wrong outside.", 3f);
             }
@@ -192,15 +179,11 @@ public sealed class BedroomMemorySequence : MonoBehaviour
                 else if (IsLookingAt(woodenDoor.transform))
                     FogFeedbackOverlay.RequestPrompt("THE DOOR IS LOCKED", 30);
                 break;
-            case Stage.WaitingForWindow:
-                if (!traffic.IsSilent)
-                {
-                    FogFeedbackOverlay.RequestPrompt("LOOK OUT THE WINDOW", 25);
-                    return;
-                }
+            case Stage.WaitingForTraffic:
                 FogFeedbackOverlay.RequestPrompt("LOOK OUT THE WINDOW", 25);
-                gazeSeconds = CanSeeCrash() ? gazeSeconds + Time.deltaTime : 0f;
-                if (gazeSeconds >= 0.65f)
+                // Let the existing cars clear the road, then run automatically,
+                // even if the player is facing away or walking toward the door.
+                if (traffic.IsSilent)
                 {
                     stage = Stage.Crash;
                     StartCoroutine(PlayCrash());
@@ -237,22 +220,6 @@ public sealed class BedroomMemorySequence : MonoBehaviour
         return Physics.Raycast(ray, out RaycastHit hit, 3.3f, Physics.DefaultRaycastLayers,
             QueryTriggerInteraction.Ignore) &&
             (hit.transform == target || hit.transform.IsChildOf(target));
-    }
-
-    private bool CanSeeCrash()
-    {
-        // Require both a sightline through the glass and the impact point in the camera's view.
-        Vector3 target = crashCentre + Vector3.up * 1.1f;
-        Vector3 viewport = playerCamera.WorldToViewportPoint(target);
-        if (viewport.z <= 0f || viewport.x < 0.14f || viewport.x > 0.86f ||
-            viewport.y < 0.12f || viewport.y > 0.88f) return false;
-        Vector3 eye = playerCamera.transform.position;
-        Vector3 direction = (target - eye).normalized;
-        Plane glass = new Plane(windowInward, windowCentre);
-        if (!glass.Raycast(new Ray(eye, direction), out float distance)) return false;
-        Vector3 point = eye + direction * distance - windowCentre;
-        return distance < 7f && Mathf.Abs(Vector3.Dot(point, windowRight)) < windowHalfWidth + 0.12f &&
-            Mathf.Abs(point.y) < windowHalfHeight + 0.12f;
     }
 
     // Use the existing trunk's collider, including its offset, rotation and scale.
@@ -700,4 +667,5 @@ public sealed class BedroomMemorySequence : MonoBehaviour
         carFactory?.Dispose();
     }
 }
+
 
