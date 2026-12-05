@@ -33,6 +33,17 @@ public sealed class BedroomMemorySequence : MonoBehaviour
     [SerializeField, Range(1f, 3f)] private float crashPlaybackSpeed = 2f;
     [SerializeField] private AudioClip approachEngine;
     [SerializeField, Range(40, 160)] private int crashHeartRate = 150;
+
+    [Header("Crash steering")]
+    [Tooltip("Sideways offset of the first skid curve control point, in metres.")]
+    [SerializeField, Range(-8f, 8f)] private float skidDeviation = 4.5f;
+    [Tooltip("How far the car sways from its lane before the screech, in metres.")]
+    [SerializeField, Range(0f, 2.5f)] private float wobbleDistance = 1.2f;
+    [Tooltip("Maximum body rotation from side to side during the wobble, in degrees.")]
+    [SerializeField, Range(0f, 45f)] private float wobbleYaw = 21f;
+    [Tooltip("Actual gameplay seconds of wobble before the screech, independent of crash playback speed.")]
+    [SerializeField, Range(0.5f, 8f)] private float wobbleDurationSeconds = 4.2f;
+
     [Header("Tree impact (existing Bedroom objects)")]
     [Tooltip("The existing tree in front of the window. Its trunk collider determines contact.")]
     [SerializeField] private Transform crashTree;
@@ -336,10 +347,19 @@ public sealed class BedroomMemorySequence : MonoBehaviour
         float skidRun = Mathf.Min(approachSpeed * brakeDuration * 0.62f, longitudinal * 0.78f);
         float straightDistance = longitudinal - skidRun;
         Vector3 skidStart = start + roadDirection * straightDistance;
-        SkidPath skid = new SkidPath(skidStart, skidStart + roadDirection * (skidRun * 0.52f) + roadRight * 1.5f,
+        SkidPath skid = new SkidPath(skidStart, skidStart + roadDirection * (skidRun * 0.52f) + roadRight * skidDeviation,
             impactCarPosition - impactHeading * Mathf.Min(4.2f, skidRun * 0.4f), impactCarPosition);
         float speed = skid.Length / brakeTravelTime;
-        float preBrakeTime = straightDistance / speed;
+        // Allow the full wobble even at double playback speed. Accelerate along the
+        // approach so its ending velocity still matches the start of the skid.
+        float approachTravelTime = Mathf.Max(straightDistance / speed,
+            (wobbleDurationSeconds + 0.25f) * playbackSpeed);
+        float averageApproachSpeed = straightDistance / approachTravelTime;
+        float accelerationPower = Mathf.Max(3f, speed / Mathf.Max(0.001f, averageApproachSpeed));
+        float approachInitialSpeed = Mathf.Max(0f,
+            (averageApproachSpeed * (accelerationPower + 1f) - speed) / accelerationPower);
+        float wobbleDuration = Mathf.Min(wobbleDurationSeconds * playbackSpeed, approachTravelTime);
+        float preBrakeTime = approachTravelTime;
         float soundStart = Mathf.Max(0f, preBrakeTime - skidCue);
         float contactTime = preBrakeTime + brakeDuration;
         // Account for edited road endpoints very close to the tree: start with
@@ -398,18 +418,23 @@ public sealed class BedroomMemorySequence : MonoBehaviour
             float steering = 0f;
             if (current < preBrakeTime)
             {
-                distance = Mathf.Clamp((current - approachDelay) * speed, 0f, straightDistance);
+                float travelTime = Mathf.Clamp(current - approachDelay, 0f, approachTravelTime);
+                float approachProgress = travelTime / approachTravelTime;
+                distance = Mathf.Clamp(approachInitialSpeed * travelTime +
+                    (speed - approachInitialSpeed) * approachTravelTime *
+                    Mathf.Pow(approachProgress, accelerationPower + 1f) / (accelerationPower + 1f),
+                    0f, straightDistance);
                 position = start + roadDirection * distance;
-                // Two small steering corrections before the final rightward swerve.
-                // The envelope returns position and heading to the lane at both ends.
-                float wobbleDuration = Mathf.Min(2.4f, Mathf.Max(0.01f, preBrakeTime - approachDelay));
+
+                // Two larger steering corrections, with a smooth entry and exit.
                 float wobblePhase = Mathf.Clamp01((current - preBrakeTime + wobbleDuration) / wobbleDuration);
-                float envelope = Mathf.Pow(Mathf.Sin(Mathf.PI * wobblePhase), 2f);
+                float envelope = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(wobblePhase / 0.18f)) *
+                    Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((1f - wobblePhase) / 0.15f));
                 float wave = Mathf.Sin(wobblePhase * Mathf.PI * 4f);
-                position += roadRight * (0.4f * envelope * wave);
-                float yaw = 7f * envelope * wave;
+                position += roadRight * (wobbleDistance * envelope * wave);
+                float yaw = wobbleYaw * envelope * wave;
                 rotation = Quaternion.AngleAxis(yaw, Vector3.up) * roadHeading;
-                steering = yaw * 1.8f;
+                steering = Mathf.Clamp(yaw * 1.8f, -28f, 28f);
             }
             else
             {
@@ -418,7 +443,9 @@ public sealed class BedroomMemorySequence : MonoBehaviour
                 distance = straightDistance + skidDistance;
                 // Brief oversteer: the body slides sideways, then the nose strikes head-on.
                 float slip = slipSign * 14f * Mathf.Sin(Mathf.PI * phase);
-                rotation = Quaternion.AngleAxis(slip, Vector3.up) * Quaternion.LookRotation(tangent, Vector3.up);
+                Quaternion skidHeading = Quaternion.Slerp(roadHeading,
+                    Quaternion.LookRotation(tangent, Vector3.up), Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(phase / 0.18f)));
+                rotation = Quaternion.AngleAxis(slip, Vector3.up) * skidHeading;
                 steering = Mathf.Clamp(-slip * 1.5f, -28f, 28f);
                 // The heart-rate readout and the beeps follow the same MP3 clock.
                 // The rate reaches 150 BPM exactly as the bumper strikes the tree.
