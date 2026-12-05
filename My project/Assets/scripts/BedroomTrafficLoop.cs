@@ -15,12 +15,21 @@ public class BedroomTrafficLoop : MonoBehaviour
     [SerializeField, Min(0f)] private float endPadding = 3f;
     [SerializeField] private bool headlights = true;
 
+    [Header("Traffic audio")]
+    [SerializeField] private bool trafficAudio = true;
+    [SerializeField] private AudioClip[] engineLoops;
+    [SerializeField, Range(0f, 1f)] private float trafficVolume = 0.32f;
+    [SerializeField, Min(1f)] private float audioMinDistance = 7f;
+    [SerializeField, Min(1f)] private float audioMaxDistance = 55f;
+    [SerializeField, Range(500f, 6000f)] private float windowLowPass = 1450f;
+
     [Header("Optional replacement car prefabs (forward = +Z)")]
     [SerializeField] private GameObject[] carPrefabs;
     [SerializeField] private float prefabYawOffset;
 
     private readonly List<Car> cars = new List<Car>();
     private BedroomTrafficCarFactory carFactory;
+    private bool audioPaused;
 
     private class Car
     {
@@ -28,6 +37,9 @@ public class BedroomTrafficLoop : MonoBehaviour
         public float phase;
         public float travelled;
         public int lane;
+        public AudioSource audio;
+        public float audioGain;
+        public float lastProgress = -1f;
     }
 
     private void Start()
@@ -63,16 +75,93 @@ public class BedroomTrafficLoop : MonoBehaviour
 
                 // All cars in one lane share a speed, but opposite lanes are staggered.
                 float offset = (i + (lane == 0 ? 0.16f : 0.62f)) / count;
-                cars.Add(new Car { root = root.transform, phase = offset, lane = lane });
+                cars.Add(new Car
+                {
+                    root = root.transform,
+                    phase = offset,
+                    lane = lane,
+                    audio = CreateTrafficAudio(root.transform, index, lane),
+                    audioGain = 0.90f + 0.05f * (index % 4)
+                });
             }
         }
 
+        // Position all vehicles before playing their spatial sounds.
         UpdateTraffic(0f);
+        foreach (Car car in cars)
+        {
+            if (car.audio != null)
+                car.audio.Play();
+        }
+        SetAudioPaused(Time.timeScale <= 0f);
     }
 
     private void Update()
     {
-        UpdateTraffic(Time.deltaTime);
+        bool paused = Time.timeScale <= 0f;
+        SetAudioPaused(paused);
+        if (!paused)
+            UpdateTraffic(Time.deltaTime);
+    }
+
+    private AudioSource CreateTrafficAudio(Transform root, int index, int lane)
+    {
+        if (engineLoops == null || engineLoops.Length == 0) return null;
+
+        AudioClip clip = null;
+        for (int i = 0; i < engineLoops.Length; i++)
+        {
+            clip = engineLoops[(index + i) % engineLoops.Length];
+            if (clip != null) break;
+        }
+        if (clip == null) return null;
+
+        GameObject emitter = new GameObject("Engine and Tyres");
+        emitter.transform.SetParent(root, false);
+        emitter.transform.localPosition = new Vector3(0f, 0.5f, 0f);
+
+        AudioSource source = emitter.AddComponent<AudioSource>();
+        source.clip = clip;
+        source.playOnAwake = false;
+        source.loop = true;
+        source.spatialBlend = 1f;
+        source.rolloffMode = AudioRolloffMode.Linear;
+        source.minDistance = Mathf.Max(1f, audioMinDistance);
+        source.maxDistance = Mathf.Max(source.minDistance + 1f, audioMaxDistance);
+        source.dopplerLevel = 0.85f;
+        source.velocityUpdateMode = AudioVelocityUpdateMode.Dynamic;
+        source.pitch = (0.94f + 0.035f * (index % 5)) * (lane == 0 ? 1f : 0.96f);
+        source.priority = 160;
+        source.reverbZoneMix = 0.15f;
+        source.volume = 0f;
+
+        // Different start positions keep nearby cars from repeating the same sound.
+        if (clip.samples > 0)
+            source.timeSamples = (int)(clip.samples * Mathf.Repeat(index * 0.381966f + 0.13f, 1f));
+
+        AudioLowPassFilter muffler = emitter.AddComponent<AudioLowPassFilter>();
+        muffler.cutoffFrequency = windowLowPass;
+        muffler.lowpassResonanceQ = 1f;
+        return source;
+    }
+
+    private void SetAudioPaused(bool paused)
+    {
+        if (audioPaused == paused) return;
+        audioPaused = paused;
+        foreach (Car car in cars)
+        {
+            if (car.audio == null) continue;
+            if (paused)
+                car.audio.Pause();
+            else
+                car.audio.UnPause();
+        }
+    }
+
+    private void OnDisable()
+    {
+        SetAudioPaused(true);
     }
 
     private void UpdateTraffic(float deltaTime)
@@ -100,6 +189,21 @@ public class BedroomTrafficLoop : MonoBehaviour
 
             car.root.SetPositionAndRotation(position + Vector3.up * rideHeight,
                 Quaternion.LookRotation(forward ? direction : -direction, Vector3.up));
+
+            float progress = distance - padding;
+            if (car.audio != null)
+            {
+                // Fade at both ends so teleporting a vehicle cannot make its sound jump.
+                float fadeDistance = Mathf.Min(10f, travelLength * 0.2f);
+                float edgeDistance = Mathf.Min(progress, travelLength - progress);
+                float fade = Mathf.SmoothStep(0f, 1f, edgeDistance / fadeDistance);
+                bool wrapped = car.lastProgress >= 0f && progress < car.lastProgress;
+                car.audio.dopplerLevel = wrapped ? 0f : 0.85f;
+                car.audio.volume = trafficAudio && !wrapped
+                    ? trafficVolume * car.audioGain * fade
+                    : 0f;
+            }
+            car.lastProgress = progress;
         }
     }
 
