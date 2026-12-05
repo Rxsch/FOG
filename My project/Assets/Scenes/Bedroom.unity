@@ -19240,12 +19240,12 @@ MonoBehaviour:
   traffic: {fileID: 2301001003}
   cardiacMonitor: {fileID: 2410000118}
   weather: {fileID: 2420000063}
-  tyreScreech: {fileID: 8300000, guid: de5b0b9b52784169ae500d0480fe0042, type: 3}
-  collision: {fileID: 8300000, guid: de5b0b9b52784169ae500d0480fe0043, type: 3}
+  tyreScreech: {fileID: 8300000, guid: 18725b8a3ff374479b658206a4109751, type: 3}
+  collision: {fileID: 8300000, guid: 365d83f4e523042ba83e178cff98ca65, type: 3}
   doorKnocks: {fileID: 8300000, guid: 4e026750f9a6390f1af61ed80a0fa7d8, type: 3}
-  screechAndCrash: {fileID: 8300000, guid: f020ff78b2ba9218581363885cbbf302, type: 3}
-  screechCue: 0.66
-  impactCue: 2.6
+  screechStartSeconds: 1.9
+  screechFinalTurnSeconds: 4.48
+  screechEndSeconds: 6.22
   approachSpeed: 13.5
   crashPlaybackSpeed: 2
   approachEngine: {fileID: 8300000, guid: 3c8beaf72c544ac6b48076eb5f0e44c1, type: 3}
@@ -19259,6 +19259,8 @@ MonoBehaviour:
   doorHand: {fileID: 586330724}
   oldDoorText: {fileID: 2042036747}
   nextScene: Carnival_Combined
+  doorReach: 3.3
+  doorCloseReach: 1.6
 --- !u!114 &2420000063
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -19276,7 +19278,7 @@ MonoBehaviour:
   fogFadeSeconds: 3
   finalFogDensity: 0.041
   finalFogColor: {r: 0.095, g: 0.115, b: 0.145, a: 1}
-  rainLoop: {fileID: 0}
+  rainLoop: {fileID: 8300000, guid: a39658b2e534d5b06be279cfe698d93e, type: 3}
   rainVolume: 0.35
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
