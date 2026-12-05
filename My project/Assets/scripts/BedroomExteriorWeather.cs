@@ -7,7 +7,7 @@ public sealed class BedroomExteriorWeather : MonoBehaviour
     [SerializeField] private Material rainMaterial;
     [SerializeField] private GameObject groundFogPrefab;
     [SerializeField, Min(0.1f)] private float fogFadeSeconds = 3f;
-    [SerializeField, Range(0.02f, 0.09f)] private float finalFogDensity = 0.041f;
+    [SerializeField, Range(0.02f, 0.09f)] private float finalFogDensity = 0.065f;
     [SerializeField] private Color finalFogColor = new Color(0.095f, 0.115f, 0.145f, 1f);
 
     private Vector3 window, outward, across;
@@ -29,6 +29,7 @@ public sealed class BedroomExteriorWeather : MonoBehaviour
 
         if (rainMaterial == null) return;
         rainInstance = new Material(rainMaterial) { name = "Bedroom rain (runtime)" };
+        rainInstance.renderQueue = 3200;
         dropTexture = MakeDropTexture();
         rainInstance.SetTexture("_BaseMap", dropTexture);
         rainInstance.SetTexture("_MainTex", dropTexture);
@@ -38,8 +39,8 @@ public sealed class BedroomExteriorWeather : MonoBehaviour
 
         // Both boxes begin outside the glass; wind moves along and away from the building.
         // A closer layer makes the rain readable through the window, even on a dark road.
-        CreateRain("Rain - near window", 5.4f, 24f, 8.4f, 1000f, 0.019f, 0.033f);
-        CreateRain("Rain - road and woodland", 30f, 96f, 41f, 2600f, 0.025f, 0.045f);
+        CreateRain("Rain - near window", 5.4f, 24f, 8.4f, 1600f, 0.025f, 0.045f);
+        CreateRain("Rain - road and woodland", 30f, 96f, 41f, 3600f, 0.03f, 0.055f);
     }
 
     private static Texture2D MakeDropTexture()
@@ -98,6 +99,7 @@ public sealed class BedroomExteriorWeather : MonoBehaviour
         shape.shapeType = ParticleSystemShapeType.Box;
         shape.scale = new Vector3(width, 0.04f, depth);
         var emission = particles.emission;
+        emission.enabled = true;
         emission.rateOverTime = dropsPerSecond;
 
         Vector3 wind = across * 1.65f + outward * 0.35f;
@@ -114,7 +116,7 @@ public sealed class BedroomExteriorWeather : MonoBehaviour
         renderer.lengthScale = 14f;
         renderer.velocityScale = 0.016f;
         renderer.cameraVelocityScale = 0f;
-        renderer.maxParticleSize = 0.065f;
+        renderer.maxParticleSize = 0.12f;
         renderer.sortMode = ParticleSystemSortMode.Distance;
         renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         renderer.receiveShadows = false;
@@ -169,8 +171,8 @@ public sealed class BedroomExteriorWeather : MonoBehaviour
         if (!initialized || groundFogPrefab == null) return;
         GameObject bank = Instantiate(groundFogPrefab, transform, false);
         bank.name = "Post-crash fog - road and trees";
-        Vector3 position = window + outward * 28f;
-        position.y = ground + 2.1f;
+        Vector3 position = window + outward * 26f;
+        position.y = ground + 3f;
         bank.transform.SetPositionAndRotation(position, Quaternion.LookRotation(outward, Vector3.up));
         bank.transform.localScale = Vector3.one;
 
@@ -183,8 +185,19 @@ public sealed class BedroomExteriorWeather : MonoBehaviour
         }
         particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         fogInstance = new Material(renderer.sharedMaterial) { name = "Bedroom fog (runtime)" };
+        // Draw after ordinary transparent road details, but keep depth testing so
+        // bedroom walls still occlude the outdoor bank. Do not use ZTest Always.
+        fogInstance.renderQueue = 3100;
+        fogInstance.SetFloat("_ZWrite", 0f);
+        if (fogInstance.HasProperty("_ZTest"))
+            fogInstance.SetFloat("_ZTest", (float)UnityEngine.Rendering.CompareFunction.LessEqual);
+        // The prefab fades over two metres at opaque surfaces, leaving the road
+        // conspicuously clear. Keep a short soft intersection instead.
+        fogInstance.SetFloat("_SoftParticlesNearFadeDistance", 0f);
+        fogInstance.SetFloat("_SoftParticlesFarFadeDistance", 0.3f);
+        fogInstance.SetVector("_SoftParticleFadeParams", new Vector4(0f, 1f / 0.3f, 0f, 0f));
         renderer.sharedMaterial = fogInstance;
-        fogTint = new Color(0.70f, 0.76f, 0.84f, 0.82f);
+        fogTint = new Color(0.70f, 0.76f, 0.84f, 0.95f);
         fogEmission = new Color(0.13f, 0.15f, 0.18f, 1f);
         // Zero alpha until the synchronized fade begins.
         fogInstance.SetColor("_BaseColor", new Color(fogTint.r, fogTint.g, fogTint.b, 0f));
@@ -201,24 +214,25 @@ public sealed class BedroomExteriorWeather : MonoBehaviour
         main.startLifetime = new ParticleSystem.MinMaxCurve(7f, 10f);
         main.startSpeed = 0f;
         main.startSize3D = true;
-        main.startSizeX = new ParticleSystem.MinMaxCurve(7f, 11f);
-        main.startSizeY = new ParticleSystem.MinMaxCurve(3.6f, 5.4f);
+        main.startSizeX = new ParticleSystem.MinMaxCurve(10f, 14f);
+        main.startSizeY = new ParticleSystem.MinMaxCurve(6f, 9f);
         main.startSizeZ = 1f;
         main.startRotation3D = false;
         main.startRotation = new ParticleSystem.MinMaxCurve(-0.12f, 0.12f);
-        main.startColor = new Color(0.77f, 0.83f, 0.90f, 0.30f);
+        main.startColor = new Color(0.77f, 0.83f, 0.90f, 0.55f);
         main.gravityModifier = 0f;
-        main.maxParticles = 260;
+        main.maxParticles = 550;
 
         var shape = particles.shape;
         shape.enabled = true;
         shape.shapeType = ParticleSystemShapeType.Box;
         shape.position = Vector3.zero;
         shape.rotation = Vector3.zero;
-        shape.scale = new Vector3(66f, 1.7f, 30f);
+        shape.scale = new Vector3(96f, 4f, 30f);
 
         var emission = particles.emission;
-        emission.rateOverTime = 24f;
+        emission.enabled = true;
+        emission.rateOverTime = 50f;
         emission.rateOverDistance = 0f;
         emission.SetBursts(new ParticleSystem.Burst[0]);
         var velocity = particles.velocityOverLifetime;
@@ -243,7 +257,7 @@ public sealed class BedroomExteriorWeather : MonoBehaviour
             new GradientAlphaKey(0.85f, 0.75f), new GradientAlphaKey(0f, 1f) });
         colour.color = new ParticleSystem.MinMaxGradient(fade);
 
-        renderer.maxParticleSize = 0.5f;
+        renderer.maxParticleSize = 1f;
         renderer.sortMode = ParticleSystemSortMode.Distance;
         particles.Simulate(9f, true, true, true);
         particles.Play(true);
@@ -256,3 +270,4 @@ public sealed class BedroomExteriorWeather : MonoBehaviour
         if (dropTexture != null) Destroy(dropTexture);
     }
 }
+

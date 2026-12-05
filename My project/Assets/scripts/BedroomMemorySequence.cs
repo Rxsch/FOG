@@ -29,6 +29,8 @@ public sealed class BedroomMemorySequence : MonoBehaviour
     [Tooltip("Time, in seconds, of the first metal/glass impact in the combined recording.")]
     [SerializeField, Min(0.1f)] private float impactCue = 2.60f;
     [SerializeField, Min(1f)] private float approachSpeed = 13.5f;
+    [Tooltip("Speed of the crash car and its synchronized screech/impact recording.")]
+    [SerializeField, Range(1f, 3f)] private float crashPlaybackSpeed = 2f;
     [SerializeField] private AudioClip approachEngine;
     [SerializeField, Range(40, 160)] private int crashHeartRate = 150;
     [Header("Tree impact (existing Bedroom objects)")]
@@ -306,6 +308,8 @@ public sealed class BedroomMemorySequence : MonoBehaviour
 
     private IEnumerator PlayCrash()
     {
+        float playbackSpeed = Mathf.Clamp(crashPlaybackSpeed, 1f, 3f);
+        roadSound.pitch = playbackSpeed;
         carFactory = new BedroomTrafficCarFactory();
         crashCar = BuildCar("Memory - car losing control", 1);
 
@@ -381,7 +385,7 @@ public sealed class BedroomMemorySequence : MonoBehaviour
                 else
                 {
                     stalledAudioSeconds += Time.deltaTime;
-                    if (stalledAudioSeconds > 0.25f) elapsed += Time.deltaTime;
+                    if (stalledAudioSeconds > 0.25f) elapsed += Time.deltaTime * playbackSpeed;
                 }
             }
 
@@ -428,7 +432,7 @@ public sealed class BedroomMemorySequence : MonoBehaviour
             yield return null;
             if (!effectsPaused && Time.timeScale > 0f &&
                 (!combined || !soundStarted || !roadSound.isPlaying))
-                elapsed += Time.deltaTime;
+                elapsed += Time.deltaTime * playbackSpeed;
         }
 
         // The audio's impact sample is the exact moment the nose meets the trunk.
@@ -448,6 +452,7 @@ public sealed class BedroomMemorySequence : MonoBehaviour
         StartEngineSmoke(crashCar);
         float tailDuration = combined ? Mathf.Max(0f, screechAndCrash.length - hitCue)
             : collision != null ? collision.length : 0f;
+        tailDuration /= playbackSpeed;
 
         // Short compression and settle, remaining nose-first against the same tree.
         const float settleTime = 0.28f;
