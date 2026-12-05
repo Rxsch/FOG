@@ -69,6 +69,8 @@ public class PuzzleManager : MonoBehaviour
         SetMessageAlpha(0f);
     }
 
+    public bool IsSolved => solved;
+
     public bool CanInteract => !solved && !busy;
 
     public void OnTorchPressed(TorchStand stand)

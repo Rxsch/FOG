@@ -1,17 +1,23 @@
 using UnityEngine;
 
-// An exit door that is only usable after PuzzleManager has solved the puzzle.
-[RequireComponent(typeof(Collider))]
+[RequireComponent(typeof(BoxCollider))]
 public class AsylumExitDoor : MonoBehaviour
 {
     [SerializeField] private string nextSceneName = "Asylum";
     [SerializeField] private KeyCode interactKey = KeyCode.E;
+    [SerializeField] private PuzzleManager puzzle;
+    [SerializeField] private Transform player;
+    [SerializeField, Min(0.1f)] private float interactionDistance = 1.5f;
 
+    private BoxCollider doorway;
     private bool isUnlocked;
-    private bool playerNearby;
     private bool loadingScene;
 
-    // Called by PuzzleManager.onSolved (the existing event also opens the door).
+    private void Awake()
+    {
+        doorway = GetComponent<BoxCollider>();
+    }
+
     public void UnlockDoor()
     {
         isUnlocked = true;
@@ -19,34 +25,33 @@ public class AsylumExitDoor : MonoBehaviour
 
     private void Update()
     {
-        if (!playerNearby || loadingScene || Time.timeScale == 0f) return;
+        if (player == null || doorway == null || loadingScene || Time.timeScale <= 0f ||
+            FogCodePanel.IsModalOpen || FogInventoryHUD.IsJournalOpen ||
+            NoteUI.Instance?.IsOpen == true) return;
 
-        FogFeedbackOverlay.RequestPrompt(
-            isUnlocked ? interactKey + "  ENTER ASYLUM" : "DOOR LOCKED",
-            20);
+        // Distance to the stationary doorway works even without physics trigger events.
+        Vector3 playerCenter = player.position + Vector3.up;
+        if (doorway.bounds.SqrDistance(playerCenter) >
+            interactionDistance * interactionDistance) return;
 
-        if (!isUnlocked || !Input.GetKeyDown(interactKey)) return;
+        bool unlocked = puzzle != null ? puzzle.IsSolved : isUnlocked;
+        FogFeedbackOverlay.RequestPrompt(unlocked ? "E  ENTER ASYLUM" :
+            "ASYLUM - COMPLETE THE TORCH PUZZLE FIRST", 20);
+
+        if (!Input.GetKeyDown(interactKey) && !Input.GetButtonDown("Interact")) return;
+        if (!unlocked)
+        {
+            FogFeedbackOverlay.ShowNotice("Solve the torch puzzle to enter Asylum.", 2f);
+            return;
+        }
 
         if (!Application.CanStreamedLevelBeLoaded(nextSceneName))
         {
-            Debug.LogError($"Scene '{nextSceneName}' is not included in the Build Profiles scene list.", this);
+            FogFeedbackOverlay.ShowNotice("Asylum is missing from the build scene list.", 3f);
             return;
         }
 
         loadingScene = true;
-        Time.timeScale = 1f;
         FogSceneTransition.LoadScene(nextSceneName);
-    }
-
-    private void OnTriggerEnter(Collider other)
-    {
-        if (other.CompareTag("Reach") || other.CompareTag("Player"))
-            playerNearby = true;
-    }
-
-    private void OnTriggerExit(Collider other)
-    {
-        if (other.CompareTag("Reach") || other.CompareTag("Player"))
-            playerNearby = false;
     }
 }
