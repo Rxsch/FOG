@@ -13,6 +13,7 @@ public class AsylumExitDoor : MonoBehaviour
     private bool loadingScene;
     [SerializeField, Min(0.5f)] private float interactionDistance = 3f;
     private Renderer[] doorRenderers;
+    private Camera playerView;
 
     private bool IsUnlocked => puzzle != null ? puzzle.IsSolved : isUnlocked;
 
@@ -58,6 +59,8 @@ public class AsylumExitDoor : MonoBehaviour
     private void Awake()
     {
         doorRenderers = GetComponentsInChildren<Renderer>(true);
+        GameObject player = GameObject.FindGameObjectWithTag("Player");
+        if (player != null) playerView = player.GetComponentInChildren<Camera>();
     }
 
     private void Update()
@@ -89,7 +92,8 @@ public class AsylumExitDoor : MonoBehaviour
 
     private bool IsLookingAtDoor()
     {
-        Camera view = Camera.main;
+        Camera view = playerView != null && playerView.isActiveAndEnabled
+            ? playerView : Camera.main;
         if (view == null) return false;
 
         bool foundBounds = false;
