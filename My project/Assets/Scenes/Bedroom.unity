@@ -18951,7 +18951,7 @@ GameObject:
   - component: {fileID: 2420000022}
   - component: {fileID: 2420000023}
   m_Layer: 0
-  m_Name: Children's drawing - family
+  m_Name: Family_drawing
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19041,7 +19041,7 @@ GameObject:
   - component: {fileID: 2420000032}
   - component: {fileID: 2420000033}
   m_Layer: 0
-  m_Name: Children's drawing - carnival
+  m_Name: carnival_drawing
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19247,6 +19247,7 @@ MonoBehaviour:
   screechCue: 0.66
   impactCue: 2.6
   approachSpeed: 13.5
+  crashPlaybackSpeed: 2
   approachEngine: {fileID: 8300000, guid: 3c8beaf72c544ac6b48076eb5f0e44c1, type: 3}
   crashHeartRate: 150
   crashTree: {fileID: 2400000250}
@@ -19269,7 +19270,7 @@ MonoBehaviour:
   rainMaterial: {fileID: 2100000, guid: 760cb38a22b22154790d1a62e76c087e, type: 2}
   groundFogPrefab: {fileID: 1269120730060968, guid: 1a365141225c22e49a7bb976869b22a8, type: 3}
   fogFadeSeconds: 3
-  finalFogDensity: 0.041
+  finalFogDensity: 0.065
   finalFogColor: {r: 0.095, g: 0.115, b: 0.145, a: 1}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
