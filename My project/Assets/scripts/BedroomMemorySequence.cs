@@ -37,12 +37,10 @@ public sealed class BedroomMemorySequence : MonoBehaviour
     [Header("Crash steering")]
     [Tooltip("Sideways offset of the first skid curve control point, in metres.")]
     [SerializeField, Range(-8f, 8f)] private float skidDeviation = 4.5f;
-    [Tooltip("Sideways distance for the two large left/right swerves, in metres.")]
-    [SerializeField, Range(0f, 3f)] private float wobbleDistance = 2.25f;
-    [Tooltip("Body rotation from side to side during the swerves, in degrees.")]
-    [SerializeField, Range(0f, 50f)] private float wobbleYaw = 38f;
-    [Tooltip("Additional sideways rotation during the final audible skid.")]
-    [SerializeField, Range(0f, 40f)] private float skidSlipYaw = 26f;
+    [Tooltip("How far the car sways from its lane before the screech, in metres.")]
+    [SerializeField, Range(0f, 2.5f)] private float wobbleDistance = 1.2f;
+    [Tooltip("Maximum body rotation from side to side during the wobble, in degrees.")]
+    [SerializeField, Range(0f, 45f)] private float wobbleYaw = 21f;
     [Tooltip("Actual gameplay seconds of wobble before the screech, independent of crash playback speed.")]
     [SerializeField, Range(0.5f, 8f)] private float wobbleDurationSeconds = 4.2f;
 
@@ -343,10 +341,10 @@ public sealed class BedroomMemorySequence : MonoBehaviour
         const float finalSpeed = 0.44f;
         float brakeTravelTime = brakeDuration * (1f + finalSpeed) * 0.5f;
 
-        // Bring the two steering corrections closer to the window. The final
-        // shorter skid still ends nose-first against the same trunk at the audio cue.
+        // Stay in the lane until the screech, then cross the road, miss the street lamp
+        // and follow a curved slide to the trunk. Aim the nose into the actual collider.
         float longitudinal = Mathf.Max(0.1f, Vector3.Dot(impactCarPosition - start, roadDirection));
-        float skidRun = Mathf.Min(approachSpeed * brakeDuration * 0.44f, longitudinal * 0.78f);
+        float skidRun = Mathf.Min(approachSpeed * brakeDuration * 0.62f, longitudinal * 0.78f);
         float straightDistance = longitudinal - skidRun;
         Vector3 skidStart = start + roadDirection * straightDistance;
         SkidPath skid = new SkidPath(skidStart, skidStart + roadDirection * (skidRun * 0.52f) + roadRight * skidDeviation,
@@ -428,24 +426,13 @@ public sealed class BedroomMemorySequence : MonoBehaviour
                     0f, straightDistance);
                 position = start + roadDirection * distance;
 
-                // Start with small instability, then make one unmistakable move to
-                // the driver's left and one to the right over the final 25 metres.
+                // Two larger steering corrections, with a smooth entry and exit.
                 float wobblePhase = Mathf.Clamp01((current - preBrakeTime + wobbleDuration) / wobbleDuration);
-                float wobbleEnvelope = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(wobblePhase / 0.15f)) *
+                float envelope = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(wobblePhase / 0.18f)) *
                     Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((1f - wobblePhase) / 0.15f));
-                float turnDistance = Mathf.Min(25f, straightDistance);
-                float turnPhase = Mathf.Clamp01((distance - (straightDistance - turnDistance)) / turnDistance);
-                float turnEnvelope = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(turnPhase / 0.15f)) *
-                    Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((1f - turnPhase) / 0.15f));
-                float turnAngle = 2f * Mathf.PI * turnPhase;
-                // roadRight is the driver's right: negative first, then positive.
-                float turn = -Mathf.Sin(turnAngle) * turnEnvelope;
-                float jitter = Mathf.Sin(wobblePhase * Mathf.PI * 12f) * wobbleEnvelope;
-                float offset = wobbleDistance * (turn + 0.22f * jitter * (1f - 0.55f * turnEnvelope));
-                position += roadRight * offset;
-                // Combine steering with oversteer so the nose and rear visibly swing.
-                float yaw = Mathf.Clamp(wobbleYaw * (0.78f * turn -
-                    0.58f * Mathf.Cos(turnAngle) * turnEnvelope + 0.22f * jitter), -50f, 50f);
+                float wave = Mathf.Sin(wobblePhase * Mathf.PI * 4f);
+                position += roadRight * (wobbleDistance * envelope * wave);
+                float yaw = wobbleYaw * envelope * wave;
                 rotation = Quaternion.AngleAxis(yaw, Vector3.up) * roadHeading;
                 steering = Mathf.Clamp(yaw * 1.8f, -28f, 28f);
             }
@@ -455,7 +442,7 @@ public sealed class BedroomMemorySequence : MonoBehaviour
                 position = skid.Evaluate(skidDistance, out tangent);
                 distance = straightDistance + skidDistance;
                 // Brief oversteer: the body slides sideways, then the nose strikes head-on.
-                float slip = slipSign * skidSlipYaw * Mathf.Sin(Mathf.PI * phase);
+                float slip = slipSign * 14f * Mathf.Sin(Mathf.PI * phase);
                 Quaternion skidHeading = Quaternion.Slerp(roadHeading,
                     Quaternion.LookRotation(tangent, Vector3.up), Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(phase / 0.18f)));
                 rotation = Quaternion.AngleAxis(slip, Vector3.up) * skidHeading;

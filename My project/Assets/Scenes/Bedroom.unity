@@ -19251,9 +19251,8 @@ MonoBehaviour:
   approachEngine: {fileID: 8300000, guid: 3c8beaf72c544ac6b48076eb5f0e44c1, type: 3}
   crashHeartRate: 150
   skidDeviation: 4.5
-  wobbleDistance: 2.25
-  wobbleYaw: 38
-  skidSlipYaw: 26
+  wobbleDistance: 1.2
+  wobbleYaw: 21
   wobbleDurationSeconds: 4.2
   crashTree: {fileID: 2400000250}
   engineSmokePrefab: {fileID: 1273915125232972, guid: 73767e07adddc394d82b994801f89bbb, type: 3}
