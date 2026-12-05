@@ -8,6 +8,7 @@ public class AsylumExitDoor : MonoBehaviour
     [SerializeField] private string nextSceneName = "Asylum";
     [SerializeField] private KeyCode interactKey = KeyCode.E;
     [SerializeField] private PuzzleManager puzzle;
+    [SerializeField] private Transform player;
 
     private bool isUnlocked;
     private bool loadingScene;
@@ -59,7 +60,11 @@ public class AsylumExitDoor : MonoBehaviour
     private void Awake()
     {
         doorRenderers = GetComponentsInChildren<Renderer>(true);
-        GameObject player = GameObject.FindGameObjectWithTag("Player");
+        if (player == null)
+        {
+            GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
+            if (playerObject != null) player = playerObject.transform;
+        }
         if (player != null) playerView = player.GetComponentInChildren<Camera>();
     }
 
@@ -70,10 +75,11 @@ public class AsylumExitDoor : MonoBehaviour
             NoteUI.Instance?.IsOpen == true || !IsLookingAtDoor()) return;
 
         FogFeedbackOverlay.RequestPrompt(
-            IsUnlocked ? interactKey + "  ENTER ASYLUM" : "ASYLUM — COMPLETE THE TORCH PUZZLE FIRST",
+            IsUnlocked ? "LEFT CLICK / " + interactKey + "  ENTER ASYLUM" : "ASYLUM — COMPLETE THE TORCH PUZZLE FIRST",
             20);
 
-        if (!Input.GetButtonDown("Interact") && !Input.GetKeyDown(interactKey)) return;
+        if (!Input.GetMouseButtonDown(0) && !Input.GetButtonDown("Interact") &&
+            !Input.GetKeyDown(interactKey)) return;
         if (!IsUnlocked)
         {
             FogFeedbackOverlay.ShowNotice("Solve the torch puzzle to unlock the exit.", 2f);
@@ -82,7 +88,7 @@ public class AsylumExitDoor : MonoBehaviour
 
         if (!Application.CanStreamedLevelBeLoaded(nextSceneName))
         {
-            Debug.LogError($"Scene '{nextSceneName}' is not included in the Build Profiles scene list.", this);
+            FogFeedbackOverlay.ShowNotice("Asylum is missing from the build scene list.", 3f);
             return;
         }
 

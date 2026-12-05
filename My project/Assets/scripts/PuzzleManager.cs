@@ -93,7 +93,7 @@ public class PuzzleManager : MonoBehaviour
         if (IsCorrect())
         {
             solved = true;
-            FogFeedbackOverlay.ShowNotice("THE DOOR IS OPEN", 2.5f);
+            FogFeedbackOverlay.ShowNotice("THE EXIT IS UNLOCKED", 2.5f);
             onSolved?.Invoke();
         }
         else
