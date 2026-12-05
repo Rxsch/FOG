@@ -19234,8 +19234,6 @@ MonoBehaviour:
   playerCamera: {fileID: 1418850793}
   room: {fileID: 2420000050}
   note: {fileID: 2420000011}
-  drawingOne: {fileID: 2420000021}
-  drawingTwo: {fileID: 2420000031}
   whiskyBottle: {fileID: 2420000041}
   whiskyFloorPosition: {x: 10.8, y: 4.04, z: 82.45}
   woodenDoor: {fileID: 1497355378}
@@ -19292,3 +19290,4 @@ SceneRoots:
   - {fileID: 2420000031}
   - {fileID: 2420000040}
   - {fileID: 2420000061}
+
