@@ -6372,6 +6372,14 @@ MonoBehaviour:
   speed: 10.5
   endPadding: 3
   headlights: 1
+  trafficAudio: 1
+  engineLoops:
+  - {fileID: 8300000, guid: 3c8beaf72c544ac6b48076eb5f0e44c1, type: 3}
+  - {fileID: 8300000, guid: 3c8beaf72c544ac6b48076eb5f0e44c2, type: 3}
+  trafficVolume: 0.32
+  audioMinDistance: 7
+  audioMaxDistance: 55
+  windowLowPass: 1450
   carPrefabs: []
   prefabYawOffset: 0
 --- !u!1 &2400000001
