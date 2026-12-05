@@ -7,8 +7,40 @@ public sealed class BedroomExteriorWeather : MonoBehaviour
     [SerializeField] private Material rainMaterial;
     [SerializeField] private GameObject groundFogPrefab;
     [SerializeField, Min(0.1f)] private float fogFadeSeconds = 3f;
-    [SerializeField, Range(0.02f, 0.09f)] private float finalFogDensity = 0.065f;
+    [SerializeField, Range(0.02f, 0.09f)] private float finalFogDensity = 0.055f;
     [SerializeField] private Color finalFogColor = new Color(0.095f, 0.115f, 0.145f, 1f);
+
+    [Header("Rain background audio")]
+    [Tooltip("Drop your rain recording here. It loops throughout Bedroom.")]
+    [SerializeField] private AudioClip rainLoop;
+    [SerializeField, Range(0f, 1f)] private float rainVolume = 0.35f;
+    private AudioSource rainAudio;
+    private bool audioPaused;
+
+    private void Start()
+    {
+        if (rainLoop == null) return;
+        GameObject emitter = new GameObject("Rain background audio");
+        emitter.transform.SetParent(transform, false);
+        rainAudio = emitter.AddComponent<AudioSource>();
+        rainAudio.playOnAwake = false;
+        rainAudio.clip = rainLoop;
+        rainAudio.loop = true;
+        rainAudio.spatialBlend = 0f;
+        rainAudio.volume = rainVolume;
+        rainAudio.Play();
+    }
+
+    private void Update()
+    {
+        if (rainAudio == null) return;
+        rainAudio.volume = rainVolume;
+        bool paused = PauseMenu.IsPaused || Time.timeScale <= 0f;
+        if (paused == audioPaused) return;
+        audioPaused = paused;
+        if (paused) rainAudio.Pause();
+        else rainAudio.UnPause();
+    }
 
     private Vector3 window, outward, across;
     private float ground;
@@ -197,7 +229,7 @@ public sealed class BedroomExteriorWeather : MonoBehaviour
         fogInstance.SetFloat("_SoftParticlesFarFadeDistance", 0.3f);
         fogInstance.SetVector("_SoftParticleFadeParams", new Vector4(0f, 1f / 0.3f, 0f, 0f));
         renderer.sharedMaterial = fogInstance;
-        fogTint = new Color(0.70f, 0.76f, 0.84f, 0.95f);
+        fogTint = new Color(0.70f, 0.76f, 0.84f, 0.85f);
         fogEmission = new Color(0.13f, 0.15f, 0.18f, 1f);
         // Zero alpha until the synchronized fade begins.
         fogInstance.SetColor("_BaseColor", new Color(fogTint.r, fogTint.g, fogTint.b, 0f));
@@ -219,7 +251,7 @@ public sealed class BedroomExteriorWeather : MonoBehaviour
         main.startSizeZ = 1f;
         main.startRotation3D = false;
         main.startRotation = new ParticleSystem.MinMaxCurve(-0.12f, 0.12f);
-        main.startColor = new Color(0.77f, 0.83f, 0.90f, 0.55f);
+        main.startColor = new Color(0.77f, 0.83f, 0.90f, 0.45f);
         main.gravityModifier = 0f;
         main.maxParticles = 550;
 
@@ -232,7 +264,7 @@ public sealed class BedroomExteriorWeather : MonoBehaviour
 
         var emission = particles.emission;
         emission.enabled = true;
-        emission.rateOverTime = 50f;
+        emission.rateOverTime = 40f;
         emission.rateOverDistance = 0f;
         emission.SetBursts(new ParticleSystem.Burst[0]);
         var velocity = particles.velocityOverLifetime;
