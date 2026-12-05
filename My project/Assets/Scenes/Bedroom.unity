@@ -18855,7 +18855,7 @@ Transform:
   m_GameObject: {fileID: 2420000010}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0.6936093, z: 0, w: 0.7203514}
-  m_LocalPosition: {x: 17.657156, y: 6.87, z: 79.46671}
+  m_LocalPosition: {x: 17.5372418, y: 6.87, z: 79.4621725}
   m_LocalScale: {x: 0.68, y: 0.54, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -18966,7 +18966,7 @@ Transform:
   m_GameObject: {fileID: 2420000020}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0.6936093, z: 0, w: 0.7203514}
-  m_LocalPosition: {x: 17.479437, y: 7.33, z: 84.16335}
+  m_LocalPosition: {x: 17.3595228, y: 7.33, z: 84.1588125}
   m_LocalScale: {x: 0.76, y: 0.6, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -19041,7 +19041,7 @@ GameObject:
   - component: {fileID: 2420000032}
   - component: {fileID: 2420000033}
   m_Layer: 0
-  m_Name: carnival_drawing
+  m_Name: carnilval_Drawing
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19056,7 +19056,7 @@ Transform:
   m_GameObject: {fileID: 2420000030}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0.6936093, z: 0, w: 0.7203514}
-  m_LocalPosition: {x: 17.479437, y: 6.57, z: 84.16335}
+  m_LocalPosition: {x: 17.3595228, y: 6.57, z: 84.1588125}
   m_LocalScale: {x: 0.76, y: 0.6, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -19269,8 +19269,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BedroomExteriorWeather
   rainMaterial: {fileID: 2100000, guid: 760cb38a22b22154790d1a62e76c087e, type: 2}
   groundFogPrefab: {fileID: 1269120730060968, guid: 1a365141225c22e49a7bb976869b22a8, type: 3}
+  rainLoop: {fileID: 0}
+  rainVolume: 0.35
   fogFadeSeconds: 3
-  finalFogDensity: 0.065
+  finalFogDensity: 0.055
   finalFogColor: {r: 0.095, g: 0.115, b: 0.145, a: 1}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:

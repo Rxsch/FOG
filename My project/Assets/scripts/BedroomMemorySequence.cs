@@ -336,7 +336,7 @@ public sealed class BedroomMemorySequence : MonoBehaviour
         float skidRun = Mathf.Min(approachSpeed * brakeDuration * 0.62f, longitudinal * 0.78f);
         float straightDistance = longitudinal - skidRun;
         Vector3 skidStart = start + roadDirection * straightDistance;
-        SkidPath skid = new SkidPath(skidStart, skidStart + roadDirection * (skidRun * 0.52f),
+        SkidPath skid = new SkidPath(skidStart, skidStart + roadDirection * (skidRun * 0.52f) + roadRight * 1.5f,
             impactCarPosition - impactHeading * Mathf.Min(4.2f, skidRun * 0.4f), impactCarPosition);
         float speed = skid.Length / brakeTravelTime;
         float preBrakeTime = straightDistance / speed;
@@ -400,7 +400,16 @@ public sealed class BedroomMemorySequence : MonoBehaviour
             {
                 distance = Mathf.Clamp((current - approachDelay) * speed, 0f, straightDistance);
                 position = start + roadDirection * distance;
-                rotation = roadHeading;
+                // Two small steering corrections before the final rightward swerve.
+                // The envelope returns position and heading to the lane at both ends.
+                float wobbleDuration = Mathf.Min(2.4f, Mathf.Max(0.01f, preBrakeTime - approachDelay));
+                float wobblePhase = Mathf.Clamp01((current - preBrakeTime + wobbleDuration) / wobbleDuration);
+                float envelope = Mathf.Pow(Mathf.Sin(Mathf.PI * wobblePhase), 2f);
+                float wave = Mathf.Sin(wobblePhase * Mathf.PI * 4f);
+                position += roadRight * (0.4f * envelope * wave);
+                float yaw = 7f * envelope * wave;
+                rotation = Quaternion.AngleAxis(yaw, Vector3.up) * roadHeading;
+                steering = yaw * 1.8f;
             }
             else
             {
