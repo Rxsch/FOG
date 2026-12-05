@@ -15,7 +15,8 @@ public sealed class BedroomMemorySequence : MonoBehaviour
     [SerializeField] private Vector3 whiskyFloorPosition = new Vector3(10.8f, 4.04f, 82.45f);
     [SerializeField] private Collider woodenDoor;
     [SerializeField] private BedroomTrafficLoop traffic;
-    [SerializeField] private AudioClip horn;
+    [SerializeField] private BedroomCardiacMonitor cardiacMonitor;
+    [SerializeField] private BedroomExteriorWeather weather;
     [Tooltip("Fallback tyre sound, used only when Screech And Crash is not assigned.")]
     [SerializeField] private AudioClip tyreScreech;
     [Tooltip("Fallback collision sound, used only when Screech And Crash is not assigned.")]
@@ -31,6 +32,7 @@ public sealed class BedroomMemorySequence : MonoBehaviour
     [SerializeField, Min(0.1f)] private float impactCue = 2.60f;
     [SerializeField, Min(1f)] private float approachSpeed = 13.5f;
     [SerializeField] private AudioClip approachEngine;
+    [SerializeField, Range(40, 160)] private int crashHeartRate = 150;
     [Header("Tree impact (existing Bedroom objects)")]
     [Tooltip("The existing tree in front of the window. Its trunk collider determines contact.")]
     [SerializeField] private Transform crashTree;
@@ -51,7 +53,7 @@ public sealed class BedroomMemorySequence : MonoBehaviour
     private NoteUI noteUI;
     private BedroomTrafficCarFactory carFactory;
     private Transform crashCar;
-    private AudioSource roadSound, doorSound, hornSound, crashEngine;
+    private AudioSource roadSound, doorSound, crashEngine;
     private Vector3 windowCentre, windowInward, windowRight, crashCentre, roadDirection, roadRight;
     private float windowHalfWidth = 1.40f, windowHalfHeight = 1.08f;
     private float gazeSeconds;
@@ -68,7 +70,8 @@ public sealed class BedroomMemorySequence : MonoBehaviour
         if (playerCamera == null) playerCamera = Camera.main;
         if (doorHand != null) doorHand.SetActive(false);
         if (oldDoorText != null) oldDoorText.SetActive(false);
-        if (playerCamera == null || room == null || note == null || woodenDoor == null || traffic == null || crashTree == null || engineSmokePrefab == null)
+        if (playerCamera == null || room == null || note == null || woodenDoor == null || traffic == null || crashTree == null || engineSmokePrefab == null ||
+            cardiacMonitor == null || weather == null)
         {
             Debug.LogError("Bedroom memory sequence is missing scene references.", this);
             enabled = false;
@@ -88,9 +91,7 @@ public sealed class BedroomMemorySequence : MonoBehaviour
         }
         roadSound = CreateEmitter("Memory road audio", crashCentre + Vector3.up, 17f, 90f, 0.95f);
         roadSound.gameObject.AddComponent<AudioLowPassFilter>().cutoffFrequency = 4800f;
-        hornSound = CreateEmitter("Memory car horn", traffic.RoadStart, 14f, 90f, 0.85f);
-        hornSound.gameObject.AddComponent<AudioLowPassFilter>().cutoffFrequency = 3800f;
-        PreloadClip(horn);
+        weather.Initialize(windowCentre, -windowInward, Mathf.Min(traffic.RoadStart.y, crashTree.position.y));
         PreloadClip(screechAndCrash);
         PreloadClip(tyreScreech);
         PreloadClip(collision);
@@ -155,7 +156,6 @@ public sealed class BedroomMemorySequence : MonoBehaviour
         {
             effectsPaused = paused;
             SetAudioPaused(roadSound, paused);
-            SetAudioPaused(hornSound, paused);
             SetAudioPaused(doorSound, paused);
             SetAudioPaused(crashEngine, paused);
         }
@@ -205,6 +205,11 @@ public sealed class BedroomMemorySequence : MonoBehaviour
                     stage = Stage.Crash;
                     StartCoroutine(PlayCrash());
                 }
+                break;
+            case Stage.Crash:
+            case Stage.AfterCrash:
+                if (IsLookingAt(woodenDoor.transform))
+                    FogFeedbackOverlay.RequestPrompt("THE DOOR IS LOCKED", 30);
                 break;
             case Stage.Exit:
                 if (IsLookingAt(woodenDoor.transform))
@@ -371,10 +376,10 @@ public sealed class BedroomMemorySequence : MonoBehaviour
         float approachDelay = Mathf.Max(0f, skidCue - preBrakeTime);
         preBrakeTime += approachDelay;
         contactTime += approachDelay;
-        float hornStart = horn != null ? Mathf.Max(0f, preBrakeTime - horn.length + 0.45f) : 0f;
+        int restingHeartRate = cardiacMonitor.HeartRate;
 
         crashEngine = StartEngine(crashCar, approachEngine, 0.96f);
-        bool hornStarted = false, soundStarted = false, brakesOn = false;
+        bool soundStarted = false, brakesOn = false;
         float elapsed = 0f;
         float previousAudioSeconds = -1f, stalledAudioSeconds = 0f;
         float slipSign = Mathf.Sign(Vector3.SignedAngle(impactHeading, roadDirection, Vector3.up));
@@ -387,13 +392,6 @@ public sealed class BedroomMemorySequence : MonoBehaviour
                 continue;
             }
 
-            if (!hornStarted && horn != null && elapsed >= hornStart)
-            {
-                hornStarted = true;
-                hornSound.clip = horn;
-                hornSound.transform.position = crashCar.position + Vector3.up * 0.65f;
-                hornSound.Play();
-            }
             if (!soundStarted && elapsed >= soundStart)
             {
                 // Lock the animation to the playback position, including the MP3 lead-in.
@@ -442,6 +440,11 @@ public sealed class BedroomMemorySequence : MonoBehaviour
                 float slip = slipSign * 14f * Mathf.Sin(Mathf.PI * phase);
                 rotation = Quaternion.AngleAxis(slip, Vector3.up) * Quaternion.LookRotation(tangent, Vector3.up);
                 steering = Mathf.Clamp(-slip * 1.5f, -28f, 28f);
+                // The heart-rate readout and the beeps follow the same MP3 clock.
+                // The rate reaches 150 BPM exactly as the bumper strikes the tree.
+                int bpm = Mathf.RoundToInt(Mathf.Lerp(restingHeartRate, crashHeartRate,
+                    Mathf.SmoothStep(0f, 1f, phase)));
+                cardiacMonitor.SetHeartRate(bpm);
                 if (!brakesOn)
                 {
                     brakesOn = true;
@@ -451,7 +454,6 @@ public sealed class BedroomMemorySequence : MonoBehaviour
 
             crashCar.SetPositionAndRotation(position, rotation);
             carFactory.RollWheels(crashCar, distance, steering);
-            hornSound.transform.position = crashCar.position + Vector3.up * 0.65f;
             if (soundStarted) roadSound.transform.position = crashCar.position + Vector3.up * 0.4f;
             UpdateEngine(crashEngine, crashCar, phase);
 
@@ -466,7 +468,7 @@ public sealed class BedroomMemorySequence : MonoBehaviour
         // No second car, no explosion and no post-impact spin across the road.
         crashCar.SetPositionAndRotation(impactCarPosition, hitHeading);
         roadSound.transform.position = crashCentre + Vector3.up * 0.75f;
-        hornSound.Stop();
+        cardiacMonitor.SetHeartRate(crashHeartRate);
         if (crashEngine != null) crashEngine.Stop();
         if (!combined && collision != null)
         {
@@ -495,14 +497,18 @@ public sealed class BedroomMemorySequence : MonoBehaviour
         crashCar.position = impactCarPosition + impactHeading * 0.08f;
         carFactory.SetBrakes(crashCar, false);
 
-        // Let the crash recording finish, then keep the original quiet beat and knocks.
+        // Finish the metal/glass audio before the outdoor mist rolls in.
+        // The door remains locked for the complete three-second fog fade and the knocks.
         stage = Stage.AfterCrash;
-        yield return new WaitForSeconds(Mathf.Max(0f, tailDuration - settleTime) + 3f);
+        yield return new WaitForSeconds(Mathf.Max(0f, tailDuration - settleTime));
+        while (effectsPaused || roadSound.isPlaying) yield return null;
+        yield return weather.FadeInFog();
         if (doorKnocks != null)
         {
             doorSound.clip = doorKnocks;
             doorSound.Play();
             yield return new WaitForSeconds(doorKnocks.length + 0.35f);
+            while (effectsPaused || doorSound.isPlaying) yield return null;
         }
 
         // The memory director owns the exit; there is deliberately no key requirement.
@@ -530,41 +536,41 @@ public sealed class BedroomMemorySequence : MonoBehaviour
         main.useUnscaledTime = false;
         main.simulationSpace = ParticleSystemSimulationSpace.World;
         main.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
-        main.startLifetime = new ParticleSystem.MinMaxCurve(3.1f, 4.7f);
-        main.startSpeed = new ParticleSystem.MinMaxCurve(0.55f, 0.95f);
+        main.startLifetime = new ParticleSystem.MinMaxCurve(4.6f, 6.4f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(0.70f, 1.20f);
         main.startSize3D = false;
-        main.startSize = new ParticleSystem.MinMaxCurve(0.45f, 0.75f);
-        main.startColor = new Color(0.70f, 0.73f, 0.77f, 0.85f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.65f, 1.00f);
+        main.startColor = new Color(0.76f, 0.79f, 0.83f, 0.96f);
         main.gravityModifier = -0.012f;
-        main.maxParticles = 90;
+        main.maxParticles = 250;
 
         var shape = particles.shape;
         shape.enabled = true;
         shape.shapeType = ParticleSystemShapeType.Cone;
-        shape.angle = 14f;
-        shape.radius = 0.18f;
+        shape.angle = 23f;
+        shape.radius = 0.32f;
         shape.position = Vector3.zero;
         shape.rotation = Vector3.zero;
         shape.scale = Vector3.one;
 
         var emission = particles.emission;
         emission.enabled = true;
-        emission.rateOverTime = 13f;
+        emission.rateOverTime = 35f;
         emission.rateOverDistance = 0f;
-        emission.SetBursts(new[] { new ParticleSystem.Burst(0f, (short)4) });
+        emission.SetBursts(new[] { new ParticleSystem.Burst(0f, (short)15) });
 
         var size = particles.sizeOverLifetime;
         size.enabled = true;
         size.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(
-            new Keyframe(0f, 0.7f), new Keyframe(0.35f, 1.2f), new Keyframe(1f, 2.2f)));
+            new Keyframe(0f, 0.72f), new Keyframe(0.35f, 1.4f), new Keyframe(1f, 2.5f)));
 
         var colour = particles.colorOverLifetime;
         colour.enabled = true;
         Gradient fade = new Gradient();
         fade.SetKeys(new[] { new GradientColorKey(Color.white, 0f),
             new GradientColorKey(new Color(0.68f, 0.70f, 0.74f), 1f) },
-            new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.65f, 0.09f),
-            new GradientAlphaKey(0.45f, 0.55f), new GradientAlphaKey(0f, 1f) });
+            new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.85f, 0.07f),
+            new GradientAlphaKey(0.57f, 0.65f), new GradientAlphaKey(0f, 1f) });
         colour.color = new ParticleSystem.MinMaxGradient(fade);
 
         var noise = particles.noise;
@@ -611,7 +617,7 @@ public sealed class BedroomMemorySequence : MonoBehaviour
     {
         if (engine == null) return;
         engine.transform.position = car.position + Vector3.up * 0.45f;
-        engine.volume = Mathf.Lerp(0.24f, 0.05f, braking);
+        engine.volume = 0.24f * (1f - Mathf.Clamp01(braking * 4f));
     }
 
     private Transform BuildCar(string objectName, int colour)

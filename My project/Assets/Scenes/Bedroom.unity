@@ -19196,6 +19196,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2420000061}
   - component: {fileID: 2420000062}
+  - component: {fileID: 2420000063}
   m_Layer: 0
   m_Name: Bedroom - memory sequence
   m_TagString: Untagged
@@ -19239,7 +19240,8 @@ MonoBehaviour:
   whiskyFloorPosition: {x: 10.8, y: 4.04, z: 82.45}
   woodenDoor: {fileID: 1497355378}
   traffic: {fileID: 2301001003}
-  horn: {fileID: 8300000, guid: b2ebb4b65cd56a972993c17463b658fc, type: 3}
+  cardiacMonitor: {fileID: 2410000118}
+  weather: {fileID: 2420000063}
   tyreScreech: {fileID: 8300000, guid: de5b0b9b52784169ae500d0480fe0042, type: 3}
   collision: {fileID: 8300000, guid: de5b0b9b52784169ae500d0480fe0043, type: 3}
   doorKnocks: {fileID: 8300000, guid: 4e026750f9a6390f1af61ed80a0fa7d8, type: 3}
@@ -19248,11 +19250,29 @@ MonoBehaviour:
   impactCue: 2.6
   approachSpeed: 13.5
   approachEngine: {fileID: 8300000, guid: 3c8beaf72c544ac6b48076eb5f0e44c1, type: 3}
+  crashHeartRate: 150
   crashTree: {fileID: 2400000250}
   engineSmokePrefab: {fileID: 1273915125232972, guid: 73767e07adddc394d82b994801f89bbb, type: 3}
   doorHand: {fileID: 586330724}
   oldDoorText: {fileID: 2042036747}
   nextScene: Carnival_Combined
+--- !u!114 &2420000063
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2420000060}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca88f3d669cc46eba9ca39fa199a0acc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BedroomExteriorWeather
+  rainMaterial: {fileID: 2100000, guid: 760cb38a22b22154790d1a62e76c087e, type: 2}
+  groundFogPrefab: {fileID: 1269120730060968, guid: 1a365141225c22e49a7bb976869b22a8, type: 3}
+  fogFadeSeconds: 3
+  finalFogDensity: 0.041
+  finalFogColor: {r: 0.095, g: 0.115, b: 0.145, a: 1}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

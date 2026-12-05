@@ -40,6 +40,23 @@ public class BedroomCardiacMonitor : MonoBehaviour
     private float phase;
     private float refreshTime;
 
+    public int HeartRate => heartRate;
+
+    public void SetHeartRate(int beatsPerMinute)
+    {
+        int newRate = Mathf.Clamp(beatsPerMinute, 40, 160);
+        if (newRate == heartRate) return;
+        heartRate = newRate;
+
+        // Preserve the ECG phase so the audible beats accelerate naturally.
+        // Refresh the screen immediately when the director changes the BPM.
+        if (runtimeDisplay != null)
+        {
+            DrawDisplay();
+            refreshTime = 0f;
+        }
+    }
+
     private void Start()
     {
         if (beepClip != null)
