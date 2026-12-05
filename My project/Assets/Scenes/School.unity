@@ -144,7 +144,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 28105997}
+  m_GameObject: {fileID: 28106002}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2f8abcff55e34c7d9c4ed1d2f850f6b3, type: 3}
@@ -152,6 +152,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AsylumExitDoor
   nextSceneName: Asylum
   interactKey: 101
+  puzzle: {fileID: 1099802619}
+--- !u!1 &28106002 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6614017251104735445, guid: 336ebd9f87c7d4f84a27a13cf1207e00, type: 3}
+  m_PrefabInstance: {fileID: 967611821}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &33324817
 GameObject:
   m_ObjectHideFlags: 0
@@ -9825,6 +9831,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: cc86ad2b993684712b3e9022136e0deb, type: 2}
+    - target: {fileID: 1626930960736713531, guid: 336ebd9f87c7d4f84a27a13cf1207e00, type: 3}
+      propertyPath: m_Size.z
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 1626930960736713531, guid: 336ebd9f87c7d4f84a27a13cf1207e00, type: 3}
+      propertyPath: m_Center.y
+      value: -1
+      objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 1717129862589953383, guid: 336ebd9f87c7d4f84a27a13cf1207e00, type: 3}
     - {fileID: 7851998973095732181, guid: 336ebd9f87c7d4f84a27a13cf1207e00, type: 3}
@@ -9834,7 +9848,7 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 1326794255647148813, guid: 336ebd9f87c7d4f84a27a13cf1207e00, type: 3}
       insertIndex: -1
       addedObject: {fileID: 28105999}
-    - targetCorrespondingSourceObject: {fileID: 1326794255647148813, guid: 336ebd9f87c7d4f84a27a13cf1207e00, type: 3}
+    - targetCorrespondingSourceObject: {fileID: 6614017251104735445, guid: 336ebd9f87c7d4f84a27a13cf1207e00, type: 3}
       insertIndex: -1
       addedObject: {fileID: 28106001}
   m_SourcePrefab: {fileID: 100100000, guid: 336ebd9f87c7d4f84a27a13cf1207e00, type: 3}

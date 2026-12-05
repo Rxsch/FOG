@@ -1,17 +1,20 @@
+using System.Collections.Generic;
 using UnityEngine;
 
-// An exit door that is only usable after PuzzleManager has solved the puzzle.
-[RequireComponent(typeof(Collider))]
+// Attach to the stationary door trigger, not the swinging hinge.
+[RequireComponent(typeof(BoxCollider))]
 public class AsylumExitDoor : MonoBehaviour
 {
     [SerializeField] private string nextSceneName = "Asylum";
     [SerializeField] private KeyCode interactKey = KeyCode.E;
+    [SerializeField] private PuzzleManager puzzle;
 
     private bool isUnlocked;
-    private bool playerNearby;
     private bool loadingScene;
+    private readonly HashSet<Collider> nearbyColliders = new HashSet<Collider>();
 
-    // Called by PuzzleManager.onSolved (the existing event also opens the door).
+    private bool IsUnlocked => puzzle != null ? puzzle.IsSolved : isUnlocked;
+
     public void UnlockDoor()
     {
         isUnlocked = true;
@@ -19,13 +22,22 @@ public class AsylumExitDoor : MonoBehaviour
 
     private void Update()
     {
-        if (!playerNearby || loadingScene || Time.timeScale == 0f) return;
+        nearbyColliders.RemoveWhere(collider => collider == null || !collider.enabled ||
+            !collider.gameObject.activeInHierarchy);
+        if (nearbyColliders.Count == 0 || loadingScene || Time.timeScale <= 0f ||
+            FogCodePanel.IsModalOpen || FogInventoryHUD.IsJournalOpen ||
+            NoteUI.Instance?.IsOpen == true) return;
 
         FogFeedbackOverlay.RequestPrompt(
-            isUnlocked ? interactKey + "  ENTER ASYLUM" : "DOOR LOCKED",
+            IsUnlocked ? interactKey + "  ENTER ASYLUM" : "COMPLETE THE TORCH PUZZLE FIRST",
             20);
 
-        if (!isUnlocked || !Input.GetKeyDown(interactKey)) return;
+        if (!Input.GetButtonDown("Interact") && !Input.GetKeyDown(interactKey)) return;
+        if (!IsUnlocked)
+        {
+            FogFeedbackOverlay.ShowNotice("Solve the torch puzzle to unlock the exit.", 2f);
+            return;
+        }
 
         if (!Application.CanStreamedLevelBeLoaded(nextSceneName))
         {
@@ -34,19 +46,22 @@ public class AsylumExitDoor : MonoBehaviour
         }
 
         loadingScene = true;
-        Time.timeScale = 1f;
         FogSceneTransition.LoadScene(nextSceneName);
     }
 
     private void OnTriggerEnter(Collider other)
     {
         if (other.CompareTag("Reach") || other.CompareTag("Player"))
-            playerNearby = true;
+            nearbyColliders.Add(other);
     }
 
     private void OnTriggerExit(Collider other)
     {
-        if (other.CompareTag("Reach") || other.CompareTag("Player"))
-            playerNearby = false;
+        nearbyColliders.Remove(other);
+    }
+
+    private void OnDisable()
+    {
+        nearbyColliders.Clear();
     }
 }
