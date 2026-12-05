@@ -4532,9 +4532,9 @@ MonoBehaviour:
   handUI: {fileID: 0}
   UIText: {fileID: 2042036747}
   invKey: {fileID: 263130143}
-  requiresKey: 1
+  requiresKey: 0
   fadeFX: {fileID: 0}
-  nextSceneName: Carnival_Puzzle1
+  nextSceneName: Carnival_Combined
   requiredCarouselPuzzle: {fileID: 0}
   requiredCodePanel: {fileID: 0}
   carnivalProgress: {fileID: 0}
@@ -19248,10 +19248,11 @@ MonoBehaviour:
   impactCue: 2.6
   approachSpeed: 13.5
   approachEngine: {fileID: 8300000, guid: 3c8beaf72c544ac6b48076eb5f0e44c1, type: 3}
-  oncomingEngine: {fileID: 8300000, guid: 3c8beaf72c544ac6b48076eb5f0e44c2, type: 3}
+  crashTree: {fileID: 2400000250}
+  engineSmokePrefab: {fileID: 1273915125232972, guid: 73767e07adddc394d82b994801f89bbb, type: 3}
   doorHand: {fileID: 586330724}
   oldDoorText: {fileID: 2042036747}
-  nextScene: Carnival_Puzzle1
+  nextScene: Carnival_Combined
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
