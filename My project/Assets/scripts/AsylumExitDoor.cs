@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 // Attach to the stationary door trigger, not the swinging hinge.
 [RequireComponent(typeof(BoxCollider))]
@@ -14,6 +15,40 @@ public class AsylumExitDoor : MonoBehaviour
     private readonly HashSet<Collider> nearbyColliders = new HashSet<Collider>();
 
     private bool IsUnlocked => puzzle != null ? puzzle.IsSolved : isUnlocked;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void RegisterSchoolExit()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        SceneManager.sceneLoaded += OnSceneLoaded;
+        ConfigureSchoolExit(SceneManager.GetActiveScene());
+    }
+
+    private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        ConfigureSchoolExit(scene);
+    }
+
+    private static void ConfigureSchoolExit(Scene scene)
+    {
+        if (scene.name != "School") return;
+
+        // Door (3) may be a scene-only prefab instance, so bind it when School loads.
+        foreach (GameObject root in scene.GetRootGameObjects())
+        {
+            foreach (Transform candidate in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (candidate.name != "Door (3)") continue;
+                AsylumExitDoor exit = candidate.GetComponent<AsylumExitDoor>();
+                if (exit == null) exit = candidate.gameObject.AddComponent<AsylumExitDoor>();
+                exit.puzzle = FindFirstObjectByType<PuzzleManager>();
+                exit.nextSceneName = "Asylum";
+                candidate.GetComponent<BoxCollider>().isTrigger = true;
+                return;
+            }
+        }
+        Debug.LogWarning("School exit Door (3) is missing. Save the scene containing that door.");
+    }
 
     public void UnlockDoor()
     {
