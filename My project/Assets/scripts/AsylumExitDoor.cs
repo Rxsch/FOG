@@ -35,10 +35,11 @@ public class AsylumExitDoor : MonoBehaviour
             interactionDistance * interactionDistance) return;
 
         bool unlocked = puzzle != null ? puzzle.IsSolved : isUnlocked;
-        FogFeedbackOverlay.RequestPrompt(unlocked ? "E  ENTER ASYLUM" :
+        FogFeedbackOverlay.RequestPrompt(unlocked ? "LEFT CLICK / E  ENTER ASYLUM" :
             "ASYLUM - COMPLETE THE TORCH PUZZLE FIRST", 20);
 
-        if (!Input.GetKeyDown(interactKey) && !Input.GetButtonDown("Interact")) return;
+        if (!Input.GetMouseButtonDown(0) && !Input.GetKeyDown(interactKey) &&
+            !Input.GetButtonDown("Interact")) return;
         if (!unlocked)
         {
             FogFeedbackOverlay.ShowNotice("Solve the torch puzzle to enter Asylum.", 2f);
