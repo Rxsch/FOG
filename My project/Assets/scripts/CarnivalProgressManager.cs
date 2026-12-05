@@ -1,10 +1,15 @@
 
+using System.Collections;
 using UnityEngine;
 
 public class CarnivalProgressManager : MonoBehaviour
 {
-    [Header("Stage 1 - Code Puzzle")]
+    [Header("Stage 3 - Code Puzzle")]
     public FogCodePanel codePanel;
+    [TextArea] public string stage1SmokeInstruction = "RESTORE POWER TO THE CAROUSEL - TURN ALL 9 SQUARES GREEN";
+    [TextArea] public string stage2SmokeInstruction = "SEARCH THE HAY BALES FOR 3 HIDDEN TICKETS";
+    [TextArea] public string stage3SmokeInstruction = "FIND THE HIDDEN NUMBERS AND UNLOCK THE EXIT";
+    public GameObject[] codeClues;
 
     [Header("Stage 2 - Hidden Tickets")]
     public GameObject hayBales;
@@ -12,11 +17,22 @@ public class CarnivalProgressManager : MonoBehaviour
     public GameObject stage2TicketManager;
     public GameObject allTicketsCollected;
 
-    [Header("Stage 3 - Circuit Puzzle")]
+    [Header("Circuit Puzzle (Stage 1) and Patrol Enemy (Stage 3)")]
     public GameObject patrolEnemies;
     public GameObject stage3TicketManager;
     public CarouselCircuitPuzzle circuitPuzzle;
     public CircuitPlayerInteractor circuitInteractor;
+
+    [Header("Checkpoint Music (Carnival_Combined)")]
+    [Tooltip("Optional. Leave empty to keep the Audio Source's current music.")]
+    [SerializeField] private AudioSource backgroundMusic;
+    [SerializeField] private AudioClip stage1Music;
+    [SerializeField] private AudioClip stage2Music;
+    [SerializeField] private AudioClip stage3Music;
+    [Min(0f)] [SerializeField] private float musicFadeSeconds = 1.5f;
+
+    private float musicVolume;
+    private Coroutine musicTransition;
 
     [Header("Current Progress")]
     public int currentStage = 1;
@@ -37,11 +53,22 @@ public class CarnivalProgressManager : MonoBehaviour
     public static void ClearRetryCheckpoint() { pendingRetryStage = 0; }
 
     public bool CanExit =>
-        currentStage == 4 && circuitPuzzle.IsSolved;
+        currentStage == 4 && circuitPuzzle.IsSolved && codePanel.IsSolved;
+
+    public bool CanEnterCode => currentStage >= 3;
+
+    void SetCodeClues(bool visible)
+    {
+        if (codeClues == null) return;
+        foreach (GameObject clue in codeClues)
+            if (clue != null) clue.SetActive(visible);
+    }
 
     void Start()
     {
         currentStage = 1;
+        InitializeMusic();
+        ChangeMusic(stage1Music, false);
 
         hayBales.SetActive(false);
         weepingAngels.SetActive(false);
@@ -49,23 +76,47 @@ public class CarnivalProgressManager : MonoBehaviour
 
         patrolEnemies.SetActive(false);
         stage3TicketManager.SetActive(false);
+        SetCodeClues(false);
 
-        circuitInteractor.enabled = false;
+        circuitInteractor.enabled = true;
 
         FogInventoryHUD.RecordTicket(0, 0);
 
         int retryStage = pendingRetryStage;
         pendingRetryStage = 0;
-        if (retryStage == 2) { StartStage2(); return; }
-        if (retryStage == 3) { StartStage3(); return; }
+        if (retryStage >= 2)
+        {
+            circuitPuzzle.RestoreSolvedCheckpoint();
+            if (retryStage == 2) StartStage2(true);
+            else StartStage3(true);
+            return;
+        }
+        stage3TicketManager.SetActive(true);
 
-        FogFeedbackOverlay.ShowNotice(
-            "Find the hidden carnival code.", 4f);
+        StartCoroutine(ShowFirstInstruction());
+    }
+
+    IEnumerator ShowFirstInstruction()
+    {
+        yield return new WaitForSecondsRealtime(2f);
+
+        if (currentStage == 1)
+        {
+            FogFeedbackOverlay.ShowSmokeMessage(
+                stage1SmokeInstruction, 7f);
+        }
     }
 
     void Update()
     {
-        if (currentStage == 1 && codePanel.IsSolved)
+#if UNITY_EDITOR
+        // Replay the Inspector text in Play Mode without restarting the scene.
+        if (Input.GetKeyDown(KeyCode.F8))
+            FogFeedbackOverlay.ShowSmokeMessage(currentStage == 1 ? stage1SmokeInstruction :
+                currentStage == 2 ? stage2SmokeInstruction : stage3SmokeInstruction, 3f);
+#endif
+
+        if (currentStage == 1 && circuitPuzzle.IsSolved)
         {
             StartStage2();
         }
@@ -75,30 +126,34 @@ public class CarnivalProgressManager : MonoBehaviour
             StartStage3();
         }
         else if (currentStage == 3 &&
-                 circuitPuzzle.IsSolved)
+                 codePanel.IsSolved)
         {
             CompleteCarnival();
         }
     }
 
-    void StartStage2()
+    void StartStage2(bool fromRetry = false)
     {
         currentStage = 2;
+        circuitInteractor.enabled = false;
+        stage3TicketManager.SetActive(false);
+        ChangeMusic(stage2Music != null ? stage2Music : stage1Music, !fromRetry);
 
         stage2TicketManager.SetActive(true);
         hayBales.SetActive(true);
         weepingAngels.SetActive(true);
 
-        FogFeedbackOverlay.ShowNotice(
-            "Something has awakened. Find 3 hidden tickets.",
-            5f);
+        FogFeedbackOverlay.ShowSmokeMessage(stage2SmokeInstruction, 4f);
 
         Debug.Log("Carnival Stage 2 started.");
     }
 
-    void StartStage3()
+    void StartStage3(bool fromRetry = false)
     {
         currentStage = 3;
+        AudioClip checkpointMusic = stage3Music != null ? stage3Music :
+            (stage2Music != null ? stage2Music : stage1Music);
+        ChangeMusic(checkpointMusic, !fromRetry);
 
         weepingAngels.SetActive(false);
         // A retry skips Stage 2, so its bales start inactive in the fresh scene.
@@ -127,15 +182,93 @@ public class CarnivalProgressManager : MonoBehaviour
         }
 
         stage2TicketManager.SetActive(false);
-        stage3TicketManager.SetActive(true);
+        stage3TicketManager.SetActive(false);
+        FogInventoryHUD.RecordTicket(0, 0);
+        SetCodeClues(true);
 
         patrolEnemies.SetActive(true);
-        circuitInteractor.enabled = true;
+        circuitInteractor.enabled = false;
 
-        FogFeedbackOverlay.ShowNotice(
-            "Restore power to the carousel.", 5f);
+        FogFeedbackOverlay.ShowSmokeMessage(stage3SmokeInstruction, 4f);
 
         Debug.Log("Carnival Stage 3 started.");
+    }
+
+    void InitializeMusic()
+    {
+        if (backgroundMusic == null)
+        {
+            GameObject musicObject = GameObject.Find("BackgroundMusic");
+            if (musicObject != null)
+                backgroundMusic = musicObject.GetComponent<AudioSource>();
+        }
+
+        if (backgroundMusic != null)
+            musicVolume = backgroundMusic.volume;
+    }
+
+    void ChangeMusic(AudioClip nextClip, bool fade)
+    {
+        // An unassigned checkpoint inherits the preceding music.
+        if (backgroundMusic == null || nextClip == null)
+            return;
+
+        if (musicTransition != null)
+        {
+            StopCoroutine(musicTransition);
+            musicTransition = null;
+        }
+
+        if (backgroundMusic.clip == nextClip)
+        {
+            backgroundMusic.volume = musicVolume;
+            if (!backgroundMusic.isPlaying)
+                backgroundMusic.Play();
+            return;
+        }
+
+        if (!fade || !backgroundMusic.isPlaying || musicFadeSeconds <= 0f)
+        {
+            backgroundMusic.clip = nextClip;
+            backgroundMusic.volume = musicVolume;
+            backgroundMusic.loop = true;
+            backgroundMusic.Play();
+            return;
+        }
+
+        musicTransition = StartCoroutine(FadeToMusic(nextClip));
+    }
+
+    IEnumerator FadeToMusic(AudioClip nextClip)
+    {
+        float startVolume = backgroundMusic.volume;
+        float elapsed = 0f;
+        float halfDuration = musicFadeSeconds * 0.5f;
+
+        while (elapsed < halfDuration)
+        {
+            elapsed += Time.deltaTime;
+            backgroundMusic.volume = Mathf.Lerp(
+                startVolume, 0f, Mathf.Clamp01(elapsed / halfDuration));
+            yield return null;
+        }
+
+        backgroundMusic.volume = 0f;
+        backgroundMusic.clip = nextClip;
+        backgroundMusic.loop = true;
+        backgroundMusic.Play();
+
+        elapsed = 0f;
+        while (elapsed < halfDuration)
+        {
+            elapsed += Time.deltaTime;
+            backgroundMusic.volume = Mathf.Lerp(
+                0f, musicVolume, Mathf.Clamp01(elapsed / halfDuration));
+            yield return null;
+        }
+
+        backgroundMusic.volume = musicVolume;
+        musicTransition = null;
     }
 
     void CompleteCarnival()
@@ -146,7 +279,7 @@ public class CarnivalProgressManager : MonoBehaviour
         circuitInteractor.enabled = false;
 
         FogFeedbackOverlay.ShowNotice(
-            "Power restored. The exit is unlocked.", 5f);
+            "Code accepted. The exit is unlocked.", 5f);
 
         Debug.Log("All carnival puzzles completed.");
     }

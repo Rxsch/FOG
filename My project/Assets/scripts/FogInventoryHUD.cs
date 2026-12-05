@@ -198,8 +198,16 @@ public sealed class FogInventoryHUD : MonoBehaviour
 
     private void DrawInventory()
     {
-        int itemCount = (hasLantern ? 1 : 0) + (hasUV ? 1 : 0) +
-                        (hasKey ? 1 : 0) + (tickets > 0 ? 1 : 0);
+        // In the Asylum the UV lamp is the relevant tool; keep the lantern out of this HUD.
+        bool showLantern = hasLantern && SceneManager.GetActiveScene().name != "Asylum";
+        bool showTickets = tickets > 0;
+        if (SceneManager.GetActiveScene().name == "Carnival_Combined")
+        {
+            CarnivalProgressManager progress = FindFirstObjectByType<CarnivalProgressManager>();
+            showTickets = showTickets && progress != null && progress.currentStage == 2;
+        }
+        int itemCount = (showLantern ? 1 : 0) + (hasUV ? 1 : 0) +
+                        (hasKey ? 1 : 0) + (showTickets ? 1 : 0);
         if (itemCount == 0) return;
 
         const float slotWidth = 78f;
@@ -210,7 +218,7 @@ public sealed class FogInventoryHUD : MonoBehaviour
         float y = Screen.height - slotHeight - 18f;
         int slot = 0;
 
-        if (hasLantern)
+        if (showLantern)
             DrawInventorySlot(new Rect(x + slot++ * (slotWidth + gap), y, slotWidth, slotHeight),
                 "LANTERN", "lantern");
         if (hasUV)
@@ -219,7 +227,7 @@ public sealed class FogInventoryHUD : MonoBehaviour
         if (hasKey)
             DrawInventorySlot(new Rect(x + slot++ * (slotWidth + gap), y, slotWidth, slotHeight),
                 "KEY", "key");
-        if (tickets > 0)
+        if (showTickets)
             DrawInventorySlot(new Rect(x + slot * (slotWidth + gap), y, slotWidth, slotHeight),
                 "TICKETS " + tickets, "ticket");
     }
@@ -318,7 +326,13 @@ public sealed class FogInventoryHUD : MonoBehaviour
     private void DrawObjectives(string scene)
     {
         string content = "CLUES";
-        if (requiredTickets > 0)
+        if (scene == "Carnival_Combined")
+        {
+            CarnivalProgressManager progress = FindFirstObjectByType<CarnivalProgressManager>();
+            if (progress == null || progress.currentStage != 3) return;
+            content += "\n  Find the hidden numbers";
+        }
+        else if (requiredTickets > 0)
             content += "\n  Tickets: " + tickets + "/" + requiredTickets;
         if (scene == "Asylum")
             content += "\n  UV clues: " + new string(uvClues);

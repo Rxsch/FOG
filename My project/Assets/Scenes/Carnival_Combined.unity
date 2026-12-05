@@ -623,6 +623,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CarnivalTicketManager
   requiredTickets: 1
   doorUnlockObject: {fileID: 0}
+  completionMessage: Power restored. Search for the hidden tickets.
   successSound: {fileID: 0}
   successVolume: 0.35
   ticketManager: {fileID: 0}
@@ -4420,11 +4421,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: b8240571e7a257e4daf70bc85f924f59, type: 3}
   m_PlayOnAwake: 1
-<<<<<<< Updated upstream
-  m_Volume: 1
-=======
   m_Volume: 0.009
->>>>>>> Stashed changes
   m_Pitch: 1
   Loop: 1
   Mute: 0
@@ -9785,7 +9782,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CarnivalProgressManager
   codePanel: {fileID: 2300010011}
-  stage1SmokeInstruction: FIND THE HIDDEN CARNIVAL CODE
+  stage1SmokeInstruction: RESTORE POWER TO THE CAROUSEL - TURN ALL 9 SQUARES GREEN
+  stage2SmokeInstruction: SEARCH THE HAY BALES FOR 3 HIDDEN TICKETS
+  stage3SmokeInstruction: FIND THE HIDDEN NUMBERS AND UNLOCK THE EXIT
+  codeClues:
+  - {fileID: 264869661}
+  - {fileID: 1533370248}
+  - {fileID: 1752315194}
   hayBales: {fileID: 1772130911}
   weepingAngels: {fileID: 938264831}
   stage2TicketManager: {fileID: 2116864817}
@@ -13554,6 +13557,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CarnivalTicketManager
   requiredTickets: 3
   doorUnlockObject: {fileID: 1562796838}
+  completionMessage: All tickets found. The exit is unlocked.
   successSound: {fileID: 0}
   successVolume: 0.35
   ticketManager: {fileID: 0}
