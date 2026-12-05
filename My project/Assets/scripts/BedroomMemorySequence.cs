@@ -16,9 +16,22 @@ public sealed class BedroomMemorySequence : MonoBehaviour
     [SerializeField] private Collider woodenDoor;
     [SerializeField] private BedroomTrafficLoop traffic;
     [SerializeField] private AudioClip horn;
+    [Tooltip("Fallback tyre sound, used only when Screech And Crash is not assigned.")]
     [SerializeField] private AudioClip tyreScreech;
+    [Tooltip("Fallback collision sound, used only when Screech And Crash is not assigned.")]
     [SerializeField] private AudioClip collision;
     [SerializeField] private AudioClip doorKnocks;
+
+    [Header("Crash audio and timing")]
+    [Tooltip("A single recording with both tyre screech and collision. Overrides the two separate clips.")]
+    [SerializeField] private AudioClip screechAndCrash;
+    [Tooltip("Time, in seconds, at which the tyres begin to screech in the combined recording.")]
+    [SerializeField, Min(0f)] private float screechCue = 0.66f;
+    [Tooltip("Time, in seconds, of the first metal/glass impact in the combined recording.")]
+    [SerializeField, Min(0.1f)] private float impactCue = 2.60f;
+    [SerializeField, Min(1f)] private float approachSpeed = 13.5f;
+    [SerializeField] private AudioClip approachEngine;
+    [SerializeField] private AudioClip oncomingEngine;
     [SerializeField] private GameObject doorHand;
     [SerializeField] private GameObject oldDoorText;
     [SerializeField] private string nextScene = "Carnival_Puzzle1";
@@ -33,10 +46,10 @@ public sealed class BedroomMemorySequence : MonoBehaviour
     private NoteUI noteUI;
     private BedroomTrafficCarFactory carFactory;
     private Transform firstCar, secondCar;
-    private AudioSource roadSound, doorSound;
+    private AudioSource roadSound, doorSound, hornSound, firstEngine, secondEngine;
     private Vector3 windowCentre, windowInward, windowRight, crashCentre, roadDirection, roadRight;
     private float windowHalfWidth = 1.40f, windowHalfHeight = 1.08f;
-    private float gazeSeconds, waitingSeconds, nextHorn;
+    private float gazeSeconds;
     private float lane;
     private Light impactLight;
     private bool effectsPaused;
@@ -64,7 +77,16 @@ public sealed class BedroomMemorySequence : MonoBehaviour
         crashCentre = traffic.RoadStart + roadDirection * Mathf.Clamp(distance, 24f,
             Vector3.Distance(traffic.RoadStart, traffic.RoadEnd) - 24f) + Vector3.up * traffic.RideHeight;
         roadSound = CreateEmitter("Memory road audio", crashCentre + Vector3.up, 17f, 90f, 0.95f);
-        roadSound.gameObject.AddComponent<AudioLowPassFilter>().cutoffFrequency = 3800f;
+        roadSound.gameObject.AddComponent<AudioLowPassFilter>().cutoffFrequency = 4800f;
+        hornSound = CreateEmitter("Oncoming car horn", traffic.RoadEnd, 14f, 90f, 0.85f);
+        hornSound.gameObject.AddComponent<AudioLowPassFilter>().cutoffFrequency = 3800f;
+        PreloadClip(horn);
+        PreloadClip(screechAndCrash);
+        PreloadClip(tyreScreech);
+        PreloadClip(collision);
+        PreloadClip(doorKnocks);
+        PreloadClip(approachEngine);
+        PreloadClip(oncomingEngine);
         doorSound = CreateEmitter("Wooden door knocks", woodenDoor.bounds.center, 3f, 16f, 1f);
         BuildNoteUI();
         pauseMenu = FindFirstObjectByType<PauseMenu>();
@@ -123,8 +145,11 @@ public sealed class BedroomMemorySequence : MonoBehaviour
         if (effectsPaused != paused)
         {
             effectsPaused = paused;
-            if (paused) { roadSound.Pause(); doorSound.Pause(); }
-            else { roadSound.UnPause(); doorSound.UnPause(); }
+            SetAudioPaused(roadSound, paused);
+            SetAudioPaused(hornSound, paused);
+            SetAudioPaused(doorSound, paused);
+            SetAudioPaused(firstEngine, paused);
+            SetAudioPaused(secondEngine, paused);
         }
         if (stage == Stage.Reading)
         {
@@ -160,16 +185,10 @@ public sealed class BedroomMemorySequence : MonoBehaviour
                     FogFeedbackOverlay.RequestPrompt("THE DOOR IS LOCKED", 30);
                 break;
             case Stage.WaitingForWindow:
-                waitingSeconds += Time.deltaTime;
                 if (!traffic.IsSilent)
                 {
                     FogFeedbackOverlay.RequestPrompt("LOOK OUT THE WINDOW", 25);
                     return;
-                }
-                if (waitingSeconds >= nextHorn)
-                {
-                    roadSound.PlayOneShot(horn, 0.85f);
-                    nextHorn = waitingSeconds + 9f;
                 }
                 FogFeedbackOverlay.RequestPrompt("LOOK OUT THE WINDOW", 25);
                 gazeSeconds = CanSeeCrash() ? gazeSeconds + Time.deltaTime : 0f;
@@ -224,67 +243,236 @@ public sealed class BedroomMemorySequence : MonoBehaviour
         carFactory = new BedroomTrafficCarFactory();
         firstCar = BuildCar("Memory - out of control car", 1);
         secondCar = BuildCar("Memory - oncoming car", 2);
+
+        // Both cars enter from the exact Inspector road endpoints, in their own lanes.
+        Vector3 height = Vector3.up * traffic.RideHeight;
+        Vector3 aStart = traffic.RoadStart + roadRight * lane + height;
+        Vector3 bStart = traffic.RoadEnd - roadRight * lane + height;
         Vector3 impactPoint = crashCentre - roadRight * lane;
-        Vector3 aStart = crashCentre - roadDirection * 23f + roadRight * lane;
-        Vector3 bStart = impactPoint + roadDirection * 20f;
-        Vector3 aHit = impactPoint - roadDirection * 2.15f;
-        Vector3 bHit = impactPoint + roadDirection * 2.15f;
-        Quaternion aHeading = Quaternion.LookRotation(roadDirection);
-        Quaternion bHeading = Quaternion.LookRotation(-roadDirection);
+        const float nose = 2.165f;
+        Vector3 aHit = impactPoint - roadDirection * nose + roadRight * 0.35f;
+        Vector3 bHit = impactPoint + roadDirection * nose - roadRight * 0.10f;
+        Quaternion aHeading = Quaternion.LookRotation(roadDirection, Vector3.up);
+        Quaternion bHeading = Quaternion.LookRotation(-roadDirection, Vector3.up);
         firstCar.SetPositionAndRotation(aStart, aHeading);
         secondCar.SetPositionAndRotation(bStart, bHeading);
 
-        roadSound.PlayOneShot(tyreScreech, 1f);
+        float aDistance = Vector3.Dot(aHit - aStart, roadDirection);
+        float bDistance = Vector3.Dot(bStart - bHit, roadDirection);
+        Vector3 aLateral = aHit - aStart - roadDirection * aDistance;
+        Vector3 bLateral = bHit - bStart + roadDirection * bDistance;
+
+        // The supplied MP3 has a quiet lead-in, then the screech, then the actual hit.
+        // The separate clips remain a fallback for scenes using the previous setup.
+        bool combined = screechAndCrash != null && screechAndCrash.loadState != AudioDataLoadState.Failed
+            && screechAndCrash.length > 0.15f;
+        float hitCue = combined
+            ? Mathf.Clamp(impactCue, 0.10f, Mathf.Max(0.10f, screechAndCrash.length - 0.03f))
+            : Mathf.Max(0.5f, tyreScreech != null ? tyreScreech.length : 1.85f);
+        float skidCue = combined ? Mathf.Clamp(screechCue, 0f, hitCue - 0.10f) : 0f;
+        float brakeDuration = hitCue - skidCue;
+        const float finalSpeed = 0.43f;
+        float brakeTravelTime = brakeDuration * (1f + finalSpeed) * 0.5f;
+        float preBrakeTime = Mathf.Max(2.5f, Mathf.Max(aDistance, bDistance) /
+            Mathf.Max(1f, approachSpeed) - brakeTravelTime);
+        float soundStart = preBrakeTime - skidCue;
+        if (soundStart < 0f) { preBrakeTime += -soundStart; soundStart = 0f; }
+        float contactTime = preBrakeTime + brakeDuration;
+        float totalTravelTime = preBrakeTime + brakeTravelTime;
+        float hornStart = horn != null ? Mathf.Max(0f, preBrakeTime - horn.length + 0.45f) : 0f;
+
+        firstEngine = StartEngine(firstCar, approachEngine, 0.96f);
+        secondEngine = StartEngine(secondCar, oncomingEngine != null ? oncomingEngine : approachEngine, 1.04f);
+        bool hornStarted = false;
+        bool soundStarted = false;
+        bool brakesOn = false;
         float elapsed = 0f;
-        const float approach = 1.85f;
-        while (elapsed < approach)
+        float previousAudioSeconds = -1f;
+        float stalledAudioSeconds = 0f;
+
+        while (elapsed < contactTime)
         {
-            float t = Mathf.Clamp01(elapsed / approach);
-            float drift = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.28f, 0.86f, t));
-            Vector3 a = Vector3.Lerp(aStart, aHit, t);
-            a += roadRight * (2f * lane * (t - drift));
-            firstCar.SetPositionAndRotation(a, aHeading * Quaternion.Euler(0f, -15f * Mathf.Sin(drift * Mathf.PI), 0f));
-            secondCar.SetPositionAndRotation(Vector3.Lerp(bStart, bHit, t), bHeading);
+            if (effectsPaused || Time.timeScale <= 0f)
+            {
+                yield return null;
+                continue;
+            }
+
+            if (!hornStarted && horn != null && elapsed >= hornStart)
+            {
+                hornStarted = true;
+                hornSound.transform.position = secondCar.position + Vector3.up * 0.65f;
+                hornSound.clip = horn;
+                hornSound.Play();
+            }
+
+            if (!soundStarted && elapsed >= soundStart)
+            {
+                // Anchor the visual timeline to the recording, including its initial silence.
+                elapsed = soundStart;
+                soundStarted = true;
+                roadSound.clip = combined ? screechAndCrash : tyreScreech;
+                roadSound.transform.position = firstCar.position + Vector3.up * 0.4f;
+                if (roadSound.clip != null) roadSound.Play();
+            }
+
+            if (combined && soundStarted && roadSound.isPlaying)
+            {
+                float audioSeconds = (float)roadSound.timeSamples / screechAndCrash.frequency;
+                if (audioSeconds > previousAudioSeconds + 0.001f)
+                {
+                    previousAudioSeconds = audioSeconds;
+                    stalledAudioSeconds = 0f;
+                    elapsed = Mathf.Max(elapsed, soundStart + audioSeconds);
+                }
+                else
+                {
+                    // If a platform temporarily cannot report the playback cursor, keep moving.
+                    stalledAudioSeconds += Time.deltaTime;
+                    if (stalledAudioSeconds > 0.25f) elapsed += Time.deltaTime;
+                }
+            }
+
+            float current = Mathf.Min(elapsed, contactTime);
+            float braking = Mathf.Clamp(current - preBrakeTime, 0f, brakeDuration);
+            float brakePhase = braking / brakeDuration;
+            float travelClock = Mathf.Min(current, preBrakeTime) + braking -
+                (1f - finalSpeed) * braking * braking / (2f * brakeDuration);
+            float progress = Mathf.Clamp01(travelClock / totalTravelTime);
+
+            // The first car crosses into the oncoming lane only once the audible skid begins.
+            // Smooth lateral velocity returns to zero before the fronts make contact.
+            float swervePhase = Mathf.Clamp01(brakePhase / 0.88f);
+            float swerve = Mathf.SmoothStep(0f, 1f, swervePhase);
+            float lateralRate = 6f * swervePhase * (1f - swervePhase) / (brakeDuration * 0.88f);
+            float aSpeed = aDistance / totalTravelTime * Mathf.Lerp(1f, finalSpeed, brakePhase);
+            Vector3 heading = roadDirection * Mathf.Max(aSpeed, 0.1f) + aLateral * lateralRate;
+
+            firstCar.SetPositionAndRotation(aStart + roadDirection * (aDistance * progress) +
+                aLateral * swerve, Quaternion.LookRotation(heading, Vector3.up));
+            secondCar.SetPositionAndRotation(bStart - roadDirection * (bDistance * progress) +
+                bLateral * brakePhase, bHeading);
+
+            float steering = Vector3.SignedAngle(roadDirection, heading, Vector3.up);
+            carFactory.RollWheels(firstCar, aDistance * progress, Mathf.Clamp(steering, -28f, 28f));
+            carFactory.RollWheels(secondCar, bDistance * progress, 0f);
+            if (!brakesOn && current >= preBrakeTime)
+            {
+                brakesOn = true;
+                carFactory.SetBrakes(firstCar, true);
+                carFactory.SetBrakes(secondCar, true);
+            }
+
+            if (hornSound != null) hornSound.transform.position = secondCar.position + Vector3.up * 0.65f;
+            if (soundStarted) roadSound.transform.position = firstCar.position + Vector3.up * 0.4f;
+            UpdateEngine(firstEngine, firstCar, brakePhase);
+            UpdateEngine(secondEngine, secondCar, brakePhase);
+
+            if (current >= contactTime) break;
             yield return null;
-            elapsed += Time.deltaTime;
+            if (!effectsPaused && Time.timeScale > 0f &&
+                (!combined || !soundStarted || !roadSound.isPlaying))
+                elapsed += Time.deltaTime;
         }
+
+        // At the measured impact cue, place both bumpers at their contact positions.
         firstCar.SetPositionAndRotation(aHit, aHeading);
         secondCar.SetPositionAndRotation(bHit, bHeading);
+        roadSound.transform.position = impactPoint + Vector3.up * 0.75f;
+        hornSound.Stop();
+        if (firstEngine != null) firstEngine.Stop();
+        if (secondEngine != null) secondEngine.Stop();
+        if (!combined && collision != null)
+        {
+            roadSound.Stop();
+            roadSound.clip = collision;
+            roadSound.Play();
+        }
 
-        // Single short flash, then the wrecks skid to rest. Normal traffic never resumes.
-        roadSound.PlayOneShot(collision, 1f);
+        // Only these two cars get unique crumpled body meshes; ordinary traffic stays intact.
+        carFactory.ApplyCrashDamage(firstCar, 0.9f, -1);
+        carFactory.ApplyCrashDamage(secondCar, 0.65f, -1);
         GameObject flash = new GameObject("Impact flash");
         flash.transform.SetParent(transform);
         flash.transform.position = impactPoint + Vector3.up * 0.9f;
         impactLight = flash.AddComponent<Light>();
         impactLight.type = LightType.Point;
         impactLight.color = new Color(1f, 0.72f, 0.37f);
-        impactLight.range = 15f;
-        impactLight.intensity = 12f;
-        elapsed = 0f;
-        const float slide = 0.9f;
-        while (elapsed < slide)
-        {
-            float t = Mathf.Clamp01(elapsed / slide);
-            float eased = 1f - (1f - t) * (1f - t);
-            firstCar.SetPositionAndRotation(aHit - roadDirection * eased * 1.8f + roadRight * eased * 1.0f,
-                aHeading * Quaternion.Euler(0f, 33f * eased, 0f));
-            secondCar.SetPositionAndRotation(bHit + roadDirection * eased * 1.3f - roadRight * eased * 0.35f,
-                bHeading * Quaternion.Euler(0f, -13f * eased, 0f));
-            impactLight.intensity = 12f * Mathf.Clamp01(1f - elapsed / 0.24f);
-            yield return null;
-            elapsed += Time.deltaTime;
-        }
-        Destroy(flash);
-        foreach (Light headlight in firstCar.GetComponentsInChildren<Light>())
-            headlight.enabled = false;
+        impactLight.range = 12f;
+        impactLight.intensity = 9f;
+        float tailDuration = combined ? Mathf.Max(0f, screechAndCrash.length - hitCue)
+            : collision != null ? collision.length : 0f;
+        float slide = Mathf.Clamp(tailDuration * 0.85f, 0.70f, 1.45f);
+        float slideElapsed = 0f;
+        Vector3 aRest = aHit - roadDirection * 1.3f + roadRight * 0.95f;
+        Vector3 bRest = bHit + roadDirection * 1.0f - roadRight * 0.40f;
+        Quaternion aRestRotation = aHeading * Quaternion.Euler(0f, 28f, 0f);
+        Quaternion bRestRotation = bHeading * Quaternion.Euler(0f, -16f, 0f);
 
+        while (slideElapsed < slide)
+        {
+            if (effectsPaused || Time.timeScale <= 0f) { yield return null; continue; }
+            float t = Mathf.Clamp01(slideElapsed / slide);
+            float eased = 1f - (1f - t) * (1f - t);
+            firstCar.SetPositionAndRotation(Vector3.Lerp(aHit, aRest, eased),
+                Quaternion.Slerp(aHeading, aRestRotation, eased));
+            secondCar.SetPositionAndRotation(Vector3.Lerp(bHit, bRest, eased),
+                Quaternion.Slerp(bHeading, bRestRotation, eased));
+            impactLight.intensity = 9f * Mathf.Clamp01(1f - slideElapsed / 0.20f);
+            yield return null;
+            if (!effectsPaused && Time.timeScale > 0f) slideElapsed += Time.deltaTime;
+        }
+        firstCar.SetPositionAndRotation(aRest, aRestRotation);
+        secondCar.SetPositionAndRotation(bRest, bRestRotation);
+        Destroy(flash);
+        carFactory.SetBrakes(firstCar, false);
+        carFactory.SetBrakes(secondCar, false);
+
+        // Allow the entire metal/glass tail to finish before the silence and the actual door audio.
         stage = Stage.AfterCrash;
-        yield return new WaitForSeconds(3f);
-        doorSound.PlayOneShot(doorKnocks);
-        yield return new WaitForSeconds(doorKnocks.length + 0.35f);
+        yield return new WaitForSeconds(Mathf.Max(0f, tailDuration - slide) + 3f);
+        if (doorKnocks != null)
+        {
+            doorSound.clip = doorKnocks;
+            doorSound.Play();
+            yield return new WaitForSeconds(doorKnocks.length + 0.35f);
+        }
         stage = Stage.Exit;
         FogFeedbackOverlay.ShowNotice("Something is calling you.", 3f);
+    }
+
+    private static void PreloadClip(AudioClip clip)
+    {
+        if (clip != null && clip.loadState == AudioDataLoadState.Unloaded) clip.LoadAudioData();
+    }
+
+    private static void SetAudioPaused(AudioSource source, bool paused)
+    {
+        if (source == null) return;
+        if (paused) source.Pause();
+        else source.UnPause();
+    }
+
+    private AudioSource StartEngine(Transform car, AudioClip clip, float pitch)
+    {
+        if (clip == null) return null;
+        AudioSource engine = CreateEmitter(car.name + " engine", car.position + Vector3.up * 0.45f,
+            7f, 62f, 0.24f);
+        engine.clip = clip;
+        engine.loop = true;
+        engine.pitch = pitch;
+        engine.priority = 150;
+        engine.dopplerLevel = 0.65f;
+        engine.gameObject.AddComponent<AudioLowPassFilter>().cutoffFrequency = 2100f;
+        engine.Play();
+        return engine;
+    }
+
+    private static void UpdateEngine(AudioSource engine, Transform car, float braking)
+    {
+        if (engine == null) return;
+        engine.transform.position = car.position + Vector3.up * 0.45f;
+        engine.volume = Mathf.Lerp(0.24f, 0.05f, braking);
     }
 
     private Transform BuildCar(string objectName, int colour)
@@ -367,3 +555,4 @@ public sealed class BedroomMemorySequence : MonoBehaviour
         carFactory?.Dispose();
     }
 }
+

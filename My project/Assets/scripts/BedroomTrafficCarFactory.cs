@@ -5,6 +5,9 @@ using UnityEngine;
 internal sealed class BedroomTrafficCarFactory
 {
     private readonly List<Material> materials = new List<Material>();
+    private readonly List<Mesh> damageMeshes = new List<Mesh>();
+    private Material brokenHeadlamp;
+    private Material crackedGlass;
     private readonly Material[] paint;
     private readonly Material glass;
     private readonly Material rubber;
@@ -90,6 +93,146 @@ internal sealed class BedroomTrafficCarFactory
             light.spotAngle = 44f;
             light.intensity = 12f;
             light.shadows = LightShadows.None;
+        }
+    }
+
+    // These helpers are called only for the two staged memory cars.
+    public void RollWheels(Transform root, float distance, float steering)
+    {
+        Quaternion roll = Quaternion.AngleAxis(distance / 0.33f * Mathf.Rad2Deg, Vector3.right);
+        foreach (Transform part in root)
+        {
+            if (part.name != "Tire" && part.name != "Hubcap") continue;
+            float steer = part.localPosition.z > 0f ? steering : 0f;
+            part.localRotation = Quaternion.Euler(0f, steer, 0f) * roll * Quaternion.Euler(0f, 0f, 90f);
+        }
+    }
+
+    public void SetBrakes(Transform root, bool braking)
+    {
+        Color emission = new Color(0.95f, 0.035f, 0.015f) * (braking ? 4.5f : 1.8f);
+        MaterialPropertyBlock properties = new MaterialPropertyBlock();
+        foreach (Transform part in root)
+        {
+            if (part.name != "Taillight") continue;
+            Renderer renderer = part.GetComponent<Renderer>();
+            if (renderer == null) continue;
+            renderer.GetPropertyBlock(properties);
+            properties.SetColor("_EmissionColor", emission);
+            renderer.SetPropertyBlock(properties);
+        }
+    }
+
+    public void ApplyCrashDamage(Transform root, float severity, int impactSide)
+    {
+        severity = Mathf.Clamp01(severity);
+        impactSide = impactSide < 0 ? -1 : 1;
+
+        // Add front-panel sections to an independent mesh so the hood can fold locally.
+        // The original body, cabin, roof and passenger compartment stay intact.
+        Mesh crumpledBody = BuildLoft("Crumpled Sedan Body", new[]
+        {
+            new Section(-2.10f, 0.73f, 0.38f, 0.78f),
+            new Section(-1.75f, 0.86f, 0.32f, 0.92f),
+            new Section(0.95f, 0.86f, 0.32f, 0.91f),
+            new Section(1.35f, 0.86f, 0.32f, 0.91f),
+            new Section(1.55f, 0.86f, 0.32f, 0.91f),
+            new Section(1.76f, 0.81f, 0.34f, 0.84f),
+            new Section(1.94f, 0.77f, 0.36f, 0.79f),
+            new Section(2.10f, 0.73f, 0.38f, 0.74f)
+        });
+        Vector3[] vertices = crumpledBody.vertices;
+        for (int i = 0; i < vertices.Length; i++)
+        {
+            Vector3 v = vertices[i];
+            float originalZ = v.z;
+            float front = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.95f, 2.10f, originalZ));
+            float corner = Mathf.Lerp(0.54f, 1f, Mathf.InverseLerp(-0.8f, 0.8f, v.x * impactSide));
+            float upper = Mathf.InverseLerp(0.48f, 0.88f, v.y);
+            float fold = Mathf.Exp(-Mathf.Pow((originalZ - 1.65f) / 0.22f, 2f));
+            v.z -= 0.34f * severity * front * corner;
+            v.y += severity * upper * corner * (0.15f * fold - 0.065f * front);
+            v.x -= v.x * 0.065f * front * severity;
+            v.x -= impactSide * 0.055f * front * severity * corner;
+            vertices[i] = v;
+        }
+        crumpledBody.vertices = vertices;
+        crumpledBody.RecalculateNormals();
+        crumpledBody.RecalculateBounds();
+        damageMeshes.Add(crumpledBody);
+        Transform bodyPart = root.Find("Body");
+        if (bodyPart != null) bodyPart.GetComponent<MeshFilter>().sharedMesh = crumpledBody;
+
+        if (brokenHeadlamp == null)
+            brokenHeadlamp = MakeMaterial("Broken Headlamp", new Color(0.075f, 0.065f, 0.055f));
+        if (crackedGlass == null)
+            crackedGlass = MakeMaterial("Windscreen Hairline", new Color(0.53f, 0.58f, 0.60f));
+
+        foreach (Transform part in root)
+        {
+            Vector3 position = part.localPosition;
+            bool hitCorner = position.x * impactSide > 0f;
+            if (part.name == "Front bumper")
+            {
+                part.localPosition = position + new Vector3(-impactSide * 0.05f * severity,
+                    -0.018f * severity, -0.22f * severity);
+                part.localRotation = Quaternion.Euler(-5f * severity, 9f * impactSide * severity, 7f * impactSide * severity);
+                part.localScale = Vector3.Scale(part.localScale, new Vector3(1f - 0.08f * severity, 1f, 1.15f));
+            }
+            else if (part.name == "Headlight")
+            {
+                part.localPosition = position + new Vector3(0f, hitCorner ? -0.045f * severity : 0f,
+                    -(hitCorner ? 0.29f : 0.16f) * severity);
+                part.localRotation = Quaternion.Euler(5f * severity, hitCorner ? 12f * impactSide * severity : 0f,
+                    hitCorner ? -9f * impactSide * severity : 0f);
+                if (hitCorner) part.GetComponent<Renderer>().sharedMaterial = brokenHeadlamp;
+            }
+            else if (part.name == "Headlight Beam")
+            {
+                // One damaged lamp goes dark; the remaining lamp still illuminates the road.
+                part.localPosition = new Vector3(-impactSide * 0.54f, 0.60f, 2.10f - 0.16f * severity);
+                part.localRotation = Quaternion.Euler(8f, -impactSide * 5f, 0f);
+                Light light = part.GetComponent<Light>();
+                if (light != null) light.intensity = 5.5f;
+            }
+            else if ((part.name == "Tire" || part.name == "Hubcap") && position.z > 0f && hitCorner)
+            {
+                part.localPosition = position + new Vector3(-impactSide * 0.035f * severity, 0f, -0.05f * severity);
+                part.localRotation = Quaternion.Euler(0f, -8f * impactSide * severity, 0f) * part.localRotation;
+            }
+        }
+
+        // A short, branching hairline follows the existing sloped windscreen.
+        // It is deliberately not a shattered or missing windscreen.
+        AddGlassCrack(root, impactSide, "Windscreen crack", new[]
+        {
+            new Vector2(0.26f, 0.91f), new Vector2(0.14f, 0.81f),
+            new Vector2(0.19f, 0.71f), new Vector2(0.05f, 0.61f)
+        });
+        AddGlassCrack(root, impactSide, "Windscreen crack branch", new[]
+        {
+            new Vector2(0.14f, 0.81f), new Vector2(0.33f, 0.72f),
+            new Vector2(0.35f, 0.64f)
+        });
+    }
+
+    private void AddGlassCrack(Transform root, int side, string name, Vector2[] points)
+    {
+        GameObject crack = new GameObject(name);
+        crack.transform.SetParent(root, false);
+        LineRenderer line = crack.AddComponent<LineRenderer>();
+        line.useWorldSpace = false;
+        line.sharedMaterial = crackedGlass;
+        line.startWidth = 0.012f;
+        line.endWidth = 0.004f;
+        line.positionCount = points.Length;
+        line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        line.receiveShadows = false;
+        for (int i = 0; i < points.Length; i++)
+        {
+            float z = points[i].y;
+            float y = Mathf.Lerp(1.43f, 0.99f, Mathf.InverseLerp(0.45f, 1.04f, z)) + 0.013f;
+            line.SetPosition(i, new Vector3(points[i].x * side, y, z));
         }
     }
 
@@ -214,7 +357,9 @@ internal sealed class BedroomTrafficCarFactory
     public void Dispose()
     {
         foreach (Material material in materials) Object.Destroy(material);
+        foreach (Mesh mesh in damageMeshes) Object.Destroy(mesh);
         Object.Destroy(body);
         Object.Destroy(cabin);
     }
 }
+
