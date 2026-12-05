@@ -69,6 +69,7 @@ public class PuzzleManager : MonoBehaviour
         SetMessageAlpha(0f);
     }
 
+    public bool IsSolved => solved;
     public bool CanInteract => !solved && !busy;
 
     public void OnTorchPressed(TorchStand stand)
@@ -92,7 +93,7 @@ public class PuzzleManager : MonoBehaviour
         if (IsCorrect())
         {
             solved = true;
-            FogFeedbackOverlay.ShowNotice("THE DOOR IS OPEN", 2.5f);
+            FogFeedbackOverlay.ShowNotice("THE EXIT IS UNLOCKED", 2.5f);
             onSolved?.Invoke();
         }
         else

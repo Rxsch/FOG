@@ -138,20 +138,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DoorController
   openAngle: 90
   openTime: 1.5
---- !u!114 &28106001
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 28105997}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2f8abcff55e34c7d9c4ed1d2f850f6b3, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::AsylumExitDoor
-  nextSceneName: Asylum
-  interactKey: 101
 --- !u!1 &33324817
 GameObject:
   m_ObjectHideFlags: 0
@@ -2990,6 +2976,127 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 66861b2ea89b7a34fb63ba9a66089408, type: 3}
+--- !u!1001 &506331116
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 736159609016770643, guid: 336ebd9f87c7d4f84a27a13cf1207e00, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: b3eacd95e9f7941db8c2b691ae1534b7, type: 2}
+    - target: {fileID: 2479955359041917214, guid: 336ebd9f87c7d4f84a27a13cf1207e00, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2479955359041917214, guid: 336ebd9f87c7d4f84a27a13cf1207e00, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2479955359041917214, guid: 336ebd9f87c7d4f84a27a13cf1207e00, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2479955359041917214, guid: 336ebd9f87c7d4f84a27a13cf1207e00, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -13.86
+      objectReference: {fileID: 0}
+    - target: {fileID: 2479955359041917214, guid: 336ebd9f87c7d4f84a27a13cf1207e00, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 4.04
+      objectReference: {fileID: 0}
+    - target: {fileID: 2479955359041917214, guid: 336ebd9f87c7d4f84a27a13cf1207e00, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 2.1020732
+      objectReference: {fileID: 0}
+    - target: {fileID: 2479955359041917214, guid: 336ebd9f87c7d4f84a27a13cf1207e00, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.00015948711
+      objectReference: {fileID: 0}
+    - target: {fileID: 2479955359041917214, guid: 336ebd9f87c7d4f84a27a13cf1207e00, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2479955359041917214, guid: 336ebd9f87c7d4f84a27a13cf1207e00, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2479955359041917214, guid: 336ebd9f87c7d4f84a27a13cf1207e00, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2479955359041917214, guid: 336ebd9f87c7d4f84a27a13cf1207e00, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2479955359041917214, guid: 336ebd9f87c7d4f84a27a13cf1207e00, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: -180.018
+      objectReference: {fileID: 0}
+    - target: {fileID: 2479955359041917214, guid: 336ebd9f87c7d4f84a27a13cf1207e00, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6614017251104735445, guid: 336ebd9f87c7d4f84a27a13cf1207e00, type: 3}
+      propertyPath: m_Name
+      value: Door (3)
+      objectReference: {fileID: 0}
+    - target: {fileID: 9124600811537301340, guid: 336ebd9f87c7d4f84a27a13cf1207e00, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: cc86ad2b993684712b3e9022136e0deb, type: 2}
+    m_RemovedComponents:
+    - {fileID: 1717129862589953383, guid: 336ebd9f87c7d4f84a27a13cf1207e00, type: 3}
+    - {fileID: 7851998973095732181, guid: 336ebd9f87c7d4f84a27a13cf1207e00, type: 3}
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1326794255647148813, guid: 336ebd9f87c7d4f84a27a13cf1207e00, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 506331119}
+    - targetCorrespondingSourceObject: {fileID: 6614017251104735445, guid: 336ebd9f87c7d4f84a27a13cf1207e00, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 506331118}
+  m_SourcePrefab: {fileID: 100100000, guid: 336ebd9f87c7d4f84a27a13cf1207e00, type: 3}
+--- !u!1 &506331117 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1326794255647148813, guid: 336ebd9f87c7d4f84a27a13cf1207e00, type: 3}
+  m_PrefabInstance: {fileID: 506331116}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &506331118
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 506331120}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f8abcff55e34c7d9c4ed1d2f850f6b3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AsylumExitDoor
+  nextSceneName: Asylum
+  interactKey: 101
+  puzzle: {fileID: 1099802619}
+  player: {fileID: 328996426}
+  interactionDistance: 1.5
+--- !u!114 &506331119
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 506331117}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb01eccdefbc74897ae61c83e0d414c8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DoorController
+  openAngle: 90
+  openTime: 1.5
 --- !u!1001 &509738745
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9834,9 +9941,6 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 1326794255647148813, guid: 336ebd9f87c7d4f84a27a13cf1207e00, type: 3}
       insertIndex: -1
       addedObject: {fileID: 28105999}
-    - targetCorrespondingSourceObject: {fileID: 1326794255647148813, guid: 336ebd9f87c7d4f84a27a13cf1207e00, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 28106001}
   m_SourcePrefab: {fileID: 100100000, guid: 336ebd9f87c7d4f84a27a13cf1207e00, type: 3}
 --- !u!1001 &975939169
 PrefabInstance:
@@ -11431,15 +11535,17 @@ MonoBehaviour:
 
     10:15 PM  Please pick up.
 
-    10:58 PM  I''m not angry. I''m worried.
+    10:58 PM 
+    I''m not angry. I''m worried.
 
     11:07 PM  Please don''t drive.
 
-    The DIVORCE came first. Then came the DRINKING.
-    You drove, and the CRASH followed.
-    Now you lie in HOSPITAL. Your family is waiting for you to wake up.
+    The DIVORCE
+    came first. Then came the DRINKING. You drove, and the CRASH followed. Now you
+    lie in HOSPITAL. Your family is waiting for you to wake up.
 
-    Follow the memories, not the rooms.'
+    Follow the memories,
+    not the rooms.'
   highlightLight: {fileID: 1582808631}
   pulseSpeed: 2
   minIntensity: 0.8
@@ -11539,7 +11645,7 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
-      - m_Target: {fileID: 28106001}
+      - m_Target: {fileID: 506331118}
         m_TargetAssemblyTypeName: AsylumExitDoor, Assembly-CSharp
         m_MethodName: UnlockDoor
         m_Mode: 1
@@ -11548,7 +11654,7 @@ MonoBehaviour:
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument:
+          m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
   failCount: 0
@@ -36132,6 +36238,7 @@ SceneRoots:
   - {fileID: 1582808632}
   - {fileID: 1869403474}
   - {fileID: 967611821}
+  - {fileID: 506331116}
   - {fileID: 656235442}
   - {fileID: 370371593}
   - {fileID: 1524498000}
@@ -36168,3 +36275,8 @@ SceneRoots:
   - {fileID: 1692218442}
   - {fileID: 1092127010}
   - {fileID: 565013538}
+--- !u!1 &506331120 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6614017251104735445, guid: 336ebd9f87c7d4f84a27a13cf1207e00, type: 3}
+  m_PrefabInstance: {fileID: 506331116}
+  m_PrefabAsset: {fileID: 0}

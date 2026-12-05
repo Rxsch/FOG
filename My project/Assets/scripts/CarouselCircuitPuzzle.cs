@@ -31,7 +31,7 @@ public class CarouselCircuitPuzzle : MonoBehaviour
 
     void Start()
     {
-        ResetPuzzle();
+        if (!IsSolved) ResetPuzzle();
     }
 
     public void PressCircuit(int index)
@@ -127,6 +127,18 @@ public class CarouselCircuitPuzzle : MonoBehaviour
                 ticketAwarded = true;
             }
         }
+    }
+
+    // Restore the completed circuit on a checkpoint retry without awarding tickets.
+    public void RestoreSolvedCheckpoint()
+    {
+        IsSolved = true;
+        ticketAwarded = true;
+        for (int i = 0; i < states.Length; i++) states[i] = true;
+        UpdateVisuals();
+        if (carouselAnimator != null) carouselAnimator.enabled = true;
+        SetHorseSpeeds(2f, 2f, -2f, -2f);
+        if (midTrimMaterial != null) midTrimMaterial.SetFloat("_Use_Emissive", 1f);
     }
 
     void SetHorseSpeeds(float h1, float h2, float h3, float h4)

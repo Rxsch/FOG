@@ -4,6 +4,7 @@ public class CarnivalTicketManager : MonoBehaviour
 {
     public int requiredTickets = 3;
     public GameObject doorUnlockObject;
+    public string completionMessage = "All tickets found. The exit is unlocked.";
     [SerializeField] private AudioClip successSound;
     [SerializeField, Range(0f, 1f)] private float successVolume = 0.35f;
     private AudioClip generatedSuccessSound;
@@ -37,7 +38,7 @@ public class CarnivalTicketManager : MonoBehaviour
         ticketsCollected++;
         FogInventoryHUD.RecordTicket(ticketsCollected, requiredTickets);
         statusMessage = ticketsCollected >= requiredTickets
-            ? "All tickets found. The exit is unlocked."
+            ? completionMessage
             : "Carnival ticket found!";
         statusMessageUntil = Time.unscaledTime + 3f;
 
@@ -100,6 +101,12 @@ public class CarnivalTicketManager : MonoBehaviour
     void OnGUI()
     {
         if (PauseMenu.IsPaused || Time.timeScale <= 0f) return;
+        if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "Carnival_Combined")
+        {
+            CarnivalProgressManager progress = FindFirstObjectByType<CarnivalProgressManager>();
+            if (progress == null || progress.currentStage != 2 ||
+                progress.stage2TicketManager != gameObject) return;
+        }
         GUIStyle style = new GUIStyle(GUI.skin.box);
         style.fontSize = 20;
         style.alignment = TextAnchor.MiddleLeft;
