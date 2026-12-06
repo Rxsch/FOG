@@ -5495,7 +5495,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.RawImage
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.35}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -19673,7 +19673,7 @@ MonoBehaviour:
   musicVolume: 0.35
   otherSoundsVolumeDuringMusic: 0.25
   doorHand: {fileID: 586330724}
-  defaultCrosshair: {fileID: 0}
+  defaultCrosshair: {fileID: 1701702936}
   oldDoorText: {fileID: 2042036747}
   nextScene: Carnival_Combined
   doorReach: 3.3

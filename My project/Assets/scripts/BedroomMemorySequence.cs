@@ -94,6 +94,8 @@ public sealed class BedroomMemorySequence : MonoBehaviour
     private AudioSource afterCrashMusicSource;
     private bool afterCrashMusicPending;
     private bool musicDuckingActive;
+    private float musicDuckingWeight;
+    private const float AmbientRestoreSeconds = 2f;
     private readonly Dictionary<AudioSource, float> originalSoundVolumes = new Dictionary<AudioSource, float>();
     private Vector3 windowCentre, windowInward, crashCentre, roadDirection, roadRight;
     private float lane;
@@ -683,7 +685,7 @@ public sealed class BedroomMemorySequence : MonoBehaviour
             StartCoroutine(PlayAfterCrashMusic());
         yield return weather.FadeInFog();
 
-        // Only knock after the selected music has finished fading out.
+        // Only knock after the music stops and the original sound mix is fully restored.
         while (afterCrashMusicPending || effectsPaused || Time.timeScale <= 0f)
             yield return null;
 
@@ -780,25 +782,34 @@ public sealed class BedroomMemorySequence : MonoBehaviour
                     fadeOut *= duration / fadeTotal;
                 }
 
-                float gain = 1f;
-                if (fadeIn > 0f)
-                    gain = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / fadeIn));
+                float duckWeight = fadeIn > 0f
+                    ? Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / fadeIn)) : 1f;
+                float gain = duckWeight;
                 if (fadeOut > 0f)
                     gain = Mathf.Min(gain, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(remaining / fadeOut)));
                 afterCrashMusicSource.volume = musicVolume * gain;
-                // Duck the other sounds with the same smooth envelope as the music.
-                ApplyMusicDucking(gain);
+                // Keep the ambience ducked through the music's fade-out.
+                ApplyMusicDucking(duckWeight);
 
                 // Bound the wait even if an audio device or streaming clip stalls.
                 activeSeconds += Time.unscaledDeltaTime;
                 yield return null;
             }
+
+            // Release the music's priority first, then bring every sound back over two seconds.
+            afterCrashMusicSource.Stop();
+            afterCrashMusicSource.priority = 128;
+            yield return RestoreMusicDuckingGradually();
         }
         finally
         {
             if (afterCrashMusicSource != null)
+            {
                 afterCrashMusicSource.Stop();
+                afterCrashMusicSource.priority = 128;
+            }
             RestoreMusicDucking();
+            // The knock coroutine stays blocked until the original mix is restored.
             afterCrashMusicPending = false;
         }
     }
@@ -822,12 +833,30 @@ public sealed class BedroomMemorySequence : MonoBehaviour
     {
         if (!musicDuckingActive) return;
 
-        float multiplier = Mathf.Lerp(1f, otherSoundsVolumeDuringMusic, Mathf.Clamp01(musicGain));
+        musicDuckingWeight = Mathf.Clamp01(musicGain);
+        float multiplier = Mathf.Lerp(1f, otherSoundsVolumeDuringMusic, musicDuckingWeight);
         foreach (var entry in originalSoundVolumes)
             if (entry.Key != null) entry.Key.volume = entry.Value * multiplier;
 
         // Rain has its own volume update, so apply the multiplier in its controller.
         if (weather != null) weather.SetMusicDucking(multiplier);
+    }
+
+    private IEnumerator RestoreMusicDuckingGradually()
+    {
+        if (!musicDuckingActive) yield break;
+        float startWeight = musicDuckingWeight;
+        float elapsed = 0f;
+        while (elapsed < AmbientRestoreSeconds)
+        {
+            yield return null;
+            if (effectsPaused || Time.timeScale <= 0f) continue;
+
+            elapsed += Time.unscaledDeltaTime;
+            float progress = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / AmbientRestoreSeconds));
+            ApplyMusicDucking(Mathf.Lerp(startWeight, 0f, progress));
+        }
+        RestoreMusicDucking();
     }
 
     private void RestoreMusicDucking()

@@ -96,6 +96,7 @@ public class CarnivalProgressManager : MonoBehaviour
 
     void Start()
     {
+        FogSceneTransition.FadeInCarnivalEntry();
         currentStage = 1;
         InitializeSuccessSounds();
         InitializeMusic();

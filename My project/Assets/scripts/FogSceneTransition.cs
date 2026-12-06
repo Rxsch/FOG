@@ -20,6 +20,21 @@ public sealed class FogSceneTransition : MonoBehaviour
             return;
         }
 
+        FogSceneTransition transition = CreateOverlay(0f);
+        transition.StartCoroutine(transition.Fade(sceneName, transition.GetComponent<CanvasGroup>()));
+    }
+
+    // Also cover direct entry and retry, while avoiding a second fade after Bedroom.
+    public static void FadeInCarnivalEntry()
+    {
+        if (transitionInProgress || SceneManager.GetActiveScene().name != "Carnival_Combined") return;
+
+        FogSceneTransition transition = CreateOverlay(1f);
+        transition.StartCoroutine(transition.FadeEntry(transition.GetComponent<CanvasGroup>()));
+    }
+
+    private static FogSceneTransition CreateOverlay(float alpha)
+    {
         transitionInProgress = true;
         GameObject root = new GameObject("FOG Scene Fade", typeof(RectTransform),
             typeof(Canvas), typeof(CanvasGroup));
@@ -30,7 +45,7 @@ public sealed class FogSceneTransition : MonoBehaviour
         canvas.sortingOrder = 32001;
 
         CanvasGroup group = root.GetComponent<CanvasGroup>();
-        group.alpha = 0f;
+        group.alpha = alpha;
 
         GameObject black = new GameObject("Black Overlay", typeof(RectTransform),
             typeof(CanvasRenderer), typeof(Image));
@@ -45,17 +60,48 @@ public sealed class FogSceneTransition : MonoBehaviour
         image.color = Color.black;
         image.raycastTarget = false;
 
-        FogSceneTransition transition = root.AddComponent<FogSceneTransition>();
-        transition.StartCoroutine(transition.Fade(sceneName, group));
+        return root.AddComponent<FogSceneTransition>();
     }
 
     private IEnumerator Fade(string sceneName, CanvasGroup group)
     {
         yield return FadeTo(group, 0f, 1f);
         SceneManager.LoadScene(sceneName);
-        yield return null;
-        yield return FadeTo(group, 1f, 0f);
+        if (sceneName == "Carnival_Combined")
+        {
+            // Keep the overlay black until the destination is active and has rendered.
+            while (SceneManager.GetActiveScene().name != sceneName)
+                yield return null;
+            yield return FadeFromBlackAfterLoad(group);
+        }
+        else
+        {
+            yield return null;
+            yield return FadeTo(group, 1f, 0f);
+        }
         Destroy(gameObject);
+    }
+
+    private IEnumerator FadeEntry(CanvasGroup group)
+    {
+        yield return FadeFromBlackAfterLoad(group);
+        Destroy(gameObject);
+    }
+
+    private IEnumerator FadeFromBlackAfterLoad(CanvasGroup group)
+    {
+        group.alpha = 1f;
+        yield return null;
+
+        float elapsed = 0f;
+        while (elapsed < FadeSeconds)
+        {
+            yield return null;
+            // Do not let a loading hitch consume the entire visible fade in one frame.
+            elapsed += Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+            group.alpha = Mathf.Lerp(1f, 0f, Mathf.Clamp01(elapsed / FadeSeconds));
+        }
+        group.alpha = 0f;
     }
 
     private IEnumerator FadeTo(CanvasGroup group, float start, float end)
