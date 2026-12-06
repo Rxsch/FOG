@@ -75,7 +75,7 @@ public class AsylumExitDoor : MonoBehaviour
             NoteUI.Instance?.IsOpen == true || !IsLookingAtDoor()) return;
 
         FogFeedbackOverlay.RequestPrompt(
-            IsUnlocked ? "LEFT CLICK / " + interactKey + "  ENTER ASYLUM" : "ASYLUM — COMPLETE THE TORCH PUZZLE FIRST",
+            IsUnlocked ? "Are you ready?" : "ASYLUM — COMPLETE THE TORCH PUZZLE FIRST",
             20);
 
         if (!Input.GetMouseButtonDown(0) && !Input.GetButtonDown("Interact") &&
