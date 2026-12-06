@@ -6307,12 +6307,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c9e9c1f1bc8a4b879ba787d06328b0dc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AsylumMusic
-  musicClip: {fileID: 0}
+  musicClip: {fileID: 8300000, guid: 5f0389bab251a1496a14afc3d2d63a46, type: 3}
   startMinute: 0
   startSecond: 0
   endMinute: 0
   endSecond: 0
-  volume: 0.2
+  volume: 0.4
   fadeIn: 2
   fadeOut: 2
 --- !u!1660057539 &9223372036854775807
