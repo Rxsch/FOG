@@ -149,9 +149,6 @@ public class CarouselCircuitPuzzle : MonoBehaviour
             int lit = 0;
             foreach (bool state in states)
                 if (state) lit++;
-
-            FogFeedbackOverlay.ShowNotice(
-                "LIGHTS " + lit + "/9 - EACH PRESS ALSO CHANGES ITS NEIGHBORS", 1.4f);
         }
     }
 

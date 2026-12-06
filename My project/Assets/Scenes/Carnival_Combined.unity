@@ -3110,6 +3110,10 @@ PrefabInstance:
       propertyPath: m_AnchorMin.x
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3570055305109124802, guid: 80705ed6ac6514c3f951fa48c164d079, type: 3}
+      propertyPath: customFont
+      value: 
+      objectReference: {fileID: 12800000, guid: 5113dab7a735c10489018f2ce3c49aaa, type: 3}
     - target: {fileID: 5757925949102551925, guid: 80705ed6ac6514c3f951fa48c164d079, type: 3}
       propertyPath: m_Name
       value: PauseMenuCanvas
@@ -3118,6 +3122,10 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 6043524083263937586, guid: 80705ed6ac6514c3f951fa48c164d079, type: 3}
+      propertyPath: customFont
+      value: 
+      objectReference: {fileID: 12800000, guid: 5113dab7a735c10489018f2ce3c49aaa, type: 3}
     - target: {fileID: 8258306624146830341, guid: 80705ed6ac6514c3f951fa48c164d079, type: 3}
       propertyPath: m_sharedMaterial
       value: 
