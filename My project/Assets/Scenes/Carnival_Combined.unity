@@ -1155,6 +1155,8 @@ MonoBehaviour:
   midTrimMaterial: {fileID: 2100000, guid: 9d4591601ce69427cb02f00b1aba02c9, type: 2}
   topTrimMaterial: {fileID: 2100000, guid: 36d4ba51f131f468a96a7276cd3e07dd, type: 2}
   ticketManager: {fileID: 130281198}
+  carnivalLightingRoot: {fileID: 1748788425}
+  lightRestoreSeconds: 5
   states: 000000000000000000
 --- !u!1001 &262483024
 PrefabInstance:

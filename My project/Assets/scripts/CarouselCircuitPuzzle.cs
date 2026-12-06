@@ -1,3 +1,5 @@
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class CarouselCircuitPuzzle : MonoBehaviour
@@ -18,6 +20,10 @@ public class CarouselCircuitPuzzle : MonoBehaviour
     public Material topTrimMaterial;
     public CarnivalTicketManager ticketManager;
 
+    [Header("Carnival power restoration")]
+    [SerializeField] private Transform carnivalLightingRoot;
+    [SerializeField, Min(0f)] private float lightRestoreSeconds = 5f;
+
     public bool IsSolved { get; private set; }
     public bool[] states = new bool[9];
 
@@ -26,6 +32,26 @@ public class CarouselCircuitPuzzle : MonoBehaviour
     private MaterialPropertyBlock powerProperties;
     private Material onIndicator;
     private Material offIndicator;
+    private Coroutine lightRestore;
+    private readonly List<EmissionSlot> emissionSlots = new List<EmissionSlot>();
+    private readonly List<FixtureLight> fixtureLights = new List<FixtureLight>();
+
+    private sealed class EmissionSlot
+    {
+        public Renderer renderer;
+        public int index;
+        public string powerProperty;
+        public float originalPower;
+        public bool useEmissiveSwitch;
+        public string colorProperty;
+        public Color originalColor;
+    }
+
+    private sealed class FixtureLight
+    {
+        public Light light;
+        public float originalIntensity;
+    }
 
     void Awake()
     {
@@ -38,25 +64,33 @@ public class CarouselCircuitPuzzle : MonoBehaviour
             offIndicator = CreateIndicatorMaterial(offMaterial);
         }
 
+        powerProperties = new MaterialPropertyBlock();
+
         // The original carousel mesh uses top/mid trim in slots 0/1 and horses in 4-7.
         // Bind the puzzle materials to this scene instance, not the shared prefab assets.
-        if (carouselAnimator == null) return;
-
-        foreach (MeshRenderer renderer in carouselAnimator.GetComponentsInChildren<MeshRenderer>(true))
+        if (carouselAnimator != null)
         {
-            Material[] materials = renderer.sharedMaterials;
-            if (materials.Length < 8) continue;
+            foreach (MeshRenderer renderer in carouselAnimator.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                Material[] materials = renderer.sharedMaterials;
+                if (materials.Length < 8) continue;
 
-            carouselRenderer = renderer;
-            if (topTrimMaterial != null) materials[0] = topTrimMaterial;
-            if (midTrimMaterial != null) materials[1] = midTrimMaterial;
-            if (horse1Material != null) materials[4] = horse1Material;
-            if (horse2Material != null) materials[5] = horse2Material;
-            if (horse3Material != null) materials[6] = horse3Material;
-            if (horse4Material != null) materials[7] = horse4Material;
-            renderer.sharedMaterials = materials;
-            powerProperties = new MaterialPropertyBlock();
-            break;
+                carouselRenderer = renderer;
+                if (topTrimMaterial != null) materials[0] = topTrimMaterial;
+                if (midTrimMaterial != null) materials[1] = midTrimMaterial;
+                if (horse1Material != null) materials[4] = horse1Material;
+                if (horse2Material != null) materials[5] = horse2Material;
+                if (horse3Material != null) materials[6] = horse3Material;
+                if (horse4Material != null) materials[7] = horse4Material;
+                renderer.sharedMaterials = materials;
+                break;
+            }
+        }
+
+        if (carnivalLightingRoot != null)
+        {
+            CapturePowerLighting();
+            ApplyPowerLighting(0f);
         }
     }
 
@@ -130,7 +164,7 @@ public class CarouselCircuitPuzzle : MonoBehaviour
             if (!state) return;
 
         IsSolved = true;
-        SetCarouselPowered(true);
+        SetCarouselPowered(true, true);
         FogFeedbackOverlay.ShowNotice("ALL 9 LIGHTS ON - CAROUSEL RESTORED", 3f);
 
         if (!ticketAwarded)
@@ -154,25 +188,145 @@ public class CarouselCircuitPuzzle : MonoBehaviour
         SetCarouselPowered(true);
     }
 
-    void SetCarouselPowered(bool powered)
+    void SetCarouselPowered(bool powered, bool animateLights = false)
     {
         if (carouselAnimator != null)
             carouselAnimator.enabled = powered;
 
-        if (carouselRenderer == null) return;
+        if (carouselRenderer != null)
+        {
+            // Keep the legacy standalone puzzle behaviour when no environment is assigned.
+            if (carnivalLightingRoot == null)
+            {
+                if (topTrimMaterial != null)
+                    SetMaterialFloat(0, "_Use_Emissive", powered ? 1f : 0f);
+                if (midTrimMaterial != null)
+                    SetMaterialFloat(1, "_Use_Emissive", powered ? 1f : 0f);
+            }
 
-        if (topTrimMaterial != null)
-            SetMaterialFloat(0, "_Use_Emissive", powered ? 1f : 0f);
-        if (midTrimMaterial != null)
-            SetMaterialFloat(1, "_Use_Emissive", powered ? 1f : 0f);
-        if (horse1Material != null)
-            SetMaterialFloat(4, "_Speed", powered ? 2f : 0f);
-        if (horse2Material != null)
-            SetMaterialFloat(5, "_Speed", powered ? 2f : 0f);
-        if (horse3Material != null)
-            SetMaterialFloat(6, "_Speed", powered ? -2f : 0f);
-        if (horse4Material != null)
-            SetMaterialFloat(7, "_Speed", powered ? -2f : 0f);
+            if (horse1Material != null)
+                SetMaterialFloat(4, "_Speed", powered ? 2f : 0f);
+            if (horse2Material != null)
+                SetMaterialFloat(5, "_Speed", powered ? 2f : 0f);
+            if (horse3Material != null)
+                SetMaterialFloat(6, "_Speed", powered ? -2f : 0f);
+            if (horse4Material != null)
+                SetMaterialFloat(7, "_Speed", powered ? -2f : 0f);
+        }
+
+        if (carnivalLightingRoot == null) return;
+
+        if (lightRestore != null)
+        {
+            StopCoroutine(lightRestore);
+            lightRestore = null;
+        }
+
+        if (powered && animateLights && lightRestoreSeconds > 0f)
+            lightRestore = StartCoroutine(RestorePowerGradually());
+        else
+            ApplyPowerLighting(powered ? 1f : 0f);
+    }
+
+    void CapturePowerLighting()
+    {
+        // Scan only the carnival environment. The control panel, player lantern,
+        // ambient directional light and later-stage objects keep their own behaviour.
+        foreach (Renderer renderer in carnivalLightingRoot.GetComponentsInChildren<Renderer>(true))
+        {
+            if (!(renderer is MeshRenderer) && !(renderer is SkinnedMeshRenderer)) continue;
+            // Include every LOD, even if currently culled or disabled. The renderer's enabled state is untouched.
+            if (renderer.transform == transform || renderer.transform.IsChildOf(transform)) continue;
+
+            Material[] materials = renderer.sharedMaterials;
+            for (int i = 0; i < materials.Length; i++)
+            {
+                Material material = materials[i];
+                if (material == null) continue;
+
+                EmissionSlot slot = new EmissionSlot { renderer = renderer, index = i };
+                // The original puzzle intentionally enables these two trim slots on success,
+                // although their puzzle-specific materials start with the switch turned off.
+                bool carouselTrim = renderer == carouselRenderer &&
+                    ((i == 0 && topTrimMaterial != null) || (i == 1 && midTrimMaterial != null));
+
+                if (material.HasProperty("_Use_Emissive") && material.HasProperty("_Emissive_Power"))
+                {
+                    if (!carouselTrim && material.GetFloat("_Use_Emissive") < 0.5f) continue;
+                    slot.powerProperty = "_Emissive_Power";
+                    slot.originalPower = material.GetFloat(slot.powerProperty);
+                    slot.useEmissiveSwitch = true;
+                }
+                else if (material.HasProperty("_EmmesivePower"))
+                {
+                    // S_Lamps uses this spelling in its Shader Graph.
+                    slot.powerProperty = "_EmmesivePower";
+                    slot.originalPower = material.GetFloat(slot.powerProperty);
+                }
+                else if (material.HasProperty("_EmissionColor") && material.IsKeywordEnabled("_EMISSION"))
+                {
+                    slot.colorProperty = "_EmissionColor";
+                    slot.originalColor = material.GetColor(slot.colorProperty);
+                }
+                else if (material.HasProperty("_EmissiveColor"))
+                {
+                    slot.colorProperty = "_EmissiveColor";
+                    slot.originalColor = material.GetColor(slot.colorProperty);
+                }
+
+                bool hasPower = slot.powerProperty != null && slot.originalPower > 0f;
+                bool hasColor = slot.colorProperty != null &&
+                    (slot.originalColor.r > 0f || slot.originalColor.g > 0f || slot.originalColor.b > 0f);
+                if (hasPower || hasColor)
+                    emissionSlots.Add(slot);
+            }
+        }
+
+        foreach (Light light in carnivalLightingRoot.GetComponentsInChildren<Light>(true))
+        {
+            if (!light.enabled || !light.gameObject.activeInHierarchy || light.intensity <= 0f) continue;
+            if (light.type == LightType.Directional || light.transform.IsChildOf(transform)) continue;
+
+            fixtureLights.Add(new FixtureLight { light = light, originalIntensity = light.intensity });
+        }
+    }
+
+    IEnumerator RestorePowerGradually()
+    {
+        ApplyPowerLighting(0f);
+        float elapsed = 0f;
+        while (elapsed < lightRestoreSeconds)
+        {
+            yield return null;
+            elapsed += Time.deltaTime;
+            ApplyPowerLighting(Mathf.SmoothStep(0f, 1f,
+                Mathf.Clamp01(elapsed / lightRestoreSeconds)));
+        }
+
+        ApplyPowerLighting(1f);
+        lightRestore = null;
+    }
+
+    void ApplyPowerLighting(float brightness)
+    {
+        foreach (EmissionSlot slot in emissionSlots)
+        {
+            if (slot.renderer == null) continue;
+
+            // Retain other per-slot properties; do not modify shared material assets.
+            slot.renderer.GetPropertyBlock(powerProperties, slot.index);
+            if (slot.useEmissiveSwitch)
+                powerProperties.SetFloat("_Use_Emissive", brightness > 0f ? 1f : 0f);
+            if (slot.powerProperty != null)
+                powerProperties.SetFloat(slot.powerProperty, slot.originalPower * brightness);
+            if (slot.colorProperty != null)
+                powerProperties.SetColor(slot.colorProperty, slot.originalColor * brightness);
+            slot.renderer.SetPropertyBlock(powerProperties, slot.index);
+        }
+
+        foreach (FixtureLight fixture in fixtureLights)
+            if (fixture.light != null)
+                fixture.light.intensity = fixture.originalIntensity * brightness;
     }
 
     void SetMaterialFloat(int slot, string property, float value)
