@@ -4431,8 +4431,8 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: b8240571e7a257e4daf70bc85f924f59, type: 3}
-  m_PlayOnAwake: 1
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
   m_Volume: 0.009
   m_Pitch: 1
   Loop: 1
@@ -9797,7 +9797,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CarnivalProgressManager
   codePanel: {fileID: 2300010011}
-  stage1SmokeInstruction: RESTORE POWER TO THE CAROUSEL - TURN ALL 9 SQUARES GREEN
+  stage1SmokeInstruction: RESTORE POWER TO THE CAROUSEL
   stage2SmokeInstruction: SEARCH THE HAY BALES FOR 3 HIDDEN TICKETS
   stage3SmokeInstruction: FIND THE HIDDEN NUMBERS AND UNLOCK THE EXIT
   codeClues:
@@ -9812,11 +9812,26 @@ MonoBehaviour:
   stage3TicketManager: {fileID: 130281196}
   circuitPuzzle: {fileID: 230056069}
   circuitInteractor: {fileID: 1106654663}
-  backgroundMusic: {fileID: 0}
+  backgroundMusic: {fileID: 1023624399}
   stage1Music: {fileID: 0}
   stage2Music: {fileID: 0}
   stage3Music: {fileID: 0}
   musicFadeSeconds: 1.5
+  circuitSuccessSound: {fileID: 0}
+  ticketsSuccessSound: {fileID: 0}
+  codeSuccessSound: {fileID: 0}
+  successVolume: 0.1
+  girlVoice01: {fileID: 8300000, guid: 7dcdae01b31ff3a9aa5a97bcdb9f8792, type: 3}
+  girlVoice02: {fileID: 8300000, guid: 5a6aa480a515f16b08214f646215bca5, type: 3}
+  girlVoice03: {fileID: 8300000, guid: a14fcc2c34c529dfdb230611df9ada25, type: 3}
+  girlVoice04: {fileID: 8300000, guid: 651cb2c14e1aee1cb8a95e72597a0542, type: 3}
+  girlVoice05: {fileID: 8300000, guid: 1962a0b7319121cd7abc57dd840f4758, type: 3}
+  girlVoice06: {fileID: 0}
+  girlVoice07: {fileID: 0}
+  girlVoiceInterval: 30
+  girlVoiceVolume: 0.2
+  girlVoiceFadeIn: 0.25
+  girlVoiceFadeOut: 0.45
   currentStage: 1
 --- !u!1 &1730432449
 GameObject:
@@ -13979,6 +13994,60 @@ MonoBehaviour:
   rushTime: 0.15
   heartbeatSpeed: 1.2
   heartbeatAmount: 0.12
+--- !u!1 &2300920040
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2300920041}
+  - component: {fileID: 2300920042}
+  m_Layer: 0
+  m_Name: Carnival Boundary Fog
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2300920041
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2300920040}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2300920042
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2300920040}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f528c28a3bb64337b46a4d46d6df4dad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CarnivalBoundaryFog
+  carnivalArea: {fileID: 1748788425}
+  fogVolumePrefab: {fileID: 5189911153768628949, guid: 8b6f2470d83d6436ca49aa95c5ee4533, type: 3}
+  edgeInset: 2
+  wallThickness: 1
+  wallHeight: 20
+  fogHeight: 1.6
+  fogWidth: 7
+  fogDensity: 0.24
+  fogColor: {r: 0.14, g: 0.16, b: 0.19, a: 0.85}
+  fogNoiseScale: 0.35
 --- !u!1001 &3142192718625726234
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -14036,60 +14105,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 2fe0e5196d59e1f7b9d4bfec8c7179d6, type: 3}
---- !u!1 &2300920040
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2300920041}
-  - component: {fileID: 2300920042}
-  m_Layer: 0
-  m_Name: Carnival Boundary Fog
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &2300920041
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2300920040}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2300920042
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2300920040}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f528c28a3bb64337b46a4d46d6df4dad, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CarnivalBoundaryFog
-  carnivalArea: {fileID: 1748788425}
-  fogVolumePrefab: {fileID: 5189911153768628949, guid: 8b6f2470d83d6436ca49aa95c5ee4533, type: 3}
-  edgeInset: 2
-  wallThickness: 1
-  wallHeight: 20
-  fogHeight: 1.6
-  fogWidth: 7
-  fogDensity: 0.24
-  fogColor: {r: 0.14, g: 0.16, b: 0.19, a: 0.85}
-  fogNoiseScale: 0.35
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

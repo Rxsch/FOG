@@ -49,6 +49,15 @@ public class CarnivalTicketManager : MonoBehaviour
         }
     }
 
+    // In the combined scene, a shared source keeps playing after this object is disabled.
+    public void ConfigureSuccessPlayback(AudioSource source, AudioClip clip, float volume)
+    {
+        successSource = source;
+        if (clip != null)
+            successSound = clip;
+        successVolume = Mathf.Clamp01(volume);
+    }
+
     private void PlaySuccessSound()
     {
         if (successSource == null)

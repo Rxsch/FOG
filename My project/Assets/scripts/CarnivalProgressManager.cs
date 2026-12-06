@@ -23,14 +23,44 @@ public class CarnivalProgressManager : MonoBehaviour
     public CarouselCircuitPuzzle circuitPuzzle;
     public CircuitPlayerInteractor circuitInteractor;
 
-    [Header("Checkpoint Music (Carnival_Combined)")]
-    [Tooltip("Optional. Leave empty to keep the Audio Source's current music.")]
+    [Header("Puzzle Music (Carnival_Combined)")]
     [SerializeField] private AudioSource backgroundMusic;
+    [Tooltip("Optional music for the circuit puzzle. Leave empty for silence.")]
     [SerializeField] private AudioClip stage1Music;
+    [Tooltip("Optional music for the hidden tickets puzzle. Leave empty for silence.")]
     [SerializeField] private AudioClip stage2Music;
+    [Tooltip("Optional music for the code puzzle. Leave empty for silence.")]
     [SerializeField] private AudioClip stage3Music;
     [Min(0f)] [SerializeField] private float musicFadeSeconds = 1.5f;
 
+    [Header("Puzzle Success Sounds")]
+    [Tooltip("Played when all nine squares are green.")]
+    [SerializeField] private AudioClip circuitSuccessSound;
+    [Tooltip("Played when all three hidden tickets are collected.")]
+    [SerializeField] private AudioClip ticketsSuccessSound;
+    [Tooltip("Played when the carnival combination is accepted.")]
+    [SerializeField] private AudioClip codeSuccessSound;
+    [SerializeField, Range(0f, 1f)] private float successVolume = 0.35f;
+
+    [Header("Puzzle 1 - Girl Voice")]
+    [Tooltip("Optional clips. Fill them in the order you want them to play.")]
+    [SerializeField] private AudioClip girlVoice01;
+    [SerializeField] private AudioClip girlVoice02;
+    [SerializeField] private AudioClip girlVoice03;
+    [SerializeField] private AudioClip girlVoice04;
+    [SerializeField] private AudioClip girlVoice05;
+    [SerializeField] private AudioClip girlVoice06;
+    [SerializeField] private AudioClip girlVoice07;
+    [SerializeField, Min(0.1f)] private float girlVoiceInterval = 15f;
+    [SerializeField, Range(0f, 1f)] private float girlVoiceVolume = 0.5f;
+    [Tooltip("Seconds to fade in at the start of each voice clip. Set to zero to disable.")]
+    [SerializeField, Range(0f, 3f)] private float girlVoiceFadeIn = 0.25f;
+    [Tooltip("Seconds to fade out at the end of each voice clip. Set to zero to disable.")]
+    [SerializeField, Range(0f, 3f)] private float girlVoiceFadeOut = 0.45f;
+
+    private AudioSource girlVoiceSource;
+    private Coroutine girlVoiceRoutine;
+    private AudioSource successSource;
     private float musicVolume;
     private Coroutine musicTransition;
 
@@ -67,8 +97,8 @@ public class CarnivalProgressManager : MonoBehaviour
     void Start()
     {
         currentStage = 1;
+        InitializeSuccessSounds();
         InitializeMusic();
-        ChangeMusic(stage1Music, false);
 
         hayBales.SetActive(false);
         weepingAngels.SetActive(false);
@@ -93,8 +123,10 @@ public class CarnivalProgressManager : MonoBehaviour
             return;
         }
         stage3TicketManager.SetActive(true);
+        ChangeMusic(stage1Music, false);
 
         StartCoroutine(ShowFirstInstruction());
+        StartPuzzleOneVoices();
     }
 
     IEnumerator ShowFirstInstruction()
@@ -110,6 +142,9 @@ public class CarnivalProgressManager : MonoBehaviour
 
     void Update()
     {
+        // Keep fading the active line even after the puzzle has been solved.
+        UpdateGirlVoiceFade();
+
 #if UNITY_EDITOR
         // Replay the Inspector text in Play Mode without restarting the scene.
         if (Input.GetKeyDown(KeyCode.F8))
@@ -136,12 +171,12 @@ public class CarnivalProgressManager : MonoBehaviour
     void StartStage2(bool fromRetry = false)
     {
         currentStage = 2;
+        StopPuzzleOneVoiceSchedule();
         circuitInteractor.enabled = false;
-        if (fromRetry)
-            stage3TicketManager.SetActive(false);
-        else
-            StartCoroutine(FinishCircuitChime());
-        ChangeMusic(stage2Music != null ? stage2Music : stage1Music, !fromRetry);
+        // The success audio lives on this manager, so disabling the ticket manager
+        // no longer interrupts the chime.
+        stage3TicketManager.SetActive(false);
+        ChangeMusic(stage2Music, !fromRetry);
 
         allTicketsCollected.SetActive(false);
         stage2TicketManager.SetActive(true);
@@ -153,21 +188,10 @@ public class CarnivalProgressManager : MonoBehaviour
         Debug.Log("Carnival Stage 2 started.");
     }
 
-    IEnumerator FinishCircuitChime()
-    {
-        // Deactivating the old ticket manager immediately cuts off its success sound.
-        AudioSource chime = stage3TicketManager.GetComponent<AudioSource>();
-        while (chime != null && chime.isPlaying && currentStage == 2)
-            yield return null;
-        stage3TicketManager.SetActive(false);
-    }
-
     void StartStage3(bool fromRetry = false)
     {
         currentStage = 3;
-        AudioClip checkpointMusic = stage3Music != null ? stage3Music :
-            (stage2Music != null ? stage2Music : stage1Music);
-        ChangeMusic(checkpointMusic, !fromRetry);
+        ChangeMusic(stage3Music, !fromRetry);
 
         weepingAngels.SetActive(false);
         // A retry skips Stage 2, so its bales start inactive in the fresh scene.
@@ -208,6 +232,108 @@ public class CarnivalProgressManager : MonoBehaviour
         Debug.Log("Carnival Stage 3 started.");
     }
 
+    void StartPuzzleOneVoices()
+    {
+        AudioClip[] clips =
+        {
+            girlVoice01, girlVoice02, girlVoice03, girlVoice04,
+            girlVoice05, girlVoice06, girlVoice07
+        };
+
+        // Empty slots are skipped; no source or routine is needed if all are empty.
+        bool hasClip = false;
+        foreach (AudioClip clip in clips)
+            if (clip != null) hasClip = true;
+        if (!hasClip) return;
+
+        girlVoiceSource = gameObject.AddComponent<AudioSource>();
+        girlVoiceSource.playOnAwake = false;
+        girlVoiceSource.spatialBlend = 0f;
+        girlVoiceSource.loop = false;
+        girlVoiceRoutine = StartCoroutine(PlayPuzzleOneVoices(clips));
+    }
+
+    IEnumerator PlayPuzzleOneVoices(AudioClip[] clips)
+    {
+        foreach (AudioClip clip in clips)
+        {
+            if (clip == null) continue;
+
+            // Wait 15 gameplay seconds from the start of the previous line (or scene).
+            yield return new WaitForSeconds(Mathf.Max(0.1f, girlVoiceInterval));
+
+            // Longer lines finish before another starts.
+            while (girlVoiceSource.isPlaying && currentStage == 1 && !circuitPuzzle.IsSolved)
+                yield return null;
+
+            // The stage transition may not have run yet on this frame.
+            if (currentStage != 1 || circuitPuzzle.IsSolved)
+                break;
+
+            girlVoiceSource.volume = girlVoiceFadeIn > 0f ? 0f : girlVoiceVolume;
+            girlVoiceSource.clip = clip;
+            girlVoiceSource.Play();
+        }
+        girlVoiceRoutine = null;
+    }
+
+    void UpdateGirlVoiceFade()
+    {
+        if (girlVoiceSource == null || !girlVoiceSource.isPlaying || girlVoiceSource.clip == null)
+            return;
+
+        AudioClip clip = girlVoiceSource.clip;
+        float duration = (float)clip.samples / clip.frequency;
+        float elapsed = (float)girlVoiceSource.timeSamples / clip.frequency;
+        float remaining = Mathf.Max(0f, duration - elapsed);
+
+        float fadeIn = Mathf.Max(0f, girlVoiceFadeIn);
+        float fadeOut = Mathf.Max(0f, girlVoiceFadeOut);
+
+        // Fit both fades inside short clips rather than letting them overlap.
+        float fadeTotal = fadeIn + fadeOut;
+        if (fadeTotal > duration && fadeTotal > 0f)
+        {
+            float scale = duration / fadeTotal;
+            fadeIn *= scale;
+            fadeOut *= scale;
+        }
+
+        float gain = 1f;
+        if (fadeIn > 0f)
+            gain = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / fadeIn));
+        if (fadeOut > 0f)
+            gain = Mathf.Min(gain, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(remaining / fadeOut)));
+
+        girlVoiceSource.volume = girlVoiceVolume * gain;
+    }
+
+    void StopPuzzleOneVoiceSchedule()
+    {
+        if (girlVoiceRoutine != null)
+        {
+            StopCoroutine(girlVoiceRoutine);
+            girlVoiceRoutine = null;
+        }
+        // Do not stop the AudioSource: the current phrase must finish naturally.
+    }
+
+    void InitializeSuccessSounds()
+    {
+        successSource = gameObject.AddComponent<AudioSource>();
+        successSource.playOnAwake = false;
+        successSource.spatialBlend = 0f;
+        successSource.loop = false;
+
+        // Keep the existing default ticket chime when no custom clip is assigned.
+        CarnivalTicketManager circuitTickets = stage3TicketManager.GetComponent<CarnivalTicketManager>();
+        CarnivalTicketManager hiddenTickets = stage2TicketManager.GetComponent<CarnivalTicketManager>();
+        if (circuitTickets != null)
+            circuitTickets.ConfigureSuccessPlayback(successSource, circuitSuccessSound, successVolume);
+        if (hiddenTickets != null)
+            hiddenTickets.ConfigureSuccessPlayback(successSource, ticketsSuccessSound, successVolume);
+    }
+
     void InitializeMusic()
     {
         if (backgroundMusic == null)
@@ -218,19 +344,32 @@ public class CarnivalProgressManager : MonoBehaviour
         }
 
         if (backgroundMusic != null)
+        {
             musicVolume = backgroundMusic.volume;
+            backgroundMusic.playOnAwake = false;
+            backgroundMusic.Stop();
+            backgroundMusic.clip = null;
+        }
     }
 
     void ChangeMusic(AudioClip nextClip, bool fade)
     {
-        // An unassigned checkpoint inherits the preceding music.
-        if (backgroundMusic == null || nextClip == null)
+        if (backgroundMusic == null)
             return;
 
         if (musicTransition != null)
         {
             StopCoroutine(musicTransition);
             musicTransition = null;
+        }
+
+        // An unassigned stage is silent, even when the previous one had music.
+        if (nextClip == null)
+        {
+            backgroundMusic.Stop();
+            backgroundMusic.clip = null;
+            backgroundMusic.volume = musicVolume;
+            return;
         }
 
         if (backgroundMusic.clip == nextClip)
@@ -288,6 +427,8 @@ public class CarnivalProgressManager : MonoBehaviour
     void CompleteCarnival()
     {
         currentStage = 4;
+        if (codeSuccessSound != null && successSource != null)
+            successSource.PlayOneShot(codeSuccessSound, successVolume);
 
         // Prevent resetting the completed circuit.
         circuitInteractor.enabled = false;
