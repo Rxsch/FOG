@@ -1007,7 +1007,7 @@ MonoBehaviour:
   asylumDeathInitial: {fileID: 0}
   asylumDeathInitialStartSeconds: 0
   asylumDeathInitialVolume: 1
-  asylumDeathLoop: {fileID: 0}
+  asylumDeathLoop: {fileID: 8300000, guid: 11a95d1ff25b177a1965255bb935e5aa, type: 3}
   asylumDeathLoopVolume: 0.5
   asylumDeathLoopFadeIn: 1.5
   asylumDeathLoopFadeOut: 1
