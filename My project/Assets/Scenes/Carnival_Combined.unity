@@ -8386,11 +8386,23 @@ MonoBehaviour:
   stage3TicketManager: {fileID: 130281196}
   circuitPuzzle: {fileID: 230056069}
   circuitInteractor: {fileID: 1106654663}
+  stage3LightBlinkEnabled: 1
+  stage3LightsOnSeconds: 2
+  stage3LightsOffSeconds: 1
+  stage3LightsFadeOutSeconds: 0
+  stage3LightsFadeInSeconds: 0
   backgroundMusic: {fileID: 1023624399}
   stage1Music: {fileID: 0}
   stage2Music: {fileID: 0}
-  stage3Music: {fileID: 0}
   musicFadeSeconds: 1.5
+  stage3Music: {fileID: 8300000, guid: 231fce9da8119c242a1cdc035360be27, type: 3}
+  stage3MusicStartMinute: 1
+  stage3MusicStartSecond: 10
+  stage3MusicEndMinute: 2
+  stage3MusicEndSecond: 0
+  stage3MusicVolume: 0.2
+  stage3MusicFadeIn: 10
+  stage3MusicFadeOut: 5
   circuitSuccessSound: {fileID: 0}
   ticketsSuccessSound: {fileID: 0}
   codeSuccessSound: {fileID: 0}
