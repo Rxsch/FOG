@@ -9,6 +9,9 @@ public class DoorInteraction : MonoBehaviour
     public float openSpeed = 250f;
     public float interactionDistance = 3f;
 
+    // Only the configured Asylum exit requires the UV combination.
+    public FogCodePanel codePanel;
+
     private bool isOpen = false;
 
     private float currentAngle = 0f;
@@ -33,9 +36,22 @@ public class DoorInteraction : MonoBehaviour
 
     void Update()
     {
-        Camera cam = Camera.main;
+        if (Time.timeScale <= 0f) return;
 
-        if (cam != null && Input.GetKeyDown(KeyCode.E))
+        Camera cam = Camera.main;
+        if (cam != null && !FogCodePanel.IsModalOpen &&
+            Physics.Raycast(cam.transform.position, cam.transform.forward,
+                out RaycastHit visibleDoor, interactionDistance) &&
+            (visibleDoor.collider.gameObject == gameObject ||
+             visibleDoor.collider.transform.IsChildOf(transform)))
+        {
+            if (codePanel != null && !codePanel.IsSolved)
+                FogFeedbackOverlay.RequestPrompt("E  ENTER EXIT CODE", 20);
+            else
+                FogFeedbackOverlay.RequestPrompt(isOpen ? "E  CLOSE DOOR" : "E  OPEN DOOR", 10);
+        }
+
+        if (cam != null && !FogCodePanel.IsModalOpen && Input.GetKeyDown(KeyCode.E))
         {
             if (Physics.Raycast(
                 cam.transform.position,
@@ -43,8 +59,15 @@ public class DoorInteraction : MonoBehaviour
                 out RaycastHit hit,
                 interactionDistance))
             {
-                if (hit.collider.gameObject == gameObject)
+                if (hit.collider.gameObject == gameObject ||
+                    hit.collider.transform.IsChildOf(transform))
                 {
+                    if (codePanel != null && !codePanel.IsSolved)
+                    {
+                        codePanel.Open();
+                        return;
+                    }
+
                     isOpen = !isOpen;
                     targetAngle = isOpen ? openAngle : 0f;
                 }

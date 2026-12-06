@@ -12,7 +12,6 @@ public class DoorController : MonoBehaviour
     {
         if (isOpen) return;
         isOpen = true;
-        Debug.Log("Door opening");
         StartCoroutine(Swing());
     }
 

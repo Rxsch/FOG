@@ -49,39 +49,55 @@ public class PuzzleManager : MonoBehaviour
 
     void Awake() { Instance = this; }
 
+    void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+    }
+
     void Start()
     {
         baseAmbient = RenderSettings.ambientLight;
         baseFogDensity = RenderSettings.fogDensity;
         baseReflection = RenderSettings.reflectionIntensity;
 
+        if (sceneLights == null) sceneLights = new Light[0];
         sceneLightBase = new float[sceneLights.Length];
         for (int i = 0; i < sceneLights.Length; i++)
-            sceneLightBase[i] = sceneLights[i].intensity;
+            if (sceneLights[i] != null) sceneLightBase[i] = sceneLights[i].intensity;
 
         if (blackout != null) blackout.alpha = 0f;
         SetMessageAlpha(0f);
     }
 
+    public bool IsSolved => solved;
+    public bool CanInteract => !solved && !busy;
+
     public void OnTorchPressed(TorchStand stand)
     {
-        if (solved || busy || stand.IsLit) return;
+        if (stand == null || solved || busy ||
+            correctOrder == null || correctOrder.Length == 0) return;
+
+        if (stand.IsLit)
+        {
+            stand.SetLit(false);
+            attempt.Remove(stand.torchId);
+            return;
+        }
 
         stand.SetLit(true);
         attempt.Add(stand.torchId);
-        onTorchLit.Invoke();
+        onTorchLit?.Invoke();
 
         if (attempt.Count < correctOrder.Length) return;
 
         if (IsCorrect())
         {
             solved = true;
-            Debug.Log("Puzzle solved");
-            onSolved.Invoke();
+            FogFeedbackOverlay.ShowNotice("THE EXIT IS UNLOCKED", 2.5f);
+            onSolved?.Invoke();
         }
         else
         {
-            Debug.Log("Wrong order: fading out");
             StartCoroutine(FailRoutine());
         }
     }
@@ -107,13 +123,15 @@ public class PuzzleManager : MonoBehaviour
         }
 
         // 2. Darkness: torches out, event fires
-        foreach (var s in stands) s.SetLit(false);
+        if (stands != null)
+            foreach (var s in stands)
+                if (s != null) s.SetLit(false);
         attempt.Clear();
         ApplyBrightness(0f, false);
-        onFail.Invoke();
+        onFail?.Invoke();
 
         // 3. Show the message in the dark
-        if (failMessage != null && failLines.Length > 0)
+        if (failMessage != null && failLines != null && failLines.Length > 0)
         {
             failMessage.text = failLines[Mathf.Min(failCount, failLines.Length - 1)];
             yield return FadeMessage(0f, 1f, messageFadeTime);
@@ -162,11 +180,12 @@ public class PuzzleManager : MonoBehaviour
 
     void ApplyBrightness(float b, bool flicker)
     {
-        foreach (var s in stands)
-            s.SetBrightness(flicker ? b * Random.Range(0.5f, 1f) : b);
+        if (stands != null)
+            foreach (var s in stands)
+                if (s != null) s.SetBrightness(flicker ? b * Random.Range(0.5f, 1f) : b);
 
         for (int i = 0; i < sceneLights.Length; i++)
-            sceneLights[i].intensity = sceneLightBase[i] * b;
+            if (sceneLights[i] != null) sceneLights[i].intensity = sceneLightBase[i] * b;
 
         RenderSettings.ambientLight = baseAmbient * b;
         RenderSettings.reflectionIntensity = baseReflection * b;
