@@ -12,8 +12,8 @@ public class MenuStuff : MonoBehaviour
     [SerializeField] private RawImage clownDeathBackground;
     [Tooltip("Optional one-shot knife sound for the clown death screen.")]
     [SerializeField] private AudioClip clownDeathStab;
-    [Tooltip("Seconds after entering the black death screen before the stabbing sound plays. Zero plays immediately.")]
-    [SerializeField, Range(0f, 10f)] private float clownDeathStabDelay = 0f;
+    [Tooltip("Start position inside the stabbing audio clip, in seconds. Playback begins immediately on the death screen.")]
+    [SerializeField] private float clownDeathStabStartSeconds = 0f;
     [SerializeField, Range(0f, 1f)] private float clownDeathStabVolume = 1f;
     [Tooltip("Optional audio that loops until Retry or Quit.")]
     [SerializeField] private AudioClip clownDeathLoop;
@@ -27,7 +27,6 @@ public class MenuStuff : MonoBehaviour
     private bool leavingClownDeath;
     private AudioSource clownLoopSource;
     private Coroutine clownLoopFade;
-    private Coroutine clownStabDelayRoutine;
 
     private void Awake()
     {
@@ -55,12 +54,7 @@ public class MenuStuff : MonoBehaviour
         if (!clownDeathActive) return;
 
         if (clownDeathStab != null)
-        {
-            if (clownDeathStabDelay <= 0f)
-                PlayClownStab();
-            else
-                clownStabDelayRoutine = StartCoroutine(PlayClownStabDelayed());
-        }
+            PlayClownStab();
 
         if (clownDeathLoop != null)
         {
@@ -72,18 +66,23 @@ public class MenuStuff : MonoBehaviour
         }
     }
 
-    private IEnumerator PlayClownStabDelayed()
-    {
-        yield return new WaitForSecondsRealtime(clownDeathStabDelay);
-        clownStabDelayRoutine = null;
-        if (!leavingClownDeath)
-            PlayClownStab();
-    }
-
     private void PlayClownStab()
     {
+        if (clownDeathStab == null || clownDeathStab.samples <= 0)
+            return;
+
+        float startSeconds = Mathf.Clamp(clownDeathStabStartSeconds, 0f, clownDeathStab.length);
+        // Starting at the exact end leaves no audio to play.
+        if (startSeconds >= clownDeathStab.length)
+            return;
+
         AudioSource stabSource = CreateDeathSource(false);
-        stabSource.PlayOneShot(clownDeathStab, clownDeathStabVolume);
+        stabSource.clip = clownDeathStab;
+        stabSource.volume = clownDeathStabVolume;
+        stabSource.timeSamples = Mathf.Clamp(
+            Mathf.RoundToInt(startSeconds * clownDeathStab.frequency),
+            0, clownDeathStab.samples - 1);
+        stabSource.Play();
     }
 
     private AudioSource CreateDeathSource(bool loop)
@@ -122,11 +121,6 @@ public class MenuStuff : MonoBehaviour
         }
 
         leavingClownDeath = true;
-        if (clownStabDelayRoutine != null)
-        {
-            StopCoroutine(clownStabDelayRoutine);
-            clownStabDelayRoutine = null;
-        }
         StartCoroutine(FadeOutAndLeave(sceneName, clearCheckpoint));
     }
 
@@ -194,3 +188,51 @@ public class MenuStuff : MonoBehaviour
         FogSceneTransition.LoadScene("mainMenu");
     }
 }
+
+#if UNITY_EDITOR
+// Preserve the normal Inspector, with a clip-length slider for the start position.
+[UnityEditor.CustomEditor(typeof(MenuStuff))]
+public sealed class MenuStuffEditor : UnityEditor.Editor
+{
+    public override void OnInspectorGUI()
+    {
+        serializedObject.Update();
+        UnityEditor.SerializedProperty property = serializedObject.GetIterator();
+        bool enterChildren = true;
+
+        while (property.NextVisible(enterChildren))
+        {
+            enterChildren = false;
+
+            if (property.name == "clownDeathStabStartSeconds")
+            {
+                DrawStabStartSlider(property);
+            }
+            else
+            {
+                using (new UnityEditor.EditorGUI.DisabledScope(property.name == "m_Script"))
+                    UnityEditor.EditorGUILayout.PropertyField(property, true);
+            }
+        }
+
+        serializedObject.ApplyModifiedProperties();
+    }
+
+    private void DrawStabStartSlider(UnityEditor.SerializedProperty property)
+    {
+        AudioClip clip = serializedObject.FindProperty("clownDeathStab").objectReferenceValue as AudioClip;
+        GUIContent label = new GUIContent("Clown Death Stab Start (Seconds)",
+            "Seconds to skip at the beginning of the audio. Playback starts immediately.");
+
+        if (clip == null || clip.length <= 0f)
+        {
+            using (new UnityEditor.EditorGUI.DisabledScope(true))
+                UnityEditor.EditorGUILayout.FloatField(label, property.floatValue);
+            return;
+        }
+
+        property.floatValue = UnityEditor.EditorGUILayout.Slider(label,
+            Mathf.Clamp(property.floatValue, 0f, clip.length), 0f, clip.length);
+    }
+}
+#endif
