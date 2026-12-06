@@ -56,6 +56,17 @@ public sealed class BedroomMemorySequence : MonoBehaviour
     [SerializeField] private Transform crashTree;
     [Tooltip("Smoke-only particle prefab, emitted from the damaged hood at the impact cue.")]
     [SerializeField] private GameObject engineSmokePrefab;
+    [Header("Post-crash music")]
+    [Tooltip("Optional. Starts when the outdoor fog begins to appear.")]
+    [SerializeField] private AudioClip afterCrashMusic;
+    [Tooltip("Start position inside the clip, in seconds (e.g. 90 = 1:30).")]
+    [SerializeField, Min(0f)] private float musicStartSeconds;
+    [Tooltip("End position inside the clip, in seconds. Zero plays to the end.")]
+    [SerializeField, Min(0f)] private float musicEndSeconds;
+    [SerializeField, Range(0f, 10f)] private float musicFadeIn = 1f;
+    [SerializeField, Range(0f, 10f)] private float musicFadeOut = 1.5f;
+    [SerializeField, Range(0f, 1f)] private float musicVolume = 0.35f;
+
     [Header("Bedroom exit")]
     [SerializeField] private GameObject doorHand;
     [SerializeField] private GameObject defaultCrosshair;
@@ -77,6 +88,8 @@ public sealed class BedroomMemorySequence : MonoBehaviour
     private BedroomTrafficCarFactory carFactory;
     private Transform crashCar;
     private AudioSource roadSound, collisionSound, doorSound, crashEngine;
+    private AudioSource afterCrashMusicSource;
+    private bool afterCrashMusicPending;
     private Vector3 windowCentre, windowInward, crashCentre, roadDirection, roadRight;
     private float lane;
     private Vector3 impactHeading, impactCarPosition;
@@ -123,6 +136,7 @@ public sealed class BedroomMemorySequence : MonoBehaviour
         PreloadClip(collision);
         PreloadClip(doorKnocks);
         PreloadClip(approachEngine);
+        PreloadClip(afterCrashMusic);
         doorSound = CreateEmitter("Wooden door knocks", woodenDoor.bounds.center, 3f, 16f, 1f);
         BuildNoteUI();
         pauseMenu = FindFirstObjectByType<PauseMenu>();
@@ -188,6 +202,7 @@ public sealed class BedroomMemorySequence : MonoBehaviour
             SetAudioPaused(collisionSound, paused);
             SetAudioPaused(doorSound, paused);
             SetAudioPaused(crashEngine, paused);
+            SetAudioPaused(afterCrashMusicSource, paused);
         }
         if (stage == Stage.Reading)
         {
@@ -659,6 +674,9 @@ public sealed class BedroomMemorySequence : MonoBehaviour
         // Finish the impact before the three-second outdoor fog fade and knocks.
         // Bounded waits ensure a stalled audio source cannot keep the door locked.
         yield return WaitForAudioEnd(collisionSound, hasCollision ? collision.length + 0.5f : 0f);
+        // Start the optional music alongside the fog; do not delay the original knocks.
+        if (afterCrashMusic != null)
+            StartCoroutine(PlayAfterCrashMusic());
         yield return weather.FadeInFog();
         if (doorKnocks != null && doorKnocks.loadState != AudioDataLoadState.Failed)
         {
@@ -668,9 +686,110 @@ public sealed class BedroomMemorySequence : MonoBehaviour
             yield return WaitForAudioEnd(doorSound, doorKnocks.length + 0.5f);
         }
 
+        // Keep the existing exit lock until both the knocks and the selected music finish.
+        while (afterCrashMusicPending)
+            yield return null;
+
         // The memory director owns the exit; there is deliberately no key requirement.
         stage = Stage.Exit;
         FogFeedbackOverlay.ShowNotice("The door is unlocked.", 3f);
+    }
+
+    private IEnumerator PlayAfterCrashMusic()
+    {
+        afterCrashMusicPending = true;
+        try
+        {
+            AudioClip clip = afterCrashMusic;
+            if (clip == null) yield break;
+
+            PreloadClip(clip);
+            float loadWait = 0f;
+            while (clip.loadState == AudioDataLoadState.Loading && loadWait < 5f)
+            {
+                if (!effectsPaused && Time.timeScale > 0f)
+                    loadWait += Time.unscaledDeltaTime;
+                yield return null;
+            }
+            if (clip.loadState != AudioDataLoadState.Loaded || clip.samples <= 0 || clip.frequency <= 0)
+            {
+                Debug.LogWarning("Post-crash music could not load; the Bedroom exit will not be blocked.", this);
+                yield break;
+            }
+
+            int frequency = clip.frequency;
+            float clipDuration = (float)clip.samples / frequency;
+            int startSample = Mathf.Clamp(Mathf.RoundToInt(
+                Mathf.Clamp(musicStartSeconds, 0f, clipDuration) * frequency), 0, clip.samples);
+            int endSample = musicEndSeconds <= 0f ? clip.samples : Mathf.Clamp(Mathf.RoundToInt(
+                Mathf.Clamp(musicEndSeconds, 0f, clipDuration) * frequency), 0, clip.samples);
+
+            if (endSample <= startSample)
+            {
+                Debug.LogWarning("Post-crash music needs an end time after its start time.", this);
+                yield break;
+            }
+
+            while (effectsPaused || Time.timeScale <= 0f)
+                yield return null;
+
+            // A dedicated 2D source keeps music independent of the crash and door effects.
+            GameObject musicObject = new GameObject("Post-crash music");
+            musicObject.transform.SetParent(transform, false);
+            afterCrashMusicSource = musicObject.AddComponent<AudioSource>();
+            afterCrashMusicSource.playOnAwake = false;
+            afterCrashMusicSource.spatialBlend = 0f;
+            afterCrashMusicSource.loop = false;
+            afterCrashMusicSource.clip = clip;
+            afterCrashMusicSource.volume = musicFadeIn > 0f ? 0f : musicVolume;
+            afterCrashMusicSource.Play();
+            afterCrashMusicSource.timeSamples = startSample;
+
+            float duration = (float)(endSample - startSample) / frequency;
+            float activeSeconds = 0f;
+            while (true)
+            {
+                if (effectsPaused || Time.timeScale <= 0f)
+                {
+                    yield return null;
+                    continue;
+                }
+
+                int currentSample = afterCrashMusicSource.timeSamples;
+                if (!afterCrashMusicSource.isPlaying || currentSample >= endSample ||
+                    activeSeconds >= duration + 1f)
+                    break;
+
+                float elapsed = Mathf.Clamp((float)(currentSample - startSample) / frequency, 0f, duration);
+                float remaining = duration - elapsed;
+                float fadeIn = Mathf.Max(0f, musicFadeIn);
+                float fadeOut = Mathf.Max(0f, musicFadeOut);
+                // Scale oversized fades to fit short selected fragments.
+                float fadeTotal = fadeIn + fadeOut;
+                if (fadeTotal > duration)
+                {
+                    fadeIn *= duration / fadeTotal;
+                    fadeOut *= duration / fadeTotal;
+                }
+
+                float gain = 1f;
+                if (fadeIn > 0f)
+                    gain = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / fadeIn));
+                if (fadeOut > 0f)
+                    gain = Mathf.Min(gain, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(remaining / fadeOut)));
+                afterCrashMusicSource.volume = musicVolume * gain;
+
+                // Bound the wait even if an audio device or streaming clip stalls.
+                activeSeconds += Time.unscaledDeltaTime;
+                yield return null;
+            }
+        }
+        finally
+        {
+            if (afterCrashMusicSource != null)
+                afterCrashMusicSource.Stop();
+            afterCrashMusicPending = false;
+        }
     }
 
     private IEnumerator WaitForAudioEnd(AudioSource source, float maxSeconds)

@@ -19665,6 +19665,12 @@ MonoBehaviour:
   wobbleDurationSeconds: 4.2
   crashTree: {fileID: 2400000250}
   engineSmokePrefab: {fileID: 1273915125232972, guid: 73767e07adddc394d82b994801f89bbb, type: 3}
+  afterCrashMusic: {fileID: 0}
+  musicStartSeconds: 0
+  musicEndSeconds: 0
+  musicFadeIn: 1
+  musicFadeOut: 1.5
+  musicVolume: 0.35
   doorHand: {fileID: 586330724}
   defaultCrosshair: {fileID: 0}
   oldDoorText: {fileID: 2042036747}
