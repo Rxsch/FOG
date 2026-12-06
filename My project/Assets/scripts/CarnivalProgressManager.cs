@@ -34,6 +34,16 @@ public class CarnivalProgressManager : MonoBehaviour
     [Header("Puzzle 3 - Loop Music")]
     [Tooltip("Optional looping music for the code puzzle. Leave empty for silence.")]
     [SerializeField] private AudioClip stage3Music;
+    [Header("Puzzle 3 - Loop Range")]
+    [Tooltip("Minute of the audio at which the loop begins.")]
+    [SerializeField, Min(0)] private int stage3MusicStartMinute;
+    [Tooltip("Seconds within the starting minute (decimals allowed).")]
+    [SerializeField, Range(0f, 59.99f)] private float stage3MusicStartSecond;
+    [Tooltip("Minute of the audio where the loop ends. End 0:00 uses the end of the clip.")]
+    [SerializeField, Min(0)] private int stage3MusicEndMinute;
+    [Tooltip("Seconds within the ending minute. End 0:00 uses the end of the clip.")]
+    [SerializeField, Range(0f, 59.99f)] private float stage3MusicEndSecond;
+    [Header("Puzzle 3 - Volume and Fades")]
     [SerializeField, Range(0f, 1f)] private float stage3MusicVolume = 0.2f;
     [Tooltip("Seconds to fade in when Puzzle 3 starts, including Retry.")]
     [SerializeField, Range(0f, 10f)] private float stage3MusicFadeIn = 2f;
@@ -72,6 +82,10 @@ public class CarnivalProgressManager : MonoBehaviour
     private Coroutine musicTransition;
     private AudioSource stage3MusicSource;
     private Coroutine stage3MusicTransition;
+    private AudioClip stage3RuntimeLoopClip;
+    private bool stage3SeekLoop;
+    private int stage3LoopStartSample;
+    private int stage3LoopEndSample;
 
     [Header("Current Progress")]
     public int currentStage = 1;
@@ -156,6 +170,7 @@ public class CarnivalProgressManager : MonoBehaviour
 
         // Keep fading the active line even after the puzzle has been solved.
         UpdateGirlVoiceFade();
+        UpdateStage3MusicLoop();
 
 #if UNITY_EDITOR
         // Replay the Inspector text in Play Mode without restarting the scene.
@@ -458,6 +473,10 @@ public class CarnivalProgressManager : MonoBehaviour
         else
             ChangeMusic(null, false);
 
+        AudioClip loopClip = PrepareStage3Loop();
+        if (loopClip == null)
+            return;
+
         stage3MusicSource = gameObject.AddComponent<AudioSource>();
         stage3MusicSource.playOnAwake = false;
         stage3MusicSource.spatialBlend = 0f;
@@ -465,13 +484,103 @@ public class CarnivalProgressManager : MonoBehaviour
         if (backgroundMusic != null)
             stage3MusicSource.outputAudioMixerGroup = backgroundMusic.outputAudioMixerGroup;
 
-        stage3MusicSource.clip = stage3Music;
+        stage3MusicSource.clip = loopClip;
         stage3MusicSource.volume = stage3MusicFadeIn > 0f ? 0f : stage3MusicVolume;
+        if (stage3SeekLoop)
+            stage3MusicSource.timeSamples = stage3LoopStartSample;
         stage3MusicSource.Play();
 
         if (stage3MusicFadeIn > 0f)
             stage3MusicTransition = StartCoroutine(FadeStage3Music(
                 stage3MusicVolume, stage3MusicFadeIn, false));
+    }
+
+    AudioClip PrepareStage3Loop()
+    {
+        AudioClip clip = stage3Music;
+        if (clip == null || clip.samples <= 0 || clip.frequency <= 0)
+            return null;
+
+        float startSeconds = Mathf.Max(0, stage3MusicStartMinute) * 60f +
+            Mathf.Clamp(stage3MusicStartSecond, 0f, 59.99f);
+        float endSeconds = Mathf.Max(0, stage3MusicEndMinute) * 60f +
+            Mathf.Clamp(stage3MusicEndSecond, 0f, 59.99f);
+
+        stage3LoopStartSample = Mathf.Clamp(
+            Mathf.RoundToInt(Mathf.Min(startSeconds, clip.length) * clip.frequency), 0, clip.samples);
+        stage3LoopEndSample = endSeconds <= 0f ? clip.samples : Mathf.Clamp(
+            Mathf.RoundToInt(Mathf.Min(endSeconds, clip.length) * clip.frequency), 0, clip.samples);
+        stage3SeekLoop = false;
+
+        int length = stage3LoopEndSample - stage3LoopStartSample;
+        if (length <= 0)
+        {
+            Debug.LogWarning("Puzzle 3 music loop: end time must be after start time.", this);
+            return null;
+        }
+
+        // Use the original clip for an untrimmed loop.
+        if (stage3LoopStartSample == 0 && stage3LoopEndSample == clip.samples)
+            return clip;
+
+        // A decoded runtime clip loops the selected samples natively without
+        // playing outside the range or relying on frame-based seeking.
+        if (clip.loadType == AudioClipLoadType.DecompressOnLoad)
+        {
+            if (clip.loadState == AudioDataLoadState.Unloaded)
+                clip.LoadAudioData();
+
+            if (clip.loadState == AudioDataLoadState.Loaded)
+            {
+                stage3RuntimeLoopClip = AudioClip.Create(
+                    clip.name + " (Puzzle 3 Loop)", length, clip.channels, clip.frequency, false);
+
+                if (stage3RuntimeLoopClip != null && CopyLoopSamples(clip, stage3RuntimeLoopClip, length))
+                    return stage3RuntimeLoopClip;
+
+                if (stage3RuntimeLoopClip != null)
+                    Destroy(stage3RuntimeLoopClip);
+                stage3RuntimeLoopClip = null;
+            }
+        }
+
+        // Compressed/streamed clips cannot be copied as PCM. Fall back to
+        // seeking at loop boundaries without changing the imported audio asset.
+        stage3SeekLoop = true;
+        return clip;
+    }
+
+    bool CopyLoopSamples(AudioClip source, AudioClip destination, int length)
+    {
+        const int blockFrames = 16384;
+        float[] data = new float[Mathf.Min(blockFrames, length) * source.channels];
+        for (int offset = 0; offset < length; offset += blockFrames)
+        {
+            int frames = Mathf.Min(blockFrames, length - offset);
+            if (data.Length != frames * source.channels)
+                data = new float[frames * source.channels];
+
+            if (!source.GetData(data, stage3LoopStartSample + offset) ||
+                !destination.SetData(data, offset))
+                return false;
+        }
+        return true;
+    }
+
+    void UpdateStage3MusicLoop()
+    {
+        if (!stage3SeekLoop || stage3MusicSource == null || !stage3MusicSource.isPlaying)
+            return;
+
+        int position = stage3MusicSource.timeSamples;
+        if (position >= stage3LoopEndSample || position < stage3LoopStartSample)
+            stage3MusicSource.timeSamples = stage3LoopStartSample;
+    }
+
+    void OnDestroy()
+    {
+        if (stage3RuntimeLoopClip != null)
+            Destroy(stage3RuntimeLoopClip);
     }
 
     IEnumerator FadeOutEarlierMusic()
