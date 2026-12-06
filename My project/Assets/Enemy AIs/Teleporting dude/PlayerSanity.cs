@@ -72,8 +72,11 @@ public class PlayerSanity : MonoBehaviour
 
             if (!string.IsNullOrEmpty(sceneOnDepleted))
             {
-                Time.timeScale = 1f; // in case the game was paused
-                SceneManager.LoadScene(sceneOnDepleted);
+                if (!FogSceneTransition.TryLoadAsylumDeath(sceneOnDepleted))
+                {
+                    Time.timeScale = 1f; // in case the game was paused
+                    SceneManager.LoadScene(sceneOnDepleted);
+                }
             }
             else
             {

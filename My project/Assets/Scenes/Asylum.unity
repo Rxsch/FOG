@@ -6181,7 +6181,7 @@ MonoBehaviour:
   appearPause: 4
   arriveDistance: 1.5
   catchDistance: 1.5
-  sanityDamage: 25
+  sanityDamage: 35
   scaleWithSanity: 1
   spawnDelayMultiplierAtZero: 0.35
   speedMultiplierAtZero: 1.3

@@ -116,8 +116,8 @@ public class CarnivalProgressManager : MonoBehaviour
     {
         if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "Carnival_Combined") return;
         CarnivalProgressManager progress = FindFirstObjectByType<CarnivalProgressManager>();
-        if (progress != null && progress.currentStage >= 2 && progress.currentStage <= 3)
-            pendingRetryStage = progress.currentStage;
+        if (progress != null && progress.currentStage >= 2 && progress.currentStage <= 4)
+            pendingRetryStage = Mathf.Min(progress.currentStage, 3);
     }
 
     public static void ClearRetryCheckpoint() { pendingRetryStage = 0; }
@@ -183,7 +183,7 @@ public class CarnivalProgressManager : MonoBehaviour
 
     void Update()
     {
-        if (FogSceneTransition.IsClownDeathTransition) return;
+        if (FogSceneTransition.IsCarnivalDeathTransition) return;
 
         // Keep fading the active line even after the puzzle has been solved.
         UpdateGirlVoiceFade();

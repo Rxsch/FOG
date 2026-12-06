@@ -997,6 +997,20 @@ MonoBehaviour:
   clownDeathLoopVolume: 0.5
   clownDeathLoopFadeIn: 1.5
   clownDeathLoopFadeOut: 1
+  monsterDeathInitial: {fileID: 0}
+  monsterDeathInitialStartSeconds: 0
+  monsterDeathInitialVolume: 1
+  monsterDeathLoop: {fileID: 8300000, guid: 37073836b5ae3c45581f7ab94c110e32, type: 3}
+  monsterDeathLoopVolume: 0.5
+  monsterDeathLoopFadeIn: 3
+  monsterDeathLoopFadeOut: 2
+  asylumDeathInitial: {fileID: 0}
+  asylumDeathInitialStartSeconds: 0
+  asylumDeathInitialVolume: 1
+  asylumDeathLoop: {fileID: 8300000, guid: 11a95d1ff25b177a1965255bb935e5aa, type: 3}
+  asylumDeathLoopVolume: 0.5
+  asylumDeathLoopFadeIn: 1.5
+  asylumDeathLoopFadeOut: 1
 --- !u!114 &1186147674
 MonoBehaviour:
   m_ObjectHideFlags: 0
