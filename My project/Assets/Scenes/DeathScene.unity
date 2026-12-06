@@ -273,13 +273,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Quit
   m_isRightToLeft: 0
-<<<<<<< Updated upstream
   m_fontAsset: {fileID: 11400000, guid: 59732ad43861149c3abca809fb6145fb, type: 2}
   m_sharedMaterial: {fileID: 6278914080783600694, guid: 59732ad43861149c3abca809fb6145fb, type: 2}
-=======
-  m_fontAsset: {fileID: 11400000, guid: 6e43aafaca97a8b409dc563b66dca0a5, type: 2}
-  m_sharedMaterial: {fileID: 6869980530058479865, guid: 6e43aafaca97a8b409dc563b66dca0a5, type: 2}
->>>>>>> Stashed changes
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -861,13 +856,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Retry
   m_isRightToLeft: 0
-<<<<<<< Updated upstream
   m_fontAsset: {fileID: 11400000, guid: 59732ad43861149c3abca809fb6145fb, type: 2}
   m_sharedMaterial: {fileID: 6278914080783600694, guid: 59732ad43861149c3abca809fb6145fb, type: 2}
-=======
-  m_fontAsset: {fileID: 11400000, guid: 6e43aafaca97a8b409dc563b66dca0a5, type: 2}
-  m_sharedMaterial: {fileID: 6869980530058479865, guid: 6e43aafaca97a8b409dc563b66dca0a5, type: 2}
->>>>>>> Stashed changes
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
