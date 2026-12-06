@@ -96,6 +96,7 @@ public class CarnivalProgressManager : MonoBehaviour
 
     void Start()
     {
+        FogSceneTransition.FadeInCarnivalEntry();
         currentStage = 1;
         InitializeSuccessSounds();
         InitializeMusic();
@@ -142,6 +143,8 @@ public class CarnivalProgressManager : MonoBehaviour
 
     void Update()
     {
+        if (FogSceneTransition.IsClownDeathTransition) return;
+
         // Keep fading the active line even after the puzzle has been solved.
         UpdateGirlVoiceFade();
 

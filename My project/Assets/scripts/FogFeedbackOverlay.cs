@@ -24,6 +24,24 @@ public sealed class FogFeedbackOverlay : MonoBehaviour
     private string promptMessage;
     private float noticeUntil;
 
+    // Hide gameplay feedback before revealing the clown death menu.
+    public static void ClearTransientMessages()
+    {
+        if (instance == null) return;
+        instance.promptFrame = -1;
+        instance.promptPriority = int.MinValue;
+        instance.promptMessage = null;
+        instance.noticeUntil = 0f;
+        instance.smokeActive = false;
+
+        if (instance.promptLabel != null) instance.promptLabel.gameObject.SetActive(false);
+        if (instance.noticeLabel != null) instance.noticeLabel.gameObject.SetActive(false);
+        if (instance.smokeLabel != null) instance.smokeLabel.gameObject.SetActive(false);
+        if (instance.smokePuffs != null)
+            foreach (Image puff in instance.smokePuffs)
+                if (puff != null) puff.color = Color.clear;
+    }
+
     // The highest-priority prompt wins when two interactables are in range.
     public static void RequestPrompt(string message, int priority = 0)
     {

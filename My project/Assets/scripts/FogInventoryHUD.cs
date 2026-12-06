@@ -240,8 +240,9 @@ public sealed class FogInventoryHUD : MonoBehaviour
 
     private void DrawInventory()
     {
-        // In the Asylum the UV lamp is the relevant tool; keep the lantern out of this HUD.
-        bool showLantern = hasLantern && SceneManager.GetActiveScene().name != "Asylum";
+        // Hide only the lantern badge in Bedroom and Asylum; do not alter inventory ownership.
+        string sceneName = SceneManager.GetActiveScene().name;
+        bool showLantern = hasLantern && sceneName != "Asylum" && sceneName != "Bedroom";
         bool showTickets = tickets > 0;
         if (SceneManager.GetActiveScene().name == "Carnival_Combined")
         {
