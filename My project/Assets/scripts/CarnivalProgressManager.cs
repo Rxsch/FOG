@@ -23,6 +23,14 @@ public class CarnivalProgressManager : MonoBehaviour
     public CarouselCircuitPuzzle circuitPuzzle;
     public CircuitPlayerInteractor circuitInteractor;
 
+    [Header("Puzzle 3 - Monster Light Blinking")]
+    [Tooltip("Blink the restored carnival power from Puzzle 3 until the scene changes.")]
+    [SerializeField] private bool stage3LightBlinkEnabled = true;
+    [Tooltip("Seconds the carnival lights stay on.")]
+    [SerializeField, Range(0.25f, 10f)] private float stage3LightsOnSeconds = 2f;
+    [Tooltip("Seconds the carnival lights stay off.")]
+    [SerializeField, Range(0.25f, 10f)] private float stage3LightsOffSeconds = 1f;
+
     [Header("Puzzle Music (Carnival_Combined)")]
     [SerializeField] private AudioSource backgroundMusic;
     [Tooltip("Optional music for the circuit puzzle. Leave empty for silence.")]
@@ -86,6 +94,9 @@ public class CarnivalProgressManager : MonoBehaviour
     private bool stage3SeekLoop;
     private int stage3LoopStartSample;
     private int stage3LoopEndSample;
+    private bool stage3LightBlinkRunning;
+    private bool stage3LightsOn = true;
+    private float stage3LightBlinkElapsed;
 
     [Header("Current Progress")]
     public int currentStage = 1;
@@ -171,6 +182,7 @@ public class CarnivalProgressManager : MonoBehaviour
         // Keep fading the active line even after the puzzle has been solved.
         UpdateGirlVoiceFade();
         UpdateStage3MusicLoop();
+        UpdateStage3LightBlink();
 
 #if UNITY_EDITOR
         // Replay the Inspector text in Play Mode without restarting the scene.
@@ -255,8 +267,48 @@ public class CarnivalProgressManager : MonoBehaviour
         circuitInteractor.enabled = false;
 
         FogFeedbackOverlay.ShowSmokeMessage(stage3SmokeInstruction, 4f);
+        UpdateStage3LightBlink();
 
         Debug.Log("Carnival Stage 3 started.");
+    }
+
+    void UpdateStage3LightBlink()
+    {
+        // Continue after the code is solved (stage 4), until Carnival unloads.
+        if (currentStage < 3 || circuitPuzzle == null)
+            return;
+
+        if (!stage3LightBlinkEnabled)
+        {
+            if (stage3LightBlinkRunning)
+            {
+                circuitPuzzle.SetMonsterBlinkLighting(true);
+                stage3LightBlinkRunning = false;
+            }
+            return;
+        }
+
+        if (!stage3LightBlinkRunning)
+        {
+            stage3LightBlinkRunning = true;
+            stage3LightsOn = true;
+            stage3LightBlinkElapsed = 0f;
+            circuitPuzzle.SetMonsterBlinkLighting(true);
+            return;
+        }
+
+        // Gameplay time pauses with the player; live Inspector changes
+        // are picked up during the current phase.
+        stage3LightBlinkElapsed += Time.deltaTime;
+        float duration = Mathf.Max(0.25f,
+            stage3LightsOn ? stage3LightsOnSeconds : stage3LightsOffSeconds);
+
+        if (stage3LightBlinkElapsed >= duration)
+        {
+            stage3LightBlinkElapsed = 0f;
+            stage3LightsOn = !stage3LightsOn;
+            circuitPuzzle.SetMonsterBlinkLighting(stage3LightsOn);
+        }
     }
 
     void StartPuzzleOneVoices()
