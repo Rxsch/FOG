@@ -8,37 +8,53 @@ public sealed class FogSceneTransition : MonoBehaviour
 {
     private static bool transitionInProgress;
     private static FogSceneTransition activeTransition;
-    private static bool clownDeathTransition;
-    private static bool pendingClownDeathScreen;
+    public enum CarnivalDeathKind { None, Clown, Monster }
+
+    private static CarnivalDeathKind deathTransition;
+    private static CarnivalDeathKind pendingDeathScreen;
 
     public static bool IsTransitionInProgress => transitionInProgress;
-    public static bool IsClownDeathTransition => clownDeathTransition;
+    public static bool IsClownDeathTransition => deathTransition == CarnivalDeathKind.Clown;
+    public static bool IsCarnivalDeathTransition => deathTransition != CarnivalDeathKind.None;
 
-    // One-use marker: a death from another enemy must keep the normal death menu.
-    public static bool ConsumeClownDeathScreen()
+    // One-use marker: other deaths retain their existing death menu.
+    public static CarnivalDeathKind ConsumeCarnivalDeathScreen()
     {
-        bool pending = pendingClownDeathScreen;
-        pendingClownDeathScreen = false;
+        CarnivalDeathKind pending = pendingDeathScreen;
+        pendingDeathScreen = CarnivalDeathKind.None;
         return pending;
     }
 
     public static bool TryLoadClownDeath(string sceneName)
     {
-        if (clownDeathTransition) return true;
+        return TryLoadCarnivalDeath(sceneName, CarnivalDeathKind.Clown);
+    }
+
+    public static bool TryLoadMonsterDeath(string sceneName)
+    {
+        return TryLoadCarnivalDeath(sceneName, CarnivalDeathKind.Monster);
+    }
+
+    private static bool TryLoadCarnivalDeath(string sceneName, CarnivalDeathKind kind)
+    {
+        if (IsCarnivalDeathTransition) return true;
 
         Scene current = SceneManager.GetActiveScene();
-        bool puzzle2 = current.name == "Carnival_Puzzle2";
+        bool correctPuzzle = current.name == (kind == CarnivalDeathKind.Clown
+            ? "Carnival_Puzzle2" : "Carnival_Puzzle3");
         if (current.name == "Carnival_Combined")
         {
             CarnivalProgressManager progress = FindFirstObjectByType<CarnivalProgressManager>();
-            puzzle2 = progress != null && progress.currentStage == 2;
+            correctPuzzle = progress != null && (kind == CarnivalDeathKind.Clown
+                ? progress.currentStage == 2
+                : progress.currentStage == 3 || progress.currentStage == 4);
         }
 
-        if (!puzzle2 || sceneName != "DeathScene" ||
+        if (!correctPuzzle || sceneName != "DeathScene" ||
             !Application.CanStreamedLevelBeLoaded(sceneName))
             return false;
 
-        clownDeathTransition = true;
+        deathTransition = kind;
         Time.timeScale = 0f;
         foreach (PauseMenu menu in FindObjectsByType<PauseMenu>(FindObjectsSortMode.None))
             if (menu.gameObject.scene == current) menu.enabled = false;
@@ -52,8 +68,8 @@ public sealed class FogSceneTransition : MonoBehaviour
         else
             transition.StopAllCoroutines();
 
-        transition.StartCoroutine(transition.FadeClownDeath(sceneName,
-            transition.GetComponent<CanvasGroup>()));
+        transition.StartCoroutine(transition.FadeCarnivalDeath(sceneName,
+            transition.GetComponent<CanvasGroup>(), kind));
         return true;
     }
 
@@ -133,12 +149,12 @@ public sealed class FogSceneTransition : MonoBehaviour
         Destroy(gameObject);
     }
 
-    private IEnumerator FadeClownDeath(string sceneName, CanvasGroup group)
+    private IEnumerator FadeCarnivalDeath(string sceneName, CanvasGroup group, CarnivalDeathKind kind)
     {
         yield return FadeTo(group, group.alpha, 1f);
         FogFeedbackOverlay.ClearTransientMessages();
 
-        pendingClownDeathScreen = true;
+        pendingDeathScreen = kind;
         SceneManager.LoadScene(sceneName);
         while (SceneManager.GetActiveScene().name != sceneName)
             yield return null;
@@ -187,7 +203,7 @@ public sealed class FogSceneTransition : MonoBehaviour
         if (activeTransition != this) return;
         activeTransition = null;
         transitionInProgress = false;
-        clownDeathTransition = false;
-        pendingClownDeathScreen = false;
+        deathTransition = CarnivalDeathKind.None;
+        pendingDeathScreen = CarnivalDeathKind.None;
     }
 }

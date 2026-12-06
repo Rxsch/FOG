@@ -73,6 +73,7 @@ public class PlayerHealth : MonoBehaviour
         yield return new WaitForSeconds(deathDelay);
         Cursor.lockState = CursorLockMode.None;   // so the player can click buttons in the death scene
         Cursor.visible = true;
-        SceneManager.LoadScene(deathSceneName);
+        if (!FogSceneTransition.TryLoadMonsterDeath(deathSceneName))
+            SceneManager.LoadScene(deathSceneName);
     }
 }

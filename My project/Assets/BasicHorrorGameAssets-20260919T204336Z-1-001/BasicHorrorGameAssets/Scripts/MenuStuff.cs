@@ -23,17 +23,33 @@ public class MenuStuff : MonoBehaviour
     [Tooltip("Loop fade-out duration in seconds.")]
     [SerializeField, Range(0f, 10f)] private float clownDeathLoopFadeOut = 1f;
 
-    private bool clownDeathActive;
-    private bool leavingClownDeath;
-    private AudioSource clownLoopSource;
-    private Coroutine clownLoopFade;
+    [Header("Carnival Puzzle 3 - Monster Death")]
+    [Tooltip("Optional one-shot sound when the monster death screen appears.")]
+    [SerializeField] private AudioClip monsterDeathInitial;
+    [Tooltip("Start position inside the initial sound, in seconds.")]
+    [SerializeField] private float monsterDeathInitialStartSeconds = 0f;
+    [SerializeField, Range(0f, 1f)] private float monsterDeathInitialVolume = 1f;
+    [Tooltip("Optional sound that loops until Retry or Quit.")]
+    [SerializeField] private AudioClip monsterDeathLoop;
+    [SerializeField, Range(0f, 1f)] private float monsterDeathLoopVolume = 0.5f;
+    [SerializeField, Range(0f, 10f)] private float monsterDeathLoopFadeIn = 1.5f;
+    [SerializeField, Range(0f, 10f)] private float monsterDeathLoopFadeOut = 1f;
+
+    private FogSceneTransition.CarnivalDeathKind deathKind;
+    private bool leavingCarnivalDeath;
+    private AudioSource deathLoopSource;
+    private Coroutine deathLoopFade;
+
+    private bool CarnivalDeathActive => deathKind != FogSceneTransition.CarnivalDeathKind.None;
+    private bool MonsterDeathActive => deathKind == FogSceneTransition.CarnivalDeathKind.Monster;
 
     private void Awake()
     {
-        clownDeathActive = gameObject.scene.name == "DeathScene" &&
-            FogSceneTransition.ConsumeClownDeathScreen();
+        deathKind = gameObject.scene.name == "DeathScene"
+            ? FogSceneTransition.ConsumeCarnivalDeathScreen()
+            : FogSceneTransition.CarnivalDeathKind.None;
 
-        if (!clownDeathActive || clownDeathBackground == null) return;
+        if (!CarnivalDeathActive || clownDeathBackground == null) return;
 
         clownDeathBackground.color = Color.black;
         clownDeathBackground.texture = null;
@@ -51,38 +67,43 @@ public class MenuStuff : MonoBehaviour
         Cursor.visible = true;
         Time.timeScale = 1f;
 
-        if (!clownDeathActive) return;
+        if (!CarnivalDeathActive) return;
 
-        if (clownDeathStab != null)
-            PlayClownStab();
+        AudioClip initial = MonsterDeathActive ? monsterDeathInitial : clownDeathStab;
+        float initialStart = MonsterDeathActive ? monsterDeathInitialStartSeconds : clownDeathStabStartSeconds;
+        float initialVolume = MonsterDeathActive ? monsterDeathInitialVolume : clownDeathStabVolume;
+        PlayDeathInitial(initial, initialStart, initialVolume);
 
-        if (clownDeathLoop != null)
+        AudioClip loop = MonsterDeathActive ? monsterDeathLoop : clownDeathLoop;
+        float loopVolume = MonsterDeathActive ? monsterDeathLoopVolume : clownDeathLoopVolume;
+        float fadeIn = MonsterDeathActive ? monsterDeathLoopFadeIn : clownDeathLoopFadeIn;
+        if (loop != null)
         {
-            clownLoopSource = CreateDeathSource(true);
-            clownLoopSource.clip = clownDeathLoop;
-            clownLoopSource.volume = 0f;
-            clownLoopSource.Play();
-            clownLoopFade = StartCoroutine(FadeClownLoop(clownDeathLoopVolume, clownDeathLoopFadeIn));
+            deathLoopSource = CreateDeathSource(true);
+            deathLoopSource.clip = loop;
+            deathLoopSource.volume = fadeIn > 0f ? 0f : loopVolume;
+            deathLoopSource.Play();
+            if (fadeIn > 0f)
+                deathLoopFade = StartCoroutine(FadeDeathLoop(loopVolume, fadeIn));
         }
     }
 
-    private void PlayClownStab()
+    private void PlayDeathInitial(AudioClip clip, float startSeconds, float volume)
     {
-        if (clownDeathStab == null || clownDeathStab.samples <= 0)
+        if (clip == null || clip.samples <= 0)
             return;
 
-        float startSeconds = Mathf.Clamp(clownDeathStabStartSeconds, 0f, clownDeathStab.length);
+        startSeconds = Mathf.Clamp(startSeconds, 0f, clip.length);
         // Starting at the exact end leaves no audio to play.
-        if (startSeconds >= clownDeathStab.length)
+        if (startSeconds >= clip.length)
             return;
 
-        AudioSource stabSource = CreateDeathSource(false);
-        stabSource.clip = clownDeathStab;
-        stabSource.volume = clownDeathStabVolume;
-        stabSource.timeSamples = Mathf.Clamp(
-            Mathf.RoundToInt(startSeconds * clownDeathStab.frequency),
-            0, clownDeathStab.samples - 1);
-        stabSource.Play();
+        AudioSource source = CreateDeathSource(false);
+        source.clip = clip;
+        source.volume = volume;
+        source.timeSamples = Mathf.Clamp(
+            Mathf.RoundToInt(startSeconds * clip.frequency), 0, clip.samples - 1);
+        source.Play();
     }
 
     private AudioSource CreateDeathSource(bool loop)
@@ -94,48 +115,49 @@ public class MenuStuff : MonoBehaviour
         return source;
     }
 
-    private IEnumerator FadeClownLoop(float target, float seconds)
+    private IEnumerator FadeDeathLoop(float target, float seconds)
     {
-        if (clownLoopSource == null) yield break;
+        if (deathLoopSource == null) yield break;
 
-        float start = clownLoopSource.volume;
+        float start = deathLoopSource.volume;
         float elapsed = 0f;
         while (elapsed < seconds)
         {
             yield return null;
             elapsed += Time.unscaledDeltaTime;
             float t = Mathf.Clamp01(elapsed / seconds);
-            clownLoopSource.volume = Mathf.Lerp(start, target, Mathf.SmoothStep(0f, 1f, t));
+            deathLoopSource.volume = Mathf.Lerp(start, target, Mathf.SmoothStep(0f, 1f, t));
         }
 
-        clownLoopSource.volume = target;
+        deathLoopSource.volume = target;
     }
 
-    private void BeginClownExit(string sceneName, bool clearCheckpoint)
+    private void BeginCarnivalDeathExit(string sceneName, bool clearCheckpoint)
     {
-        if (leavingClownDeath) return;
+        if (leavingCarnivalDeath) return;
         if (!Application.CanStreamedLevelBeLoaded(sceneName))
         {
             Debug.LogError("Cannot transition: target scene is missing from Build Profiles: " + sceneName);
             return;
         }
 
-        leavingClownDeath = true;
+        leavingCarnivalDeath = true;
         StartCoroutine(FadeOutAndLeave(sceneName, clearCheckpoint));
     }
 
     private IEnumerator FadeOutAndLeave(string sceneName, bool clearCheckpoint)
     {
-        if (clownLoopFade != null)
+        if (deathLoopFade != null)
         {
-            StopCoroutine(clownLoopFade);
-            clownLoopFade = null;
+            StopCoroutine(deathLoopFade);
+            deathLoopFade = null;
         }
 
-        if (clownLoopSource != null)
+        if (deathLoopSource != null)
         {
-            yield return FadeClownLoop(0f, clownDeathLoopFadeOut);
-            clownLoopSource.Stop();
+            float fadeOut = MonsterDeathActive ? monsterDeathLoopFadeOut : clownDeathLoopFadeOut;
+            yield return FadeDeathLoop(0f, fadeOut);
+            deathLoopSource.Stop();
         }
 
         // Retry/Quit may be pressed during the visual entry fade.
@@ -166,10 +188,10 @@ public class MenuStuff : MonoBehaviour
     public void RetryCarnivalPuzzle2()
     {
         string target = CarnivalProgressManager.HasPendingRetry
-            ? "Carnival_Combined" : "Carnival_Puzzle2";
-        if (clownDeathActive)
+            ? "Carnival_Combined" : (MonsterDeathActive ? "Carnival_Puzzle3" : "Carnival_Puzzle2");
+        if (CarnivalDeathActive)
         {
-            BeginClownExit(target, false);
+            BeginCarnivalDeathExit(target, false);
             return;
         }
 
@@ -178,9 +200,9 @@ public class MenuStuff : MonoBehaviour
 
     public void GoToMainMenu()
     {
-        if (clownDeathActive)
+        if (CarnivalDeathActive)
         {
-            BeginClownExit("mainMenu", true);
+            BeginCarnivalDeathExit("mainMenu", true);
             return;
         }
 
@@ -206,7 +228,11 @@ public sealed class MenuStuffEditor : UnityEditor.Editor
 
             if (property.name == "clownDeathStabStartSeconds")
             {
-                DrawStabStartSlider(property);
+                DrawStartSlider(property, "clownDeathStab", "Clown Death Stab Start (Seconds)");
+            }
+            else if (property.name == "monsterDeathInitialStartSeconds")
+            {
+                DrawStartSlider(property, "monsterDeathInitial", "Monster Death Initial Start (Seconds)");
             }
             else
             {
@@ -218,10 +244,10 @@ public sealed class MenuStuffEditor : UnityEditor.Editor
         serializedObject.ApplyModifiedProperties();
     }
 
-    private void DrawStabStartSlider(UnityEditor.SerializedProperty property)
+    private void DrawStartSlider(UnityEditor.SerializedProperty property, string clipField, string labelText)
     {
-        AudioClip clip = serializedObject.FindProperty("clownDeathStab").objectReferenceValue as AudioClip;
-        GUIContent label = new GUIContent("Clown Death Stab Start (Seconds)",
+        AudioClip clip = serializedObject.FindProperty(clipField).objectReferenceValue as AudioClip;
+        GUIContent label = new GUIContent(labelText,
             "Seconds to skip at the beginning of the audio. Playback starts immediately.");
 
         if (clip == null || clip.length <= 0f)

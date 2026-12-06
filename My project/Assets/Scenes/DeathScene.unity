@@ -997,6 +997,13 @@ MonoBehaviour:
   clownDeathLoopVolume: 0.5
   clownDeathLoopFadeIn: 1.5
   clownDeathLoopFadeOut: 1
+  monsterDeathInitial: {fileID: 0}
+  monsterDeathInitialStartSeconds: 0
+  monsterDeathInitialVolume: 1
+  monsterDeathLoop: {fileID: 0}
+  monsterDeathLoopVolume: 0.5
+  monsterDeathLoopFadeIn: 1.5
+  monsterDeathLoopFadeOut: 1
 --- !u!114 &1186147674
 MonoBehaviour:
   m_ObjectHideFlags: 0
