@@ -247,7 +247,7 @@ public class CarouselCircuitPuzzle : MonoBehaviour
 
     // Reuse the captured environmental lights and emissions without toggling
     // the solved puzzle, its indicators, carousel animation, or the lantern.
-    public void SetMonsterBlinkLighting(bool lightsOn)
+    public void SetMonsterBlinkLighting(float brightness)
     {
         if (!IsSolved || carnivalLightingRoot == null)
             return;
@@ -259,7 +259,7 @@ public class CarouselCircuitPuzzle : MonoBehaviour
             lightRestore = null;
         }
 
-        ApplyPowerLighting(lightsOn ? 1f : 0f);
+        ApplyPowerLighting(Mathf.Clamp01(brightness));
     }
 
     void CapturePowerLighting()

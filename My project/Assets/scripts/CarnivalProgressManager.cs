@@ -28,8 +28,12 @@ public class CarnivalProgressManager : MonoBehaviour
     [SerializeField] private bool stage3LightBlinkEnabled = true;
     [Tooltip("Seconds the carnival lights stay on.")]
     [SerializeField, Range(0.25f, 10f)] private float stage3LightsOnSeconds = 2f;
-    [Tooltip("Seconds the carnival lights stay off.")]
+    [Tooltip("Seconds the carnival lights stay fully off.")]
     [SerializeField, Range(0.25f, 10f)] private float stage3LightsOffSeconds = 1f;
+    [Tooltip("Seconds to gradually fade from restored lighting to darkness.")]
+    [SerializeField, Range(0f, 5f)] private float stage3LightsFadeOutSeconds = 0.6f;
+    [Tooltip("Seconds to gradually fade from darkness back to restored lighting.")]
+    [SerializeField, Range(0f, 5f)] private float stage3LightsFadeInSeconds = 0.6f;
 
     [Header("Puzzle Music (Carnival_Combined)")]
     [SerializeField] private AudioSource backgroundMusic;
@@ -95,8 +99,10 @@ public class CarnivalProgressManager : MonoBehaviour
     private int stage3LoopStartSample;
     private int stage3LoopEndSample;
     private bool stage3LightBlinkRunning;
-    private bool stage3LightsOn = true;
+    private enum Stage3BlinkPhase { On, FadeOut, Off, FadeIn }
+    private Stage3BlinkPhase stage3BlinkPhase;
     private float stage3LightBlinkElapsed;
+    private float stage3LastLightBrightness = -1f;
 
     [Header("Current Progress")]
     public int currentStage = 1;
@@ -282,8 +288,9 @@ public class CarnivalProgressManager : MonoBehaviour
         {
             if (stage3LightBlinkRunning)
             {
-                circuitPuzzle.SetMonsterBlinkLighting(true);
+                circuitPuzzle.SetMonsterBlinkLighting(1f);
                 stage3LightBlinkRunning = false;
+                stage3LastLightBrightness = -1f;
             }
             return;
         }
@@ -291,24 +298,61 @@ public class CarnivalProgressManager : MonoBehaviour
         if (!stage3LightBlinkRunning)
         {
             stage3LightBlinkRunning = true;
-            stage3LightsOn = true;
+            stage3BlinkPhase = Stage3BlinkPhase.On;
             stage3LightBlinkElapsed = 0f;
-            circuitPuzzle.SetMonsterBlinkLighting(true);
+            stage3LastLightBrightness = -1f;
+            ApplyStage3BlinkBrightness(1f);
             return;
         }
 
-        // Gameplay time pauses with the player; live Inspector changes
-        // are picked up during the current phase.
+        // Keep the full on/off holds, with independent fades between them.
+        // Gameplay time pauses with the player; sliders can be edited live.
         stage3LightBlinkElapsed += Time.deltaTime;
-        float duration = Mathf.Max(0.25f,
-            stage3LightsOn ? stage3LightsOnSeconds : stage3LightsOffSeconds);
+        float duration = GetStage3BlinkPhaseDuration();
 
-        if (stage3LightBlinkElapsed >= duration)
+        while (stage3LightBlinkElapsed >= duration)
         {
-            stage3LightBlinkElapsed = 0f;
-            stage3LightsOn = !stage3LightsOn;
-            circuitPuzzle.SetMonsterBlinkLighting(stage3LightsOn);
+            stage3LightBlinkElapsed -= duration;
+            stage3BlinkPhase = (Stage3BlinkPhase)(((int)stage3BlinkPhase + 1) % 4);
+            duration = GetStage3BlinkPhaseDuration();
         }
+
+        float brightness;
+        switch (stage3BlinkPhase)
+        {
+            case Stage3BlinkPhase.FadeOut:
+                brightness = 1f - Mathf.SmoothStep(0f, 1f, stage3LightBlinkElapsed / duration);
+                break;
+            case Stage3BlinkPhase.Off:
+                brightness = 0f;
+                break;
+            case Stage3BlinkPhase.FadeIn:
+                brightness = Mathf.SmoothStep(0f, 1f, stage3LightBlinkElapsed / duration);
+                break;
+            default:
+                brightness = 1f;
+                break;
+        }
+        ApplyStage3BlinkBrightness(brightness);
+    }
+
+    float GetStage3BlinkPhaseDuration()
+    {
+        switch (stage3BlinkPhase)
+        {
+            case Stage3BlinkPhase.FadeOut: return Mathf.Max(0f, stage3LightsFadeOutSeconds);
+            case Stage3BlinkPhase.Off: return Mathf.Max(0.25f, stage3LightsOffSeconds);
+            case Stage3BlinkPhase.FadeIn: return Mathf.Max(0f, stage3LightsFadeInSeconds);
+            default: return Mathf.Max(0.25f, stage3LightsOnSeconds);
+        }
+    }
+
+    void ApplyStage3BlinkBrightness(float brightness)
+    {
+        // Only update the environmental material blocks during changing light.
+        if (Mathf.Approximately(stage3LastLightBrightness, brightness)) return;
+        stage3LastLightBrightness = brightness;
+        circuitPuzzle.SetMonsterBlinkLighting(brightness);
     }
 
     void StartPuzzleOneVoices()
