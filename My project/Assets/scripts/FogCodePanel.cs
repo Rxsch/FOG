@@ -9,6 +9,9 @@ public class FogCodePanel : MonoBehaviour
     public bool requireUvEvidence;
     public bool completeGameOnSolve;
 
+    [Header("Optional Visual Hints")]
+    public Texture2D[] hintIcons;
+
     public bool IsSolved { get; private set; }
     public static bool IsModalOpen => active != null;
 
@@ -156,7 +159,41 @@ public class FogCodePanel : MonoBehaviour
         }
 
         GUI.Label(new Rect(panel.x + 20f, panel.y + 16f, width - 40f, 48f), heading, title);
-        GUI.Label(new Rect(panel.x + 34f, panel.y + 66f, width - 68f, 66f), clueText, body);
+        if (hintIcons != null && hintIcons.Length > 0)
+        {
+            float iconSize = Mathf.Min(
+                55f, (width - 80f) / hintIcons.Length - 8f);
+
+            float spacing = 8f;
+
+            float totalWidth =
+                hintIcons.Length * iconSize +
+                (hintIcons.Length - 1) * spacing;
+
+            float startX =
+                panel.x + (width - totalWidth) / 2f;
+
+            for (int i = 0; i < hintIcons.Length; i++)
+            {
+                if (hintIcons[i] != null)
+                {
+                    GUI.DrawTexture(
+                        new Rect(
+                            startX + i * (iconSize + spacing),
+                            panel.y + 70f,
+                            iconSize,
+                            iconSize),
+                        hintIcons[i],
+                        ScaleMode.ScaleToFit);
+                }
+            }
+        }
+        else
+        {
+            GUI.Label(new Rect(panel.x + 34f,
+                panel.y + 66f, width - 68f, 66f),
+                clueText, body);
+        }
         GUI.Label(new Rect(panel.x + 40f, panel.y + 140f, width - 80f, 47f),
             entry.PadRight(correctCode.Length, '_'), title);
 
