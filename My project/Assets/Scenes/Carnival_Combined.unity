@@ -4431,8 +4431,8 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: b8240571e7a257e4daf70bc85f924f59, type: 3}
-  m_PlayOnAwake: 1
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
   m_Volume: 0.009
   m_Pitch: 1
   Loop: 1
@@ -9812,7 +9812,7 @@ MonoBehaviour:
   stage3TicketManager: {fileID: 130281196}
   circuitPuzzle: {fileID: 230056069}
   circuitInteractor: {fileID: 1106654663}
-  backgroundMusic: {fileID: 0}
+  backgroundMusic: {fileID: 1023624399}
   stage1Music: {fileID: 0}
   stage2Music: {fileID: 0}
   stage3Music: {fileID: 0}

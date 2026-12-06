@@ -23,11 +23,13 @@ public class CarnivalProgressManager : MonoBehaviour
     public CarouselCircuitPuzzle circuitPuzzle;
     public CircuitPlayerInteractor circuitInteractor;
 
-    [Header("Checkpoint Music (Carnival_Combined)")]
-    [Tooltip("Optional. Leave empty to keep the Audio Source's current music.")]
+    [Header("Puzzle Music (Carnival_Combined)")]
     [SerializeField] private AudioSource backgroundMusic;
+    [Tooltip("Optional music for the circuit puzzle. Leave empty for silence.")]
     [SerializeField] private AudioClip stage1Music;
+    [Tooltip("Optional music for the hidden tickets puzzle. Leave empty for silence.")]
     [SerializeField] private AudioClip stage2Music;
+    [Tooltip("Optional music for the code puzzle. Leave empty for silence.")]
     [SerializeField] private AudioClip stage3Music;
     [Min(0f)] [SerializeField] private float musicFadeSeconds = 1.5f;
 
@@ -93,7 +95,6 @@ public class CarnivalProgressManager : MonoBehaviour
         currentStage = 1;
         InitializeSuccessSounds();
         InitializeMusic();
-        ChangeMusic(stage1Music, false);
 
         hayBales.SetActive(false);
         weepingAngels.SetActive(false);
@@ -118,6 +119,7 @@ public class CarnivalProgressManager : MonoBehaviour
             return;
         }
         stage3TicketManager.SetActive(true);
+        ChangeMusic(stage1Music, false);
 
         StartCoroutine(ShowFirstInstruction());
         StartPuzzleOneVoices();
@@ -167,7 +169,7 @@ public class CarnivalProgressManager : MonoBehaviour
         // The success audio lives on this manager, so disabling the ticket manager
         // no longer interrupts the chime.
         stage3TicketManager.SetActive(false);
-        ChangeMusic(stage2Music != null ? stage2Music : stage1Music, !fromRetry);
+        ChangeMusic(stage2Music, !fromRetry);
 
         allTicketsCollected.SetActive(false);
         stage2TicketManager.SetActive(true);
@@ -182,9 +184,7 @@ public class CarnivalProgressManager : MonoBehaviour
     void StartStage3(bool fromRetry = false)
     {
         currentStage = 3;
-        AudioClip checkpointMusic = stage3Music != null ? stage3Music :
-            (stage2Music != null ? stage2Music : stage1Music);
-        ChangeMusic(checkpointMusic, !fromRetry);
+        ChangeMusic(stage3Music, !fromRetry);
 
         weepingAngels.SetActive(false);
         // A retry skips Stage 2, so its bales start inactive in the fresh scene.
@@ -306,19 +306,32 @@ public class CarnivalProgressManager : MonoBehaviour
         }
 
         if (backgroundMusic != null)
+        {
             musicVolume = backgroundMusic.volume;
+            backgroundMusic.playOnAwake = false;
+            backgroundMusic.Stop();
+            backgroundMusic.clip = null;
+        }
     }
 
     void ChangeMusic(AudioClip nextClip, bool fade)
     {
-        // An unassigned checkpoint inherits the preceding music.
-        if (backgroundMusic == null || nextClip == null)
+        if (backgroundMusic == null)
             return;
 
         if (musicTransition != null)
         {
             StopCoroutine(musicTransition);
             musicTransition = null;
+        }
+
+        // An unassigned stage is silent, even when the previous one had music.
+        if (nextClip == null)
+        {
+            backgroundMusic.Stop();
+            backgroundMusic.clip = null;
+            backgroundMusic.volume = musicVolume;
+            return;
         }
 
         if (backgroundMusic.clip == nextClip)
