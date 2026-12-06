@@ -9828,7 +9828,7 @@ MonoBehaviour:
   girlVoice05: {fileID: 8300000, guid: 1962a0b7319121cd7abc57dd840f4758, type: 3}
   girlVoice06: {fileID: 0}
   girlVoice07: {fileID: 0}
-  girlVoiceInterval: 1
+  girlVoiceInterval: 30
   girlVoiceVolume: 0.2
   girlVoiceFadeIn: 0.25
   girlVoiceFadeOut: 0.45
