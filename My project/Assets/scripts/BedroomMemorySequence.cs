@@ -674,10 +674,15 @@ public sealed class BedroomMemorySequence : MonoBehaviour
         // Finish the impact before the three-second outdoor fog fade and knocks.
         // Bounded waits ensure a stalled audio source cannot keep the door locked.
         yield return WaitForAudioEnd(collisionSound, hasCollision ? collision.length + 0.5f : 0f);
-        // Start the optional music alongside the fog; do not delay the original knocks.
+        // Start the optional music alongside the fog.
         if (afterCrashMusic != null)
             StartCoroutine(PlayAfterCrashMusic());
         yield return weather.FadeInFog();
+
+        // Only knock after the selected music has finished fading out.
+        while (afterCrashMusicPending || effectsPaused || Time.timeScale <= 0f)
+            yield return null;
+
         if (doorKnocks != null && doorKnocks.loadState != AudioDataLoadState.Failed)
         {
             doorSound.clip = doorKnocks;
@@ -685,10 +690,6 @@ public sealed class BedroomMemorySequence : MonoBehaviour
             doorSound.Play();
             yield return WaitForAudioEnd(doorSound, doorKnocks.length + 0.5f);
         }
-
-        // Keep the existing exit lock until both the knocks and the selected music finish.
-        while (afterCrashMusicPending)
-            yield return null;
 
         // The memory director owns the exit; there is deliberately no key requirement.
         stage = Stage.Exit;
