@@ -5520,7 +5520,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: e486691d50277e74cb5309b16368d98e, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 3.5682602
+      value: 6.5682602
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e486691d50277e74cb5309b16368d98e, type: 3}
       propertyPath: m_LocalPosition.y
@@ -16658,7 +16658,7 @@ Transform:
   m_GameObject: {fileID: 2410000010}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0.601815, z: 0, w: 0.7986355}
-  m_LocalPosition: {x: 6.82, y: 4.03, z: 81.62}
+  m_LocalPosition: {x: 7.419571, y: 4.03, z: 81.6426854}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -19405,7 +19405,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ea7effff5660995418ec9f31381e5e70, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 14.549357
+      value: 14.4548344
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ea7effff5660995418ec9f31381e5e70, type: 3}
       propertyPath: m_LocalPosition.y
@@ -19413,7 +19413,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ea7effff5660995418ec9f31381e5e70, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 73.115718
+      value: 75.6139305
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ea7effff5660995418ec9f31381e5e70, type: 3}
       propertyPath: m_LocalRotation.w
@@ -19499,13 +19499,13 @@ MonoBehaviour:
   room: {fileID: 2420000050}
   note: {fileID: 2420000011}
   whiskyBottle: {fileID: 2420000041}
-  whiskyFloorPosition: {x: 14.25, y: 4.033, z: 72.67}
+  whiskyFloorPosition: {x: 14.1554774, y: 4.033, z: 75.1682125}
   extraWhiskyBottles:
   - {fileID: 2431000011}
   - {fileID: 2431000021}
   extraWhiskyFloorPositions:
-  - {x: 14.33, y: 4.033, z: 72.91}
-  - {x: 14.3, y: 4.163, z: 72.79}
+  - {x: 14.2354774, y: 4.033, z: 75.4082125}
+  - {x: 14.2054774, y: 4.163, z: 75.2882125}
   floorClutter:
   - {fileID: 2431000001}
   - {fileID: 2431000002}
@@ -19588,7 +19588,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ea7effff5660995418ec9f31381e5e70, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 14.4314034
+      value: 14.3368808
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ea7effff5660995418ec9f31381e5e70, type: 3}
       propertyPath: m_LocalPosition.y
@@ -19596,7 +19596,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ea7effff5660995418ec9f31381e5e70, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 73.4372533
+      value: 75.9354658
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ea7effff5660995418ec9f31381e5e70, type: 3}
       propertyPath: m_LocalRotation.w
@@ -19650,7 +19650,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ea7effff5660995418ec9f31381e5e70, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 14.8366249
+      value: 14.7421023
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ea7effff5660995418ec9f31381e5e70, type: 3}
       propertyPath: m_LocalPosition.y
@@ -19658,7 +19658,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ea7effff5660995418ec9f31381e5e70, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 72.7723256
+      value: 75.2705381
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ea7effff5660995418ec9f31381e5e70, type: 3}
       propertyPath: m_LocalRotation.w
