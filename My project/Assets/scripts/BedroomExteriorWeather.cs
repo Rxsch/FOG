@@ -46,7 +46,7 @@ public sealed class BedroomExteriorWeather : MonoBehaviour
     private float ground;
     private Material rainInstance, fogInstance;
     private Texture2D dropTexture;
-    private Color fogTint, fogEmission;
+    private const float BankDensity = 0.075f;
     private bool initialized;
     private bool fogStarted;
 
@@ -191,11 +191,7 @@ public sealed class BedroomExteriorWeather : MonoBehaviour
         RenderSettings.fogColor = Color.Lerp(startColor, finalFogColor, blend);
 
         if (fogInstance == null) return;
-        Color tint = fogTint;
-        tint.a *= blend;
-        fogInstance.SetColor("_BaseColor", tint);
-        fogInstance.SetColor("_Color", tint);
-        fogInstance.SetColor("_EmissionColor", fogEmission * blend);
+        fogInstance.SetFloat("_FogDensity", BankDensity * blend);
     }
 
     private void CreateFogBank()
@@ -206,93 +202,22 @@ public sealed class BedroomExteriorWeather : MonoBehaviour
         Vector3 position = window + outward * 26f;
         position.y = ground + 3f;
         bank.transform.SetPositionAndRotation(position, Quaternion.LookRotation(outward, Vector3.up));
-        bank.transform.localScale = Vector3.one;
+        // The volume is fixed in world space and starts outside the bedroom.
+        bank.transform.localScale = new Vector3(96f, 8f, 42f);
 
-        ParticleSystem particles = bank.GetComponent<ParticleSystem>();
-        ParticleSystemRenderer renderer = bank.GetComponent<ParticleSystemRenderer>();
-        if (particles == null || renderer == null || renderer.sharedMaterial == null)
+        MeshRenderer renderer = bank.GetComponent<MeshRenderer>();
+        if (renderer == null || renderer.sharedMaterial == null)
         {
             Destroy(bank);
             return;
         }
-        particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-        fogInstance = new Material(renderer.sharedMaterial) { name = "Bedroom fog (runtime)" };
-        // Draw after ordinary transparent road details, but keep depth testing so
-        // bedroom walls still occlude the outdoor bank. Do not use ZTest Always.
-        fogInstance.renderQueue = 3100;
-        fogInstance.SetFloat("_ZWrite", 0f);
-        if (fogInstance.HasProperty("_ZTest"))
-            fogInstance.SetFloat("_ZTest", (float)UnityEngine.Rendering.CompareFunction.LessEqual);
-        // The prefab fades over two metres at opaque surfaces, leaving the road
-        // conspicuously clear. Keep a short soft intersection instead.
-        fogInstance.SetFloat("_SoftParticlesNearFadeDistance", 0f);
-        fogInstance.SetFloat("_SoftParticlesFarFadeDistance", 0.3f);
-        fogInstance.SetVector("_SoftParticleFadeParams", new Vector4(0f, 1f / 0.3f, 0f, 0f));
+
+        fogInstance = new Material(renderer.sharedMaterial) { name = "Bedroom static fog (runtime)" };
+        fogInstance.SetColor("_FogColor", new Color(0.22f, 0.27f, 0.34f, 1f));
+        fogInstance.SetFloat("_NoiseScale", 0.16f);
+        // Fade the density in alongside the existing distance fog.
+        fogInstance.SetFloat("_FogDensity", 0f);
         renderer.sharedMaterial = fogInstance;
-        fogTint = new Color(0.70f, 0.76f, 0.84f, 0.85f);
-        fogEmission = new Color(0.13f, 0.15f, 0.18f, 1f);
-        // Zero alpha until the synchronized fade begins.
-        fogInstance.SetColor("_BaseColor", new Color(fogTint.r, fogTint.g, fogTint.b, 0f));
-        fogInstance.SetColor("_Color", new Color(fogTint.r, fogTint.g, fogTint.b, 0f));
-        fogInstance.SetColor("_EmissionColor", Color.black);
-
-        var main = particles.main;
-        main.duration = 10f;
-        main.loop = true;
-        main.prewarm = false;
-        main.playOnAwake = false;
-        main.simulationSpace = ParticleSystemSimulationSpace.World;
-        main.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
-        main.startLifetime = new ParticleSystem.MinMaxCurve(7f, 10f);
-        main.startSpeed = 0f;
-        main.startSize3D = true;
-        main.startSizeX = new ParticleSystem.MinMaxCurve(10f, 14f);
-        main.startSizeY = new ParticleSystem.MinMaxCurve(6f, 9f);
-        main.startSizeZ = 1f;
-        main.startRotation3D = false;
-        main.startRotation = new ParticleSystem.MinMaxCurve(-0.12f, 0.12f);
-        main.startColor = new Color(0.77f, 0.83f, 0.90f, 0.45f);
-        main.gravityModifier = 0f;
-        main.maxParticles = 550;
-
-        var shape = particles.shape;
-        shape.enabled = true;
-        shape.shapeType = ParticleSystemShapeType.Box;
-        shape.position = Vector3.zero;
-        shape.rotation = Vector3.zero;
-        shape.scale = new Vector3(96f, 4f, 30f);
-
-        var emission = particles.emission;
-        emission.enabled = true;
-        emission.rateOverTime = 40f;
-        emission.rateOverDistance = 0f;
-        emission.SetBursts(new ParticleSystem.Burst[0]);
-        var velocity = particles.velocityOverLifetime;
-        velocity.enabled = true;
-        velocity.space = ParticleSystemSimulationSpace.World;
-        Vector3 drift = across * 0.38f + outward * 0.12f;
-        velocity.x = drift.x;
-        velocity.y = 0.04f;
-        velocity.z = drift.z;
-        var noise = particles.noise;
-        noise.enabled = true;
-        noise.separateAxes = false;
-        noise.strength = 0.16f;
-        noise.frequency = 0.25f;
-        noise.scrollSpeed = 0.11f;
-
-        var colour = particles.colorOverLifetime;
-        colour.enabled = true;
-        Gradient fade = new Gradient();
-        fade.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
-            new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.18f),
-            new GradientAlphaKey(0.85f, 0.75f), new GradientAlphaKey(0f, 1f) });
-        colour.color = new ParticleSystem.MinMaxGradient(fade);
-
-        renderer.maxParticleSize = 1f;
-        renderer.sortMode = ParticleSystemSortMode.Distance;
-        particles.Simulate(9f, true, true, true);
-        particles.Play(true);
     }
 
     private void OnDestroy()
