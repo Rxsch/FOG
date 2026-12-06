@@ -61,11 +61,11 @@ public sealed class CarnivalBoundaryFog : MonoBehaviour
         CreateWall("North", new Vector3(bounds.center.x, collisionY, maxZ),
             new Vector3(spanX + wallThickness * 2f, collisionHeight, wallThickness));
 
-        // The volume extends to both sides of the collision boundary, so fog becomes
-        // visible before reaching it. Extra end padding keeps the soft corners continuous.
+        // End each bank at the outer edge of its neighbour. Both banks share only
+        // the corner square, rather than extending past it and forming a cross.
         float visualY = bounds.max.y + fogHeight * 0.25f;
-        float fogSpanX = spanX + 2f * Mathf.Max(fogWidth, spanX * 0.2f);
-        float fogSpanZ = spanZ + 2f * Mathf.Max(fogWidth, spanZ * 0.2f);
+        float fogSpanX = spanX + fogWidth;
+        float fogSpanZ = spanZ + fogWidth;
         CreateFog("West", new Vector3(minX, visualY, bounds.center.z),
             new Vector3(fogWidth, fogHeight, fogSpanZ));
         CreateFog("East", new Vector3(maxX, visualY, bounds.center.z),
@@ -122,6 +122,15 @@ public sealed class CarnivalBoundaryFog : MonoBehaviour
         properties.SetColor("_FogColor", fogColor);
         properties.SetFloat("_FogDensity", fogDensity);
         properties.SetFloat("_NoiseScale", fogNoiseScale);
+
+        // Keep the original side and height feather. Limit the end feather to
+        // the width of the bank in world metres, even on very long segments.
+        const float defaultFeather = 0.17f;
+        properties.SetVector("_FogEdgeFade", new Vector4(
+            defaultFeather * Mathf.Min(1f, fogWidth / size.x),
+            defaultFeather,
+            defaultFeather * Mathf.Min(1f, fogWidth / size.z),
+            0f));
         renderer.SetPropertyBlock(properties);
     }
 }
