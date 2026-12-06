@@ -23,7 +23,16 @@ public class CarouselCircuitPuzzle : MonoBehaviour
     [Header("Carnival power restoration")]
     [SerializeField] private Transform carnivalLightingRoot;
     [SerializeField, Min(0f)] private float lightRestoreSeconds = 5f;
+    [SerializeField, Range(0f, 3f)] private float restoredFixtureMultiplier = 1f;
+
+    [Header("Ambient visibility (before and after power)")]
+    [Tooltip("Use the staged ambient fade. Set Unsolved Ambient Strength to zero for complete darkness.")]
     [SerializeField] private bool pitchBlackUntilSolved;
+    [Tooltip("Ambient visibility before the puzzle is solved. Decorative emitters stay off.")]
+    [SerializeField, Range(0f, 2f)] private float unsolvedAmbientStrength = 0.4f;
+    [Tooltip("Ambient brightness after the power fade completes.")]
+    [SerializeField, Range(0f, 3f)] private float solvedAmbientStrength = 1.6f;
+    [SerializeField] private Color restoredAmbientSky = new Color(0.12f, 0.13f, 0.16f, 1f);
     [SerializeField] private Color restoredAmbientEquator = new Color(0.114f, 0.125f, 0.133f, 1f);
     [SerializeField] private Color restoredAmbientGround = new Color(0.047f, 0.043f, 0.035f, 1f);
 
@@ -36,6 +45,10 @@ public class CarouselCircuitPuzzle : MonoBehaviour
     private Material onIndicator;
     private Material offIndicator;
     private Coroutine lightRestore;
+#if UNITY_EDITOR
+    private float currentPowerBlend;
+    private bool lightingPreviewDirty;
+#endif
     private readonly List<EmissionSlot> emissionSlots = new List<EmissionSlot>();
     private readonly List<FixtureLight> fixtureLights = new List<FixtureLight>();
 
@@ -312,6 +325,11 @@ public class CarouselCircuitPuzzle : MonoBehaviour
 
     void ApplyPowerLighting(float brightness)
     {
+#if UNITY_EDITOR
+        currentPowerBlend = brightness;
+#endif
+        float fixtureBrightness = brightness * restoredFixtureMultiplier;
+
         if (pitchBlackUntilSolved)
             ApplyBlackoutLighting(brightness);
 
@@ -324,33 +342,53 @@ public class CarouselCircuitPuzzle : MonoBehaviour
             if (slot.useEmissiveSwitch)
                 powerProperties.SetFloat("_Use_Emissive", brightness > 0f ? 1f : 0f);
             if (slot.powerProperty != null)
-                powerProperties.SetFloat(slot.powerProperty, slot.originalPower * brightness);
+                powerProperties.SetFloat(slot.powerProperty, slot.originalPower * fixtureBrightness);
             if (slot.colorProperty != null)
-                powerProperties.SetColor(slot.colorProperty, slot.originalColor * brightness);
+                powerProperties.SetColor(slot.colorProperty, slot.originalColor * fixtureBrightness);
             slot.renderer.SetPropertyBlock(powerProperties, slot.index);
         }
 
         foreach (FixtureLight fixture in fixtureLights)
             if (fixture.light != null)
-                fixture.light.intensity = fixture.originalIntensity * brightness;
+                fixture.light.intensity = fixture.originalIntensity * fixtureBrightness;
     }
 
     void ApplyBlackoutLighting(float brightness)
     {
-        // The sky stays black at every stage. Only after solving does the
-        // environment regain its subtle original ambient fill and reflections.
+        // The camera background stays black; these gradient colours illuminate geometry only.
+        float ambientStrength = Mathf.Lerp(unsolvedAmbientStrength, solvedAmbientStrength, brightness);
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
-        RenderSettings.ambientSkyColor = Color.black;
-        RenderSettings.ambientEquatorColor = Color.Lerp(Color.black, restoredAmbientEquator, brightness);
-        RenderSettings.ambientGroundColor = Color.Lerp(Color.black, restoredAmbientGround, brightness);
-        RenderSettings.ambientIntensity = brightness;
+        RenderSettings.ambientSkyColor = ScaleAmbientColor(restoredAmbientSky, ambientStrength);
+        RenderSettings.ambientEquatorColor = ScaleAmbientColor(restoredAmbientEquator, ambientStrength);
+        RenderSettings.ambientGroundColor = ScaleAmbientColor(restoredAmbientGround, ambientStrength);
+        RenderSettings.ambientIntensity = 1f;
         RenderSettings.reflectionIntensity = 0.1f * brightness;
 
-        // Before the solution, the red and green switches are ordinary lit
-        // surfaces: the player's lantern reveals them, not their own glow.
+        // The switches reflect the dim ambient light and lantern, but do not glow until solved.
         SetIndicatorEmission(onIndicator, brightness);
         SetIndicatorEmission(offIndicator, brightness);
     }
+
+    static Color ScaleAmbientColor(Color tint, float strength)
+    {
+        return new Color(tint.r * strength, tint.g * strength, tint.b * strength, tint.a);
+    }
+
+#if UNITY_EDITOR
+    // Allow lighting adjustments from the Inspector while testing in Play Mode.
+    // OnValidate only marks the data dirty; rendering changes run on the main thread.
+    void OnValidate()
+    {
+        lightingPreviewDirty = true;
+    }
+
+    void LateUpdate()
+    {
+        if (!lightingPreviewDirty || carnivalLightingRoot == null || powerProperties == null) return;
+        lightingPreviewDirty = false;
+        ApplyPowerLighting(currentPowerBlend);
+    }
+#endif
 
     void SetIndicatorEmission(Material indicator, float brightness)
     {
