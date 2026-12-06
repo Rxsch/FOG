@@ -147,14 +147,6 @@ public sealed class BedroomMemorySequence : MonoBehaviour
         doorSound = CreateEmitter("Wooden door knocks", woodenDoor.bounds.center, 3f, 16f, 1f);
         BuildNoteUI();
         pauseMenu = FindFirstObjectByType<PauseMenu>();
-        StartCoroutine(OpeningHint());
-    }
-
-    private IEnumerator OpeningHint()
-    {
-        yield return new WaitForSeconds(2f);
-        if (stage == Stage.Explore)
-            FogFeedbackOverlay.ShowNotice("There is a message by the window.", 4f);
     }
 
     private void FindWindow()
