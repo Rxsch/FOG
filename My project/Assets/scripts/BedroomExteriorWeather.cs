@@ -16,6 +16,15 @@ public sealed class BedroomExteriorWeather : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float rainVolume = 0.35f;
     private AudioSource rainAudio;
     private bool audioPaused;
+    private float musicDuckingMultiplier = 1f;
+
+    public AudioSource RainAudio => rainAudio;
+
+    public void SetMusicDucking(float multiplier)
+    {
+        musicDuckingMultiplier = Mathf.Clamp01(multiplier);
+        if (rainAudio != null) rainAudio.volume = rainVolume * musicDuckingMultiplier;
+    }
 
     private void Start()
     {
@@ -27,14 +36,14 @@ public sealed class BedroomExteriorWeather : MonoBehaviour
         rainAudio.clip = rainLoop;
         rainAudio.loop = true;
         rainAudio.spatialBlend = 0f;
-        rainAudio.volume = rainVolume;
+        rainAudio.volume = rainVolume * musicDuckingMultiplier;
         rainAudio.Play();
     }
 
     private void Update()
     {
         if (rainAudio == null) return;
-        rainAudio.volume = rainVolume;
+        rainAudio.volume = rainVolume * musicDuckingMultiplier;
         bool paused = PauseMenu.IsPaused || Time.timeScale <= 0f;
         if (paused == audioPaused) return;
         audioPaused = paused;

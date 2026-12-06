@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -66,6 +67,8 @@ public sealed class BedroomMemorySequence : MonoBehaviour
     [SerializeField, Range(0f, 10f)] private float musicFadeIn = 1f;
     [SerializeField, Range(0f, 10f)] private float musicFadeOut = 1.5f;
     [SerializeField, Range(0f, 1f)] private float musicVolume = 0.35f;
+    [Tooltip("Remaining volume of other sounds during music. Zero mutes them; one leaves them unchanged.")]
+    [SerializeField, Range(0f, 1f)] private float otherSoundsVolumeDuringMusic = 0.25f;
 
     [Header("Bedroom exit")]
     [SerializeField] private GameObject doorHand;
@@ -90,6 +93,8 @@ public sealed class BedroomMemorySequence : MonoBehaviour
     private AudioSource roadSound, collisionSound, doorSound, crashEngine;
     private AudioSource afterCrashMusicSource;
     private bool afterCrashMusicPending;
+    private bool musicDuckingActive;
+    private readonly Dictionary<AudioSource, float> originalSoundVolumes = new Dictionary<AudioSource, float>();
     private Vector3 windowCentre, windowInward, crashCentre, roadDirection, roadRight;
     private float lane;
     private Vector3 impactHeading, impactCarPosition;
@@ -740,9 +745,12 @@ public sealed class BedroomMemorySequence : MonoBehaviour
             afterCrashMusicSource = musicObject.AddComponent<AudioSource>();
             afterCrashMusicSource.playOnAwake = false;
             afterCrashMusicSource.spatialBlend = 0f;
+            afterCrashMusicSource.priority = 0;
             afterCrashMusicSource.loop = false;
             afterCrashMusicSource.clip = clip;
             afterCrashMusicSource.volume = musicFadeIn > 0f ? 0f : musicVolume;
+            BeginMusicDucking();
+            ApplyMusicDucking(musicFadeIn > 0f ? 0f : 1f);
             afterCrashMusicSource.Play();
             afterCrashMusicSource.timeSamples = startSample;
 
@@ -779,6 +787,8 @@ public sealed class BedroomMemorySequence : MonoBehaviour
                 if (fadeOut > 0f)
                     gain = Mathf.Min(gain, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(remaining / fadeOut)));
                 afterCrashMusicSource.volume = musicVolume * gain;
+                // Duck the other sounds with the same smooth envelope as the music.
+                ApplyMusicDucking(gain);
 
                 // Bound the wait even if an audio device or streaming clip stalls.
                 activeSeconds += Time.unscaledDeltaTime;
@@ -789,8 +799,44 @@ public sealed class BedroomMemorySequence : MonoBehaviour
         {
             if (afterCrashMusicSource != null)
                 afterCrashMusicSource.Stop();
+            RestoreMusicDucking();
             afterCrashMusicPending = false;
         }
+    }
+
+    private void BeginMusicDucking()
+    {
+        originalSoundVolumes.Clear();
+        foreach (AudioSource source in FindObjectsByType<AudioSource>(FindObjectsSortMode.None))
+        {
+            if (source == afterCrashMusicSource || source == doorSound ||
+                source.gameObject.scene != gameObject.scene ||
+                (weather != null && source == weather.RainAudio))
+                continue;
+
+            originalSoundVolumes[source] = source.volume;
+        }
+        musicDuckingActive = true;
+    }
+
+    private void ApplyMusicDucking(float musicGain)
+    {
+        if (!musicDuckingActive) return;
+
+        float multiplier = Mathf.Lerp(1f, otherSoundsVolumeDuringMusic, Mathf.Clamp01(musicGain));
+        foreach (var entry in originalSoundVolumes)
+            if (entry.Key != null) entry.Key.volume = entry.Value * multiplier;
+
+        // Rain has its own volume update, so apply the multiplier in its controller.
+        if (weather != null) weather.SetMusicDucking(multiplier);
+    }
+
+    private void RestoreMusicDucking()
+    {
+        if (!musicDuckingActive) return;
+        ApplyMusicDucking(0f);
+        originalSoundVolumes.Clear();
+        musicDuckingActive = false;
     }
 
     private IEnumerator WaitForAudioEnd(AudioSource source, float maxSeconds)
@@ -988,6 +1034,7 @@ public sealed class BedroomMemorySequence : MonoBehaviour
 
     private void OnDestroy()
     {
+        RestoreMusicDucking();
         if (restorePauseMenu && pauseMenu != null) pauseMenu.enabled = true;
         carFactory?.Dispose();
     }
