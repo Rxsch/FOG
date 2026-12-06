@@ -4561,7 +4561,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalCameraData
   m_RenderShadows: 1
-  m_RequiresDepthTextureOption: 2
+  m_RequiresDepthTextureOption: 1
   m_RequiresOpaqueTextureOption: 2
   m_CameraType: 0
   m_Cameras: []
@@ -19684,7 +19684,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BedroomExteriorWeather
   rainMaterial: {fileID: 2100000, guid: 760cb38a22b22154790d1a62e76c087e, type: 2}
-  groundFogPrefab: {fileID: 1269120730060968, guid: 1a365141225c22e49a7bb976869b22a8, type: 3}
+  groundFogPrefab: {fileID: 5189911153768628949, guid: 8b6f2470d83d6436ca49aa95c5ee4533, type: 3}
   fogFadeSeconds: 3
   finalFogDensity: 0.041
   finalFogColor: {r: 0.095, g: 0.115, b: 0.145, a: 1}
