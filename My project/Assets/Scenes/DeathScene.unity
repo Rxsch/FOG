@@ -1000,10 +1000,10 @@ MonoBehaviour:
   monsterDeathInitial: {fileID: 0}
   monsterDeathInitialStartSeconds: 0
   monsterDeathInitialVolume: 1
-  monsterDeathLoop: {fileID: 0}
+  monsterDeathLoop: {fileID: 8300000, guid: 37073836b5ae3c45581f7ab94c110e32, type: 3}
   monsterDeathLoopVolume: 0.5
-  monsterDeathLoopFadeIn: 1.5
-  monsterDeathLoopFadeOut: 1
+  monsterDeathLoopFadeIn: 3
+  monsterDeathLoopFadeOut: 2
 --- !u!114 &1186147674
 MonoBehaviour:
   m_ObjectHideFlags: 0
