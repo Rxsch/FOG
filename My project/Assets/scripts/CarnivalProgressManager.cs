@@ -29,9 +29,16 @@ public class CarnivalProgressManager : MonoBehaviour
     [SerializeField] private AudioClip stage1Music;
     [Tooltip("Optional music for the hidden tickets puzzle. Leave empty for silence.")]
     [SerializeField] private AudioClip stage2Music;
-    [Tooltip("Optional music for the code puzzle. Leave empty for silence.")]
-    [SerializeField] private AudioClip stage3Music;
     [Min(0f)] [SerializeField] private float musicFadeSeconds = 1.5f;
+
+    [Header("Puzzle 3 - Loop Music")]
+    [Tooltip("Optional looping music for the code puzzle. Leave empty for silence.")]
+    [SerializeField] private AudioClip stage3Music;
+    [SerializeField, Range(0f, 1f)] private float stage3MusicVolume = 0.2f;
+    [Tooltip("Seconds to fade in when Puzzle 3 starts, including Retry.")]
+    [SerializeField, Range(0f, 10f)] private float stage3MusicFadeIn = 2f;
+    [Tooltip("Seconds to fade out when the code is solved.")]
+    [SerializeField, Range(0f, 10f)] private float stage3MusicFadeOut = 2f;
 
     [Header("Puzzle Success Sounds")]
     [Tooltip("Played when all nine squares are green.")]
@@ -63,6 +70,8 @@ public class CarnivalProgressManager : MonoBehaviour
     private AudioSource successSource;
     private float musicVolume;
     private Coroutine musicTransition;
+    private AudioSource stage3MusicSource;
+    private Coroutine stage3MusicTransition;
 
     [Header("Current Progress")]
     public int currentStage = 1;
@@ -194,7 +203,7 @@ public class CarnivalProgressManager : MonoBehaviour
     void StartStage3(bool fromRetry = false)
     {
         currentStage = 3;
-        ChangeMusic(stage3Music, !fromRetry);
+        StartStage3Music(fromRetry);
 
         weepingAngels.SetActive(false);
         // A retry skips Stage 2, so its bales start inactive in the fresh scene.
@@ -427,9 +436,101 @@ public class CarnivalProgressManager : MonoBehaviour
         musicTransition = null;
     }
 
+    void StartStage3Music(bool fromRetry)
+    {
+        // Puzzle 3 starts immediately on its own source, even if Puzzle 2 has no music.
+        if (stage3Music == null)
+        {
+            ChangeMusic(null, false);
+            return;
+        }
+
+        if (musicTransition != null)
+        {
+            StopCoroutine(musicTransition);
+            musicTransition = null;
+        }
+
+        // Preserve the earlier music's outgoing fade if it was playing.
+        if (backgroundMusic != null && backgroundMusic.isPlaying &&
+            !fromRetry && musicFadeSeconds > 0f)
+            musicTransition = StartCoroutine(FadeOutEarlierMusic());
+        else
+            ChangeMusic(null, false);
+
+        stage3MusicSource = gameObject.AddComponent<AudioSource>();
+        stage3MusicSource.playOnAwake = false;
+        stage3MusicSource.spatialBlend = 0f;
+        stage3MusicSource.loop = true;
+        if (backgroundMusic != null)
+            stage3MusicSource.outputAudioMixerGroup = backgroundMusic.outputAudioMixerGroup;
+
+        stage3MusicSource.clip = stage3Music;
+        stage3MusicSource.volume = stage3MusicFadeIn > 0f ? 0f : stage3MusicVolume;
+        stage3MusicSource.Play();
+
+        if (stage3MusicFadeIn > 0f)
+            stage3MusicTransition = StartCoroutine(FadeStage3Music(
+                stage3MusicVolume, stage3MusicFadeIn, false));
+    }
+
+    IEnumerator FadeOutEarlierMusic()
+    {
+        yield return FadeMusicVolume(backgroundMusic, 0f, musicFadeSeconds * 0.5f);
+        backgroundMusic.Stop();
+        backgroundMusic.clip = null;
+        backgroundMusic.volume = musicVolume;
+        musicTransition = null;
+    }
+
+    void StopStage3Music()
+    {
+        if (stage3MusicSource == null) return;
+
+        if (stage3MusicTransition != null)
+        {
+            StopCoroutine(stage3MusicTransition);
+            stage3MusicTransition = null;
+        }
+
+        if (stage3MusicFadeOut <= 0f)
+        {
+            stage3MusicSource.volume = 0f;
+            stage3MusicSource.Stop();
+            return;
+        }
+
+        // Fade from the current volume, even if the player solves it during fade-in.
+        stage3MusicTransition = StartCoroutine(FadeStage3Music(
+            0f, stage3MusicFadeOut, true));
+    }
+
+    IEnumerator FadeStage3Music(float target, float seconds, bool stopAfter)
+    {
+        yield return FadeMusicVolume(stage3MusicSource, target, seconds);
+        if (stopAfter)
+            stage3MusicSource.Stop();
+        stage3MusicTransition = null;
+    }
+
+    IEnumerator FadeMusicVolume(AudioSource source, float target, float seconds)
+    {
+        float startVolume = source.volume;
+        float elapsed = 0f;
+        while (elapsed < seconds)
+        {
+            yield return null;
+            elapsed += Time.unscaledDeltaTime;
+            float t = Mathf.Clamp01(elapsed / seconds);
+            source.volume = Mathf.Lerp(startVolume, target, Mathf.SmoothStep(0f, 1f, t));
+        }
+        source.volume = target;
+    }
+
     void CompleteCarnival()
     {
         currentStage = 4;
+        StopStage3Music();
         if (codeSuccessSound != null && successSource != null)
             successSource.PlayOneShot(codeSuccessSound, successVolume);
 
