@@ -53,6 +53,10 @@ public class CarnivalProgressManager : MonoBehaviour
     [SerializeField] private AudioClip girlVoice07;
     [SerializeField, Min(0.1f)] private float girlVoiceInterval = 15f;
     [SerializeField, Range(0f, 1f)] private float girlVoiceVolume = 0.5f;
+    [Tooltip("Seconds to fade in at the start of each voice clip. Set to zero to disable.")]
+    [SerializeField, Range(0f, 3f)] private float girlVoiceFadeIn = 0.25f;
+    [Tooltip("Seconds to fade out at the end of each voice clip. Set to zero to disable.")]
+    [SerializeField, Range(0f, 3f)] private float girlVoiceFadeOut = 0.45f;
 
     private AudioSource girlVoiceSource;
     private Coroutine girlVoiceRoutine;
@@ -138,6 +142,9 @@ public class CarnivalProgressManager : MonoBehaviour
 
     void Update()
     {
+        // Keep fading the active line even after the puzzle has been solved.
+        UpdateGirlVoiceFade();
+
 #if UNITY_EDITOR
         // Replay the Inspector text in Play Mode without restarting the scene.
         if (Input.GetKeyDown(KeyCode.F8))
@@ -263,11 +270,42 @@ public class CarnivalProgressManager : MonoBehaviour
             if (currentStage != 1 || circuitPuzzle.IsSolved)
                 break;
 
-            girlVoiceSource.volume = girlVoiceVolume;
+            girlVoiceSource.volume = girlVoiceFadeIn > 0f ? 0f : girlVoiceVolume;
             girlVoiceSource.clip = clip;
             girlVoiceSource.Play();
         }
         girlVoiceRoutine = null;
+    }
+
+    void UpdateGirlVoiceFade()
+    {
+        if (girlVoiceSource == null || !girlVoiceSource.isPlaying || girlVoiceSource.clip == null)
+            return;
+
+        AudioClip clip = girlVoiceSource.clip;
+        float duration = (float)clip.samples / clip.frequency;
+        float elapsed = (float)girlVoiceSource.timeSamples / clip.frequency;
+        float remaining = Mathf.Max(0f, duration - elapsed);
+
+        float fadeIn = Mathf.Max(0f, girlVoiceFadeIn);
+        float fadeOut = Mathf.Max(0f, girlVoiceFadeOut);
+
+        // Fit both fades inside short clips rather than letting them overlap.
+        float fadeTotal = fadeIn + fadeOut;
+        if (fadeTotal > duration && fadeTotal > 0f)
+        {
+            float scale = duration / fadeTotal;
+            fadeIn *= scale;
+            fadeOut *= scale;
+        }
+
+        float gain = 1f;
+        if (fadeIn > 0f)
+            gain = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / fadeIn));
+        if (fadeOut > 0f)
+            gain = Mathf.Min(gain, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(remaining / fadeOut)));
+
+        girlVoiceSource.volume = girlVoiceVolume * gain;
     }
 
     void StopPuzzleOneVoiceSchedule()

@@ -9830,6 +9830,8 @@ MonoBehaviour:
   girlVoice07: {fileID: 0}
   girlVoiceInterval: 1
   girlVoiceVolume: 0.2
+  girlVoiceFadeIn: 0.25
+  girlVoiceFadeOut: 0.45
   currentStage: 1
 --- !u!1 &1730432449
 GameObject:
