@@ -19246,8 +19246,8 @@ MonoBehaviour:
   screechStartSeconds: 1.9
   screechFinalTurnSeconds: 4.48
   screechEndSeconds: 6.22
-  approachSpeed: 13.5
-  crashPlaybackSpeed: 2
+  approachSpeed: 40
+  crashPlaybackSpeed: 2.67
   approachEngine: {fileID: 8300000, guid: 3c8beaf72c544ac6b48076eb5f0e44c1, type: 3}
   crashHeartRate: 150
   skidDeviation: 4.5
