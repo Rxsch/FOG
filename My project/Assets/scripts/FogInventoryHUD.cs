@@ -240,17 +240,16 @@ public sealed class FogInventoryHUD : MonoBehaviour
 
     private void DrawInventory()
     {
-        // Hide selected inventory badges without altering item ownership.
+        // Hide only the lantern badge in Bedroom and Asylum; do not alter inventory ownership.
         string sceneName = SceneManager.GetActiveScene().name;
         bool showLantern = hasLantern && sceneName != "Asylum" && sceneName != "Bedroom";
-        bool showUV = hasUV && sceneName != "Asylum";
         bool showTickets = tickets > 0;
         if (SceneManager.GetActiveScene().name == "Carnival_Combined")
         {
             CarnivalProgressManager progress = FindFirstObjectByType<CarnivalProgressManager>();
             showTickets = showTickets && progress != null && progress.currentStage == 2;
         }
-        int itemCount = (showLantern ? 1 : 0) + (showUV ? 1 : 0) +
+        int itemCount = (showLantern ? 1 : 0) + (hasUV ? 1 : 0) +
                         (hasKey ? 1 : 0) + (showTickets ? 1 : 0);
         if (itemCount == 0) return;
 
@@ -265,7 +264,7 @@ public sealed class FogInventoryHUD : MonoBehaviour
         if (showLantern)
             DrawInventorySlot(new Rect(x + slot++ * (slotWidth + gap), y, slotWidth, slotHeight),
                 "LANTERN", "lantern");
-        if (showUV)
+        if (hasUV)
             DrawInventorySlot(new Rect(x + slot++ * (slotWidth + gap), y, slotWidth, slotHeight),
                 "UV LIGHT", "uv");
         if (hasKey)
