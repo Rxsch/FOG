@@ -310,7 +310,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1030971931, guid: 84c191c726f74d2db152e08a37eb58c8, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 2.1482964
+      value: -15.33
       objectReference: {fileID: 0}
     - target: {fileID: 1030971931, guid: 84c191c726f74d2db152e08a37eb58c8, type: 3}
       propertyPath: m_LocalPosition.y
@@ -318,7 +318,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1030971931, guid: 84c191c726f74d2db152e08a37eb58c8, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 11.040199
+      value: -3.94
       objectReference: {fileID: 0}
     - target: {fileID: 1030971931, guid: 84c191c726f74d2db152e08a37eb58c8, type: 3}
       propertyPath: m_LocalRotation.w
@@ -11559,7 +11559,7 @@ Light:
   m_Enabled: 0
   serializedVersion: 12
   m_Type: 1
-  m_Color: {r: 0, g: 0, b: 0, a: 1}
+  m_Color: {r: 0.9, g: 0.9, b: 0.9, a: 1}
   m_Intensity: 0
   m_Range: 10
   m_SpotAngle: 30
@@ -11572,7 +11572,7 @@ Light:
     m_Strength: 1
     m_Bias: 0.05
     m_NormalBias: 0.4
-    m_NearPlane: 0.2
+    m_NearPlane: 0.1
     m_CullingMatrixOverride:
       e00: 1
       e01: 0
