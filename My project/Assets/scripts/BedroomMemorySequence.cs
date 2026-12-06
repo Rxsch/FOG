@@ -220,7 +220,6 @@ public sealed class BedroomMemorySequence : MonoBehaviour
                 zoomHintDismissed = false;
                 stage = Stage.WaitingForTraffic;
                 traffic.BeginSilence();
-                FogFeedbackOverlay.ShowNotice("Something is wrong outside.", 3f);
             }
             return;
         }
