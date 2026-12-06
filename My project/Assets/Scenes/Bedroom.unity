@@ -177,7 +177,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 904bd775aff58054f92f9667cc6aabbe, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 9.84
+      value: -1.9
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 904bd775aff58054f92f9667cc6aabbe, type: 3}
       propertyPath: m_LocalPosition.y
@@ -1668,7 +1668,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 904bd775aff58054f92f9667cc6aabbe, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 15.78
+      value: -2.02
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 904bd775aff58054f92f9667cc6aabbe, type: 3}
       propertyPath: m_LocalPosition.y
@@ -1676,7 +1676,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 904bd775aff58054f92f9667cc6aabbe, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 9.8
+      value: 12.11
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 904bd775aff58054f92f9667cc6aabbe, type: 3}
       propertyPath: m_LocalRotation.w
@@ -2303,7 +2303,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 904bd775aff58054f92f9667cc6aabbe, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 9.87
+      value: -2.13
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 904bd775aff58054f92f9667cc6aabbe, type: 3}
       propertyPath: m_LocalPosition.y
@@ -18824,7 +18824,7 @@ MonoBehaviour:
   screenRenderer: {fileID: 2410000071}
   displayArtwork: {fileID: 2800000, guid: a2d9d47e0dba4e3e9c158a615589f402, type: 3}
   beepClip: {fileID: 8300000, guid: a2d9d47e0dba4e3e9c158a615589f403, type: 3}
-  heartRate: 72
+  heartRate: 40
   beepVolume: 0.48
   audibleDistance: 15
 --- !u!1 &2420000010
@@ -19247,9 +19247,9 @@ MonoBehaviour:
   screechFinalTurnSeconds: 4.48
   screechEndSeconds: 6.22
   collisionStartSeconds: 0.65
-  collisionImpactSeconds: 1
+  collisionImpactSeconds: 1.3
   approachSpeed: 40
-  crashPlaybackSpeed: 2.67
+  crashPlaybackSpeed: 2
   approachEngine: {fileID: 8300000, guid: 3c8beaf72c544ac6b48076eb5f0e44c1, type: 3}
   crashHeartRate: 150
   skidDeviation: 4.5
@@ -19278,7 +19278,7 @@ MonoBehaviour:
   rainMaterial: {fileID: 2100000, guid: 760cb38a22b22154790d1a62e76c087e, type: 2}
   groundFogPrefab: {fileID: 1269120730060968, guid: 1a365141225c22e49a7bb976869b22a8, type: 3}
   fogFadeSeconds: 3
-  finalFogDensity: 0.041
+  finalFogDensity: 0.0529
   finalFogColor: {r: 0.095, g: 0.115, b: 0.145, a: 1}
   rainLoop: {fileID: 8300000, guid: a39658b2e534d5b06be279cfe698d93e, type: 3}
   rainVolume: 0.35
