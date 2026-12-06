@@ -11,6 +11,9 @@ public class PauseMenu : MonoBehaviour
     [Header("Main Menu Scene")]
     [SerializeField] private string mainMenuSceneName = "mainMenu";
 
+    [Header("Font")]
+    [SerializeField] private Font customFont;
+
     [Header("Audio (optional UI reference)")]
     [SerializeField] private Slider volumeSlider;
 
@@ -81,6 +84,7 @@ public class PauseMenu : MonoBehaviour
         BuildSystemOptions();
         BuildPauseExtras();
         NormalizeMenuLayout();
+        ApplyCustomFont();
         ApplyPlayerSettings();
         Resume();
         menuReady = true;
@@ -204,6 +208,14 @@ public class PauseMenu : MonoBehaviour
             volumeValue.text = Mathf.RoundToInt(value * 100f) + "%";
         });
         volumeValueLabel = volumeValue;
+    }
+
+    private void ApplyCustomFont()
+    {
+        if (customFont == null) return;
+        foreach (GameObject panel in new[] { pausePanel, optionsPanel })
+            foreach (Text text in panel.GetComponentsInChildren<Text>(true))
+                text.font = customFont;
     }
 
     private Text volumeValueLabel;
