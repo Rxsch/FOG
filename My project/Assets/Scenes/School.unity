@@ -11624,6 +11624,8 @@ MonoBehaviour:
   - Not the correct sequence
   messageFadeTime: 0.8
   messageHoldTime: 2.5
+  successSound: {fileID: 0}
+  successVolume: 0.35
   onTorchLit:
     m_PersistentCalls:
       m_Calls: []

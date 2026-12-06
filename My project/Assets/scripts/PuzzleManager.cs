@@ -33,6 +33,10 @@ public class PuzzleManager : MonoBehaviour
     public float messageFadeTime = 0.8f;
     public float messageHoldTime = 2.5f;
 
+    [Header("Puzzle Success Sound")]
+    [SerializeField] private AudioClip successSound;
+    [SerializeField, Range(0f, 1f)] private float successVolume = 0.35f;
+
     [Header("Events (story content plugs in here)")]
     public UnityEvent onTorchLit;
     public UnityEvent onFail;
@@ -93,6 +97,7 @@ public class PuzzleManager : MonoBehaviour
         if (IsCorrect())
         {
             solved = true;
+            PlaySuccessSound();
             FogFeedbackOverlay.ShowNotice("THE EXIT IS UNLOCKED", 2.5f);
             onSolved?.Invoke();
         }
@@ -100,6 +105,17 @@ public class PuzzleManager : MonoBehaviour
         {
             StartCoroutine(FailRoutine());
         }
+    }
+
+    void PlaySuccessSound()
+    {
+        if (successSound == null) return;
+
+        AudioSource source = gameObject.AddComponent<AudioSource>();
+        source.playOnAwake = false;
+        source.spatialBlend = 0f;
+        source.loop = false;
+        source.PlayOneShot(successSound, successVolume);
     }
 
     bool IsCorrect()

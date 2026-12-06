@@ -9817,6 +9817,10 @@ MonoBehaviour:
   stage2Music: {fileID: 0}
   stage3Music: {fileID: 0}
   musicFadeSeconds: 1.5
+  circuitSuccessSound: {fileID: 0}
+  ticketsSuccessSound: {fileID: 0}
+  codeSuccessSound: {fileID: 0}
+  successVolume: 0.35
   currentStage: 1
 --- !u!1 &1730432449
 GameObject:

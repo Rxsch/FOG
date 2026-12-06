@@ -31,6 +31,16 @@ public class CarnivalProgressManager : MonoBehaviour
     [SerializeField] private AudioClip stage3Music;
     [Min(0f)] [SerializeField] private float musicFadeSeconds = 1.5f;
 
+    [Header("Puzzle Success Sounds")]
+    [Tooltip("Played when all nine squares are green.")]
+    [SerializeField] private AudioClip circuitSuccessSound;
+    [Tooltip("Played when all three hidden tickets are collected.")]
+    [SerializeField] private AudioClip ticketsSuccessSound;
+    [Tooltip("Played when the carnival combination is accepted.")]
+    [SerializeField] private AudioClip codeSuccessSound;
+    [SerializeField, Range(0f, 1f)] private float successVolume = 0.35f;
+
+    private AudioSource successSource;
     private float musicVolume;
     private Coroutine musicTransition;
 
@@ -67,6 +77,7 @@ public class CarnivalProgressManager : MonoBehaviour
     void Start()
     {
         currentStage = 1;
+        InitializeSuccessSounds();
         InitializeMusic();
         ChangeMusic(stage1Music, false);
 
@@ -137,10 +148,9 @@ public class CarnivalProgressManager : MonoBehaviour
     {
         currentStage = 2;
         circuitInteractor.enabled = false;
-        if (fromRetry)
-            stage3TicketManager.SetActive(false);
-        else
-            StartCoroutine(FinishCircuitChime());
+        // The success audio lives on this manager, so disabling the ticket manager
+        // no longer interrupts the chime.
+        stage3TicketManager.SetActive(false);
         ChangeMusic(stage2Music != null ? stage2Music : stage1Music, !fromRetry);
 
         allTicketsCollected.SetActive(false);
@@ -151,15 +161,6 @@ public class CarnivalProgressManager : MonoBehaviour
         FogFeedbackOverlay.ShowSmokeMessage(stage2SmokeInstruction, 4f);
 
         Debug.Log("Carnival Stage 2 started.");
-    }
-
-    IEnumerator FinishCircuitChime()
-    {
-        // Deactivating the old ticket manager immediately cuts off its success sound.
-        AudioSource chime = stage3TicketManager.GetComponent<AudioSource>();
-        while (chime != null && chime.isPlaying && currentStage == 2)
-            yield return null;
-        stage3TicketManager.SetActive(false);
     }
 
     void StartStage3(bool fromRetry = false)
@@ -206,6 +207,22 @@ public class CarnivalProgressManager : MonoBehaviour
         FogFeedbackOverlay.ShowSmokeMessage(stage3SmokeInstruction, 4f);
 
         Debug.Log("Carnival Stage 3 started.");
+    }
+
+    void InitializeSuccessSounds()
+    {
+        successSource = gameObject.AddComponent<AudioSource>();
+        successSource.playOnAwake = false;
+        successSource.spatialBlend = 0f;
+        successSource.loop = false;
+
+        // Keep the existing default ticket chime when no custom clip is assigned.
+        CarnivalTicketManager circuitTickets = stage3TicketManager.GetComponent<CarnivalTicketManager>();
+        CarnivalTicketManager hiddenTickets = stage2TicketManager.GetComponent<CarnivalTicketManager>();
+        if (circuitTickets != null)
+            circuitTickets.ConfigureSuccessPlayback(successSource, circuitSuccessSound, successVolume);
+        if (hiddenTickets != null)
+            hiddenTickets.ConfigureSuccessPlayback(successSource, ticketsSuccessSound, successVolume);
     }
 
     void InitializeMusic()
@@ -288,6 +305,8 @@ public class CarnivalProgressManager : MonoBehaviour
     void CompleteCarnival()
     {
         currentStage = 4;
+        if (codeSuccessSound != null && successSource != null)
+            successSource.PlayOneShot(codeSuccessSound, successVolume);
 
         // Prevent resetting the completed circuit.
         circuitInteractor.enabled = false;
