@@ -24,7 +24,7 @@ public class InteractionCrosshair : MonoBehaviour
     void LateUpdate()
     {
         bool modal = PauseMenu.IsPaused || Time.timeScale <= 0f ||
-            FogInventoryHUD.IsJournalOpen || FogCodePanel.IsModalOpen ||
+            FogCodePanel.IsModalOpen ||
             (NoteUI.Instance != null && NoteUI.Instance.IsOpen);
         if (defaultGraphics != null)
             foreach (var graphic in defaultGraphics)

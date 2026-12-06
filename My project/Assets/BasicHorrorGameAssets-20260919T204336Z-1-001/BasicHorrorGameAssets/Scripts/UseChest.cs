@@ -40,7 +40,6 @@ public class UseChest : MonoBehaviour
         {
             if (handUI != null) handUI.SetActive(false);
             if (objToActivate != null) objToActivate.SetActive(true);
-            if (objToActivate != null) FogInventoryHUD.RegisterActivatedItem(objToActivate);
 
             // First key evokes a fleeting memory of the accident (Bedroom only).
             if (objToActivate != null && objToActivate.name == "Key")

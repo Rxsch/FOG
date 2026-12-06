@@ -71,7 +71,7 @@ public class AsylumExitDoor : MonoBehaviour
     private void Update()
     {
         if (loadingScene || Time.timeScale <= 0f ||
-            FogCodePanel.IsModalOpen || FogInventoryHUD.IsJournalOpen ||
+            FogCodePanel.IsModalOpen ||
             NoteUI.Instance?.IsOpen == true || !IsLookingAtDoor()) return;
 
         FogFeedbackOverlay.RequestPrompt(

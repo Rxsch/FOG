@@ -104,7 +104,7 @@ public class PauseMenu : MonoBehaviour
             return;
         }
 
-        if (FogInventoryHUD.IsJournalOpen || FogCodePanel.IsModalOpen ||
+        if (FogCodePanel.IsModalOpen ||
             !Input.GetKeyDown(KeyCode.Escape)) return;
 
         if (!IsPaused) Pause();
@@ -127,7 +127,7 @@ public class PauseMenu : MonoBehaviour
     private void PauseIfPlaying()
     {
         if (!menuReady || !isActiveAndEnabled || IsPaused || Time.timeScale <= 0f ||
-            FogInventoryHUD.IsJournalOpen || FogCodePanel.IsModalOpen) return;
+            FogCodePanel.IsModalOpen) return;
         Pause();
     }
 
@@ -665,11 +665,11 @@ public class PauseMenu : MonoBehaviour
 
         string[] keys = {
             "W / A / S / D", "Mouse", "Left Shift", "Space", "E",
-            "F", "J", "Left / Right", "Escape", "0-9 / Enter"
+            "F", "Escape", "0-9 / Enter"
         };
         string[] actions = {
             "Move", "Look around", "Sprint", "Jump", "Interact, read, or open",
-            "Toggle UV light", "Open / close journal", "Browse journal notes",
+            "Toggle UV light",
             "Pause / resume", "Enter / submit exit code"
         };
 

@@ -217,7 +217,7 @@ public sealed class BedroomMemorySequence : MonoBehaviour
             }
             return;
         }
-        if (Time.timeScale <= 0f || PauseMenu.IsPaused || FogInventoryHUD.IsJournalOpen ||
+        if (Time.timeScale <= 0f || PauseMenu.IsPaused ||
             FogCodePanel.IsModalOpen || (noteUI != null && noteUI.IsOpen)) return;
 
         if (Input.GetMouseButton(1)) zoomHintDismissed = true;
@@ -233,7 +233,6 @@ public sealed class BedroomMemorySequence : MonoBehaviour
                         stage = Stage.Reading;
                         restorePauseMenu = pauseMenu != null && pauseMenu.enabled;
                         if (restorePauseMenu) pauseMenu.enabled = false;
-                        FogInventoryHUD.RecordNote(Message);
                         noteUI.Show(Message);
                     }
                 }
@@ -283,7 +282,7 @@ public sealed class BedroomMemorySequence : MonoBehaviour
     private void LateUpdate()
     {
         bool showHand = stage == Stage.Exit && Time.timeScale > 0f && !PauseMenu.IsPaused &&
-            !FogInventoryHUD.IsJournalOpen && !FogCodePanel.IsModalOpen &&
+            !FogCodePanel.IsModalOpen &&
             (noteUI == null || !noteUI.IsOpen) && IsDoorInReach();
         if (doorHand != null && doorHand.activeSelf != showHand) doorHand.SetActive(showHand);
         if (defaultCrosshair == null) return;

@@ -11,7 +11,6 @@ public class UVFlashlightPickup : MonoBehaviour
             heldFlashlight.SetActive(true);
         }
 
-        FogInventoryHUD.RecordUVFlashlight();
         FogFeedbackOverlay.ShowNotice("UV LIGHT ACQUIRED - PRESS F TO TOGGLE", 2.5f);
         Destroy(gameObject);
     }

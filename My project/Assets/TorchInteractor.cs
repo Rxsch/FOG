@@ -14,7 +14,7 @@ public class TorchInteractor : MonoBehaviour
     private static bool InteractionBlocked()
     {
         return Time.timeScale <= 0f || PauseMenu.IsPaused ||
-            FogInventoryHUD.IsJournalOpen || FogCodePanel.IsModalOpen ||
+            FogCodePanel.IsModalOpen ||
             (NoteUI.Instance != null &&
              (NoteUI.Instance.IsOpen || NoteUI.Instance.closedFrame == Time.frameCount));
     }

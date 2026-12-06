@@ -12,7 +12,7 @@ public class UVFlashlightController : MonoBehaviour
 
     void Update()
     {
-        if (Time.timeScale <= 0f || FogCodePanel.IsModalOpen || FogInventoryHUD.IsJournalOpen)
+        if (Time.timeScale <= 0f || FogCodePanel.IsModalOpen)
             return;
 
         if (Input.GetKeyDown(KeyCode.F))

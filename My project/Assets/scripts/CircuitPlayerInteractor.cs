@@ -26,7 +26,7 @@ public class CircuitPlayerInteractor : MonoBehaviour
         if (playerCamera == null || !playerCamera.isActiveAndEnabled)
             playerCamera = Camera.main;
         if (playerCamera == null || Time.timeScale <= 0f ||
-            FogCodePanel.IsModalOpen || FogInventoryHUD.IsJournalOpen)
+            FogCodePanel.IsModalOpen)
         {
             ResetCrosshair();
             return;
