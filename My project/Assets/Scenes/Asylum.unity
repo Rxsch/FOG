@@ -1346,12 +1346,27 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 738154668}
     m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3679084880562494431, guid: 83dc3f18145cfbf4eb4ae9be6ffa9a84, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1077523423}
+    - targetCorrespondingSourceObject: {fileID: 3679084880562494431, guid: 83dc3f18145cfbf4eb4ae9be6ffa9a84, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1077523422}
+    - targetCorrespondingSourceObject: {fileID: 3679084880562494431, guid: 83dc3f18145cfbf4eb4ae9be6ffa9a84, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1077523424}
     - targetCorrespondingSourceObject: {fileID: 7012679550328054852, guid: 83dc3f18145cfbf4eb4ae9be6ffa9a84, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1425630006}
+    - targetCorrespondingSourceObject: {fileID: 7012679550328054852, guid: 83dc3f18145cfbf4eb4ae9be6ffa9a84, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1425630011}
     - targetCorrespondingSourceObject: {fileID: 8337911533911693421, guid: 83dc3f18145cfbf4eb4ae9be6ffa9a84, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1114972037}
+    - targetCorrespondingSourceObject: {fileID: 8337911533911693421, guid: 83dc3f18145cfbf4eb4ae9be6ffa9a84, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1114972042}
     - targetCorrespondingSourceObject: {fileID: 4243029248372487873, guid: 83dc3f18145cfbf4eb4ae9be6ffa9a84, type: 3}
       insertIndex: -1
       addedObject: {fileID: 78331884}
@@ -1361,9 +1376,15 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6351972635962259136, guid: 83dc3f18145cfbf4eb4ae9be6ffa9a84, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2300010012}
+    - targetCorrespondingSourceObject: {fileID: 6351972635962259136, guid: 83dc3f18145cfbf4eb4ae9be6ffa9a84, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2300010017}
     - targetCorrespondingSourceObject: {fileID: 3577662594754764238, guid: 83dc3f18145cfbf4eb4ae9be6ffa9a84, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1783762402}
+    - targetCorrespondingSourceObject: {fileID: 3577662594754764238, guid: 83dc3f18145cfbf4eb4ae9be6ffa9a84, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1783762407}
     - targetCorrespondingSourceObject: {fileID: 8983656813148173005, guid: 83dc3f18145cfbf4eb4ae9be6ffa9a84, type: 3}
       insertIndex: -1
       addedObject: {fileID: 593166365}
@@ -3794,6 +3815,76 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1463355102}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1077523417 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3679084880562494431, guid: 83dc3f18145cfbf4eb4ae9be6ffa9a84, type: 3}
+  m_PrefabInstance: {fileID: 250527425}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1077523422
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1077523417}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9111cd393cf44e4dba837eab1133c002, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FogCodePanel
+  correctCode: 48267
+  heading: LOCKED EXIT
+  clueText: "The order of the memories reveals the way out.\t"
+  requireUvEvidence: 1
+  completeGameOnSolve: 1
+  hintIcons:
+  - {fileID: 2800000, guid: 830f7dd4d4a36413ba3a80fbe47816e7, type: 3}
+  - {fileID: 2800000, guid: b536130af990c48d79b14ee000c9345e, type: 3}
+  - {fileID: 2800000, guid: 6f93ceff0802340f88536d9c8dec92ba, type: 3}
+  - {fileID: 2800000, guid: 0a6e3c86c9d594f1aaa06971d37a7e7b, type: 3}
+  - {fileID: 2800000, guid: cede1ec6aebff459caf4046ecb265fa5, type: 3}
+--- !u!114 &1077523423
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1077523417}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba29957efdf0ed94b9388ef3825886d8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Door
+  handUI: {fileID: 268044264}
+  UIText: {fileID: 0}
+  invKey: {fileID: 0}
+  requiresKey: 0
+  fadeFX: {fileID: 0}
+  nextSceneName: 
+  requiredCarouselPuzzle: {fileID: 0}
+  requiredCodePanel: {fileID: 1077523422}
+  carnivalProgress: {fileID: 0}
+--- !u!65 &1077523424
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1077523417}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2.1135168, y: 2.910247, z: 0.212929}
+  m_Center: {x: -0.0061543095, y: 1.4362184, z: -0.0064364467}
 --- !u!1 &1114600983
 GameObject:
   m_ObjectHideFlags: 0
@@ -3854,6 +3945,27 @@ MonoBehaviour:
   openSpeed: 250
   interactionDistance: 3
   codePanel: {fileID: 0}
+--- !u!65 &1114972042
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1114972032}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.94861394, y: 2.0984178, z: 0.15870999}
+  m_Center: {x: 0.47504905, y: 1.0707269, z: 0.05952404}
 --- !u!1 &1157923946 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1175331865632600, guid: d86ca2f4159e6a942abd8dfc52b38395, type: 3}
@@ -4276,6 +4388,27 @@ MonoBehaviour:
   openSpeed: 250
   interactionDistance: 3
   codePanel: {fileID: 0}
+--- !u!65 &1425630011
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1425630001}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.94861394, y: 2.0984178, z: 0.15870999}
+  m_Center: {x: 0.4785839, y: 1.0707269, z: 0.05952404}
 --- !u!1001 &1425971355
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5091,6 +5224,27 @@ MonoBehaviour:
   openSpeed: 250
   interactionDistance: 3
   codePanel: {fileID: 0}
+--- !u!65 &1783762407
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1783762397}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.94861394, y: 2.0984178, z: 0.15870999}
+  m_Center: {x: 0.47504905, y: 1.0707269, z: 0.059524994}
 --- !u!1001 &1798480761
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6263,6 +6417,28 @@ MonoBehaviour:
   clueText: Five hidden numbers. Follow their order in the ultraviolet light.
   requireUvEvidence: 1
   completeGameOnSolve: 1
+  hintIcons: []
+--- !u!65 &2300010017
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1940292139}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.94861394, y: 2.0984178, z: 0.15870999}
+  m_Center: {x: 0.4785839, y: 1.0707269, z: 0.059524994}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

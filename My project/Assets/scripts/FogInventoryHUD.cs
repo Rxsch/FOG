@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -19,6 +20,9 @@ public sealed class FogInventoryHUD : MonoBehaviour
     private bool previousCursorVisible;
     private readonly char[] uvClues = { '?', '?', '?', '?', '?' };
 
+    private Coroutine asylumInstruction;
+    private bool showAsylumObjectives = false;
+
     public static bool IsJournalOpen => instance != null && instance.journalOpen;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -27,6 +31,7 @@ public sealed class FogInventoryHUD : MonoBehaviour
         FogInventoryHUD hud = Ensure();
         string scene = SceneManager.GetActiveScene().name;
         hud.hasLantern = scene != "mainMenu" && scene != "DeathScene";
+        hud.ScheduleAsylumInstruction(scene);
     }
 
     private static FogInventoryHUD Ensure()
@@ -56,6 +61,38 @@ public sealed class FogInventoryHUD : MonoBehaviour
         hasLantern = scene.name != "mainMenu" && scene.name != "DeathScene";
         tickets = requiredTickets = 0;
         for (int i = 0; i < uvClues.Length; i++) uvClues[i] = '?';
+        ScheduleAsylumInstruction(scene.name);
+    }
+
+    private void ScheduleAsylumInstruction(string scene)
+    {
+        if (asylumInstruction != null)
+        {
+            StopCoroutine(asylumInstruction);
+            asylumInstruction = null;
+        }
+        if (scene == "Asylum")
+            asylumInstruction = StartCoroutine(ShowAsylumInstruction());
+    }
+
+    private IEnumerator ShowAsylumInstruction()
+    {
+        showAsylumObjectives = false;
+
+        yield return new WaitForSecondsRealtime(2f);
+
+        if (SceneManager.GetActiveScene().name == "Asylum")
+        {
+            FogFeedbackOverlay.ShowSmokeMessage(
+                "USE THE UV LIGHT TO REVEAL FIVE HIDDEN NUMBERS AND UNLOCK THE EXIT",
+                7f);
+
+            yield return new WaitForSecondsRealtime(9.5f);
+
+            showAsylumObjectives = true;
+        }
+
+        asylumInstruction = null;
     }
 
     public static void RegisterActivatedItem(GameObject item)
@@ -102,7 +139,12 @@ public sealed class FogInventoryHUD : MonoBehaviour
         if (index < 1 || index > 5) return;
         char number = objectName[separator + 1];
         if (number < '0' || number > '9') return;
-        Ensure().uvClues[index - 1] = number;
+        FogInventoryHUD hud = Ensure();
+        bool newlyDiscovered = hud.uvClues[index - 1] == '?';
+        hud.uvClues[index - 1] = number;
+        if (newlyDiscovered && SceneManager.GetActiveScene().name == "Asylum")
+            FogFeedbackOverlay.ShowNotice(
+                "HIDDEN CLUE DISCOVERED - " + hud.CountUVClues() + "/5", 2.5f);
     }
 
     public static bool HasAllUVClues
@@ -323,8 +365,71 @@ public sealed class FogInventoryHUD : MonoBehaviour
         GUI.color = oldColor;
     }
 
+    private int CountUVClues()
+    {
+        int count = 0;
+        foreach (char clue in uvClues)
+            if (clue != '?') count++;
+        return count;
+    }
+
+    private void DrawAsylumObjectives()
+    {
+        int count = CountUVClues();
+        float width = Mathf.Min(310f, Screen.width - 36f);
+        float height = journalEntries.Count > 0 ? 181f : 158f;
+        Rect panel = new Rect(Screen.width - width - 18f, 18f, width, height);
+        Color gold = new Color(0.85f, 0.76f, 0.58f);
+        Color border = new Color(0.55f, 0.49f, 0.36f, 0.9f);
+
+        GUIStyle heading = new GUIStyle(GUI.skin.label);
+        heading.fontSize = 12;
+        heading.fontStyle = FontStyle.Bold;
+        heading.normal.textColor = gold;
+        GUIStyle body = new GUIStyle(GUI.skin.label);
+        body.fontSize = 14;
+        body.wordWrap = true;
+        body.normal.textColor = Color.white;
+        GUIStyle digitStyle = new GUIStyle(GUI.skin.label);
+        digitStyle.fontSize = 22;
+        digitStyle.fontStyle = FontStyle.Bold;
+        digitStyle.alignment = TextAnchor.MiddleCenter;
+
+        float x = panel.x + 12f;
+        float y = panel.y + 8f;
+        float inner = width - 24f;
+        GUI.Label(new Rect(x, y, inner, 18f), "OBJECTIVE", heading);
+        GUI.Label(new Rect(x, y + 18f, inner, 38f), count == 5
+            ? "Find the exit and enter the code."
+            : "Reveal hidden numbers using the UV light.", body);
+        DrawIconRect(new Rect(x, y + 56f, inner, 1f), border);
+        GUI.Label(new Rect(x, y + 59f, inner, 18f), "ESCAPE CODE", heading);
+        float gap = 5f;
+        float cell = (inner - gap * 4f) / 5f;
+        for (int i = 0; i < uvClues.Length; i++)
+        {
+            Rect slot = new Rect(x + i * (cell + gap), y + 78f, cell, 31f);
+            DrawIconRect(slot, new Color(0.15f, 0.17f, 0.18f, 0.25f));
+            digitStyle.normal.textColor = uvClues[i] == '?' ? Color.gray : gold;
+            GUI.Label(slot, uvClues[i] == '?' ? "-" : uvClues[i].ToString(), digitStyle);
+        }
+        GUI.Label(new Rect(x, y + 111f, inner, 20f), count + "/5 clues discovered", body);
+        DrawIconRect(new Rect(x, y + 135f, inner, 4f), new Color(0.2f, 0.22f, 0.23f));
+        if (count > 0)
+            DrawIconRect(new Rect(x, y + 135f, inner * count / 5f, 4f), gold);
+        if (journalEntries.Count > 0)
+            GUI.Label(new Rect(x, y + 146f, inner, 20f), "J  Read journal", body);
+    }
+
     private void DrawObjectives(string scene)
     {
+        if (scene == "Asylum")
+        {
+            if (showAsylumObjectives)
+                DrawAsylumObjectives();
+
+            return;
+        }
         string content = "CLUES";
         if (scene == "Carnival_Combined")
         {
@@ -334,8 +439,6 @@ public sealed class FogInventoryHUD : MonoBehaviour
         }
         else if (requiredTickets > 0)
             content += "\n  Tickets: " + tickets + "/" + requiredTickets;
-        if (scene == "Asylum")
-            content += "\n  UV clues: " + new string(uvClues);
         if (journalEntries.Count > 0)
             content += "\n  J  Read journal";
 
