@@ -10,8 +10,10 @@ public class MenuStuff : MonoBehaviour
 
     [Header("Carnival Puzzle 2 - Clown Death")]
     [SerializeField] private RawImage clownDeathBackground;
-    [Tooltip("Optional one-shot knife sound when the screen goes black.")]
+    [Tooltip("Optional one-shot knife sound for the clown death screen.")]
     [SerializeField] private AudioClip clownDeathStab;
+    [Tooltip("Seconds after entering the black death screen before the stabbing sound plays. Zero plays immediately.")]
+    [SerializeField, Range(0f, 10f)] private float clownDeathStabDelay = 0f;
     [SerializeField, Range(0f, 1f)] private float clownDeathStabVolume = 1f;
     [Tooltip("Optional audio that loops until Retry or Quit.")]
     [SerializeField] private AudioClip clownDeathLoop;
@@ -25,6 +27,7 @@ public class MenuStuff : MonoBehaviour
     private bool leavingClownDeath;
     private AudioSource clownLoopSource;
     private Coroutine clownLoopFade;
+    private Coroutine clownStabDelayRoutine;
 
     private void Awake()
     {
@@ -53,8 +56,10 @@ public class MenuStuff : MonoBehaviour
 
         if (clownDeathStab != null)
         {
-            AudioSource stabSource = CreateDeathSource(false);
-            stabSource.PlayOneShot(clownDeathStab, clownDeathStabVolume);
+            if (clownDeathStabDelay <= 0f)
+                PlayClownStab();
+            else
+                clownStabDelayRoutine = StartCoroutine(PlayClownStabDelayed());
         }
 
         if (clownDeathLoop != null)
@@ -65,6 +70,20 @@ public class MenuStuff : MonoBehaviour
             clownLoopSource.Play();
             clownLoopFade = StartCoroutine(FadeClownLoop(clownDeathLoopVolume, clownDeathLoopFadeIn));
         }
+    }
+
+    private IEnumerator PlayClownStabDelayed()
+    {
+        yield return new WaitForSecondsRealtime(clownDeathStabDelay);
+        clownStabDelayRoutine = null;
+        if (!leavingClownDeath)
+            PlayClownStab();
+    }
+
+    private void PlayClownStab()
+    {
+        AudioSource stabSource = CreateDeathSource(false);
+        stabSource.PlayOneShot(clownDeathStab, clownDeathStabVolume);
     }
 
     private AudioSource CreateDeathSource(bool loop)
@@ -103,6 +122,11 @@ public class MenuStuff : MonoBehaviour
         }
 
         leavingClownDeath = true;
+        if (clownStabDelayRoutine != null)
+        {
+            StopCoroutine(clownStabDelayRoutine);
+            clownStabDelayRoutine = null;
+        }
         StartCoroutine(FadeOutAndLeave(sceneName, clearCheckpoint));
     }
 
