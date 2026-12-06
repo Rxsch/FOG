@@ -35,21 +35,34 @@ public class MenuStuff : MonoBehaviour
     [SerializeField, Range(0f, 10f)] private float monsterDeathLoopFadeIn = 1.5f;
     [SerializeField, Range(0f, 10f)] private float monsterDeathLoopFadeOut = 1f;
 
-    private FogSceneTransition.CarnivalDeathKind deathKind;
-    private bool leavingCarnivalDeath;
+    [Header("Asylum - Woman Death")]
+    [Tooltip("Optional one-shot sound when the woman death screen appears.")]
+    [SerializeField] private AudioClip asylumDeathInitial;
+    [Tooltip("Start position inside the initial sound, in seconds.")]
+    [SerializeField] private float asylumDeathInitialStartSeconds = 0f;
+    [SerializeField, Range(0f, 1f)] private float asylumDeathInitialVolume = 1f;
+    [Tooltip("Optional sound that loops until Retry or Quit.")]
+    [SerializeField] private AudioClip asylumDeathLoop;
+    [SerializeField, Range(0f, 1f)] private float asylumDeathLoopVolume = 0.5f;
+    [SerializeField, Range(0f, 10f)] private float asylumDeathLoopFadeIn = 1.5f;
+    [SerializeField, Range(0f, 10f)] private float asylumDeathLoopFadeOut = 1f;
+
+    private FogSceneTransition.DeathScreenKind deathKind;
+    private bool leavingDeathScreen;
     private AudioSource deathLoopSource;
     private Coroutine deathLoopFade;
 
-    private bool CarnivalDeathActive => deathKind != FogSceneTransition.CarnivalDeathKind.None;
-    private bool MonsterDeathActive => deathKind == FogSceneTransition.CarnivalDeathKind.Monster;
+    private bool CustomDeathActive => deathKind != FogSceneTransition.DeathScreenKind.None;
+    private bool MonsterDeathActive => deathKind == FogSceneTransition.DeathScreenKind.Monster;
+    private bool AsylumDeathActive => deathKind == FogSceneTransition.DeathScreenKind.AsylumWoman;
 
     private void Awake()
     {
         deathKind = gameObject.scene.name == "DeathScene"
-            ? FogSceneTransition.ConsumeCarnivalDeathScreen()
-            : FogSceneTransition.CarnivalDeathKind.None;
+            ? FogSceneTransition.ConsumeDeathScreen()
+            : FogSceneTransition.DeathScreenKind.None;
 
-        if (!CarnivalDeathActive || clownDeathBackground == null) return;
+        if (!CustomDeathActive || clownDeathBackground == null) return;
 
         clownDeathBackground.color = Color.black;
         clownDeathBackground.texture = null;
@@ -67,16 +80,26 @@ public class MenuStuff : MonoBehaviour
         Cursor.visible = true;
         Time.timeScale = 1f;
 
-        if (!CarnivalDeathActive) return;
+        if (!CustomDeathActive) return;
 
         AudioClip initial = MonsterDeathActive ? monsterDeathInitial : clownDeathStab;
         float initialStart = MonsterDeathActive ? monsterDeathInitialStartSeconds : clownDeathStabStartSeconds;
         float initialVolume = MonsterDeathActive ? monsterDeathInitialVolume : clownDeathStabVolume;
-        PlayDeathInitial(initial, initialStart, initialVolume);
-
         AudioClip loop = MonsterDeathActive ? monsterDeathLoop : clownDeathLoop;
         float loopVolume = MonsterDeathActive ? monsterDeathLoopVolume : clownDeathLoopVolume;
         float fadeIn = MonsterDeathActive ? monsterDeathLoopFadeIn : clownDeathLoopFadeIn;
+
+        if (AsylumDeathActive)
+        {
+            initial = asylumDeathInitial;
+            initialStart = asylumDeathInitialStartSeconds;
+            initialVolume = asylumDeathInitialVolume;
+            loop = asylumDeathLoop;
+            loopVolume = asylumDeathLoopVolume;
+            fadeIn = asylumDeathLoopFadeIn;
+        }
+
+        PlayDeathInitial(initial, initialStart, initialVolume);
         if (loop != null)
         {
             deathLoopSource = CreateDeathSource(true);
@@ -132,16 +155,16 @@ public class MenuStuff : MonoBehaviour
         deathLoopSource.volume = target;
     }
 
-    private void BeginCarnivalDeathExit(string sceneName, bool clearCheckpoint)
+    private void BeginDeathScreenExit(string sceneName, bool clearCheckpoint)
     {
-        if (leavingCarnivalDeath) return;
+        if (leavingDeathScreen) return;
         if (!Application.CanStreamedLevelBeLoaded(sceneName))
         {
             Debug.LogError("Cannot transition: target scene is missing from Build Profiles: " + sceneName);
             return;
         }
 
-        leavingCarnivalDeath = true;
+        leavingDeathScreen = true;
         StartCoroutine(FadeOutAndLeave(sceneName, clearCheckpoint));
     }
 
@@ -155,7 +178,8 @@ public class MenuStuff : MonoBehaviour
 
         if (deathLoopSource != null)
         {
-            float fadeOut = MonsterDeathActive ? monsterDeathLoopFadeOut : clownDeathLoopFadeOut;
+            float fadeOut = AsylumDeathActive ? asylumDeathLoopFadeOut :
+                (MonsterDeathActive ? monsterDeathLoopFadeOut : clownDeathLoopFadeOut);
             yield return FadeDeathLoop(0f, fadeOut);
             deathLoopSource.Stop();
         }
@@ -187,11 +211,18 @@ public class MenuStuff : MonoBehaviour
     // DeathScene buttons
     public void RetryCarnivalPuzzle2()
     {
+        // Keep the existing button binding, but retry the actual scene where the player died.
+        if (AsylumDeathActive)
+        {
+            BeginDeathScreenExit("Asylum", true);
+            return;
+        }
+
         string target = CarnivalProgressManager.HasPendingRetry
             ? "Carnival_Combined" : (MonsterDeathActive ? "Carnival_Puzzle3" : "Carnival_Puzzle2");
-        if (CarnivalDeathActive)
+        if (CustomDeathActive)
         {
-            BeginCarnivalDeathExit(target, false);
+            BeginDeathScreenExit(target, false);
             return;
         }
 
@@ -200,9 +231,9 @@ public class MenuStuff : MonoBehaviour
 
     public void GoToMainMenu()
     {
-        if (CarnivalDeathActive)
+        if (CustomDeathActive)
         {
-            BeginCarnivalDeathExit("mainMenu", true);
+            BeginDeathScreenExit("mainMenu", true);
             return;
         }
 
@@ -233,6 +264,10 @@ public sealed class MenuStuffEditor : UnityEditor.Editor
             else if (property.name == "monsterDeathInitialStartSeconds")
             {
                 DrawStartSlider(property, "monsterDeathInitial", "Monster Death Initial Start (Seconds)");
+            }
+            else if (property.name == "asylumDeathInitialStartSeconds")
+            {
+                DrawStartSlider(property, "asylumDeathInitial", "Asylum Death Initial Start (Seconds)");
             }
             else
             {

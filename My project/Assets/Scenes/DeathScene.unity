@@ -1004,6 +1004,13 @@ MonoBehaviour:
   monsterDeathLoopVolume: 0.5
   monsterDeathLoopFadeIn: 3
   monsterDeathLoopFadeOut: 2
+  asylumDeathInitial: {fileID: 0}
+  asylumDeathInitialStartSeconds: 0
+  asylumDeathInitialVolume: 1
+  asylumDeathLoop: {fileID: 0}
+  asylumDeathLoopVolume: 0.5
+  asylumDeathLoopFadeIn: 1.5
+  asylumDeathLoopFadeOut: 1
 --- !u!114 &1186147674
 MonoBehaviour:
   m_ObjectHideFlags: 0
