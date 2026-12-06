@@ -73,6 +73,7 @@ public class CarnivalProgressManager : MonoBehaviour
         hayBales.SetActive(false);
         weepingAngels.SetActive(false);
         stage2TicketManager.SetActive(false);
+        allTicketsCollected.SetActive(false);
 
         patrolEnemies.SetActive(false);
         stage3TicketManager.SetActive(false);
@@ -136,9 +137,13 @@ public class CarnivalProgressManager : MonoBehaviour
     {
         currentStage = 2;
         circuitInteractor.enabled = false;
-        stage3TicketManager.SetActive(false);
+        if (fromRetry)
+            stage3TicketManager.SetActive(false);
+        else
+            StartCoroutine(FinishCircuitChime());
         ChangeMusic(stage2Music != null ? stage2Music : stage1Music, !fromRetry);
 
+        allTicketsCollected.SetActive(false);
         stage2TicketManager.SetActive(true);
         hayBales.SetActive(true);
         weepingAngels.SetActive(true);
@@ -146,6 +151,15 @@ public class CarnivalProgressManager : MonoBehaviour
         FogFeedbackOverlay.ShowSmokeMessage(stage2SmokeInstruction, 4f);
 
         Debug.Log("Carnival Stage 2 started.");
+    }
+
+    IEnumerator FinishCircuitChime()
+    {
+        // Deactivating the old ticket manager immediately cuts off its success sound.
+        AudioSource chime = stage3TicketManager.GetComponent<AudioSource>();
+        while (chime != null && chime.isPlaying && currentStage == 2)
+            yield return null;
+        stage3TicketManager.SetActive(false);
     }
 
     void StartStage3(bool fromRetry = false)
