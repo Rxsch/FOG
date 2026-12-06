@@ -30,3 +30,11 @@
 *.mp4 binary
 *.dll binary
 *.pdf binary
+
+# Unity baked NavMesh assets are native binary serialized files, not YAML.
+# Never normalize CRLF/LF inside navigation data; keep their .meta files as text.
+NavMesh-*.asset binary !eol
+NavMesh.asset binary !eol
+
+# Split terrain data is a native Unity binary asset; never normalize its bytes.
+"My project/Assets/Terrain/Terrain_*.asset" binary !eol

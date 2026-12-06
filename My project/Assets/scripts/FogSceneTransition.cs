@@ -147,7 +147,7 @@ public sealed class FogSceneTransition : MonoBehaviour
 
     private IEnumerator Fade(string sceneName, CanvasGroup group)
     {
-        yield return FadeTo(group, 0f, 1f);
+        yield return FadeOutForSceneExit(group, 0f);
         SceneManager.LoadScene(sceneName);
         if (sceneName == "Carnival_Combined")
         {
@@ -166,7 +166,7 @@ public sealed class FogSceneTransition : MonoBehaviour
 
     private IEnumerator FadeDeathScreen(string sceneName, CanvasGroup group, DeathScreenKind kind)
     {
-        yield return FadeTo(group, group.alpha, 1f);
+        yield return FadeOutForSceneExit(group, group.alpha);
         FogFeedbackOverlay.ClearTransientMessages();
 
         pendingDeathScreen = kind;
@@ -177,6 +177,22 @@ public sealed class FogSceneTransition : MonoBehaviour
         Time.timeScale = 1f;
         yield return FadeFromBlackAfterLoad(group);
         Destroy(gameObject);
+    }
+
+    private IEnumerator FadeOutForSceneExit(CanvasGroup group, float start)
+    {
+        // Fade Asylum music in parallel with the existing black overlay.
+        // Finish the selected audio fade before loading death or ending audio.
+        AsylumMusic music = null;
+        if (SceneManager.GetActiveScene().name == "Asylum")
+        {
+            music = FindFirstObjectByType<AsylumMusic>();
+            if (music != null) music.FadeForExit();
+        }
+
+        yield return FadeTo(group, start, 1f);
+        while (music != null && music.IsFadingOut)
+            yield return null;
     }
 
     private IEnumerator FadeEntry(CanvasGroup group)

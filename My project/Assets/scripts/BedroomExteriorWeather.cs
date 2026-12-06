@@ -6,6 +6,8 @@ public sealed class BedroomExteriorWeather : MonoBehaviour
 {
     [SerializeField] private Material rainMaterial;
     [SerializeField] private GameObject groundFogPrefab;
+    [Tooltip("Optional terrain that limits the rain and post-crash fog to its X/Z footprint.")]
+    [SerializeField] private Terrain weatherTerrain;
     [SerializeField, Min(0.1f)] private float fogFadeSeconds = 3f;
     [SerializeField, Range(0.02f, 0.09f)] private float finalFogDensity = 0.055f;
     [SerializeField] private Color finalFogColor = new Color(0.095f, 0.115f, 0.145f, 1f);
@@ -112,10 +114,17 @@ public sealed class BedroomExteriorWeather : MonoBehaviour
     {
         const float fallHeight = 13.5f;
         const float fallSpeed = 14.5f;
-        GameObject layer = new GameObject(objectName);
-        layer.transform.SetParent(transform, false);
         Vector3 position = window + outward * distance;
         position.y = ground + fallHeight;
+        Vector3 wind = across * 1.65f + outward * 0.35f;
+        float originalArea = width * depth;
+        // Leave room for wind drift and stretched raindrops during their lifetime.
+        if (!FitWeatherFootprint(position, ref width, ref depth, wind.magnitude * fallHeight / fallSpeed + 0.5f))
+            return;
+        dropsPerSecond *= width * depth / originalArea;
+
+        GameObject layer = new GameObject(objectName);
+        layer.transform.SetParent(transform, false);
         layer.transform.SetPositionAndRotation(position, Quaternion.LookRotation(outward, Vector3.up));
 
         ParticleSystem particles = layer.AddComponent<ParticleSystem>();
@@ -143,7 +152,6 @@ public sealed class BedroomExteriorWeather : MonoBehaviour
         emission.enabled = true;
         emission.rateOverTime = dropsPerSecond;
 
-        Vector3 wind = across * 1.65f + outward * 0.35f;
         var velocity = particles.velocityOverLifetime;
         velocity.enabled = true;
         velocity.space = ParticleSystemSimulationSpace.World;
@@ -175,9 +183,9 @@ public sealed class BedroomExteriorWeather : MonoBehaviour
 
         float startDensity = RenderSettings.fogDensity;
         Color startColor = RenderSettings.fogColor;
-        RenderSettings.fog = true;
-        // Keep the Bedroom's existing exponential-squared fog. Its short-distance
-        // factor is minimal inside the room; the visible bank itself is outdoors.
+        // With a terrain assigned, leave the scene's ambient fog untouched.
+        // The post-crash effect is confined to the bounded exterior fog volume.
+        if (weatherTerrain == null) RenderSettings.fog = true;
         float elapsed = 0f;
         float duration = Mathf.Max(0.1f, fogFadeSeconds);
         while (elapsed < duration)
@@ -196,8 +204,11 @@ public sealed class BedroomExteriorWeather : MonoBehaviour
 
     private void ApplyFog(float blend, float startDensity, Color startColor)
     {
-        RenderSettings.fogDensity = Mathf.Lerp(startDensity, finalFogDensity, blend);
-        RenderSettings.fogColor = Color.Lerp(startColor, finalFogColor, blend);
+        if (weatherTerrain == null)
+        {
+            RenderSettings.fogDensity = Mathf.Lerp(startDensity, finalFogDensity, blend);
+            RenderSettings.fogColor = Color.Lerp(startColor, finalFogColor, blend);
+        }
 
         if (fogInstance == null) return;
         fogInstance.SetFloat("_FogDensity", BankDensity * blend);
@@ -206,13 +217,17 @@ public sealed class BedroomExteriorWeather : MonoBehaviour
     private void CreateFogBank()
     {
         if (!initialized || groundFogPrefab == null) return;
-        GameObject bank = Instantiate(groundFogPrefab, transform, false);
-        bank.name = "Post-crash fog - road and trees";
         Vector3 position = window + outward * 26f;
         position.y = ground + 3f;
+        float width = 96f;
+        float depth = 42f;
+        if (!FitWeatherFootprint(position, ref width, ref depth, 0f)) return;
+
+        GameObject bank = Instantiate(groundFogPrefab, transform, false);
+        bank.name = "Post-crash fog - road and trees";
         bank.transform.SetPositionAndRotation(position, Quaternion.LookRotation(outward, Vector3.up));
         // The volume is fixed in world space and starts outside the bedroom.
-        bank.transform.localScale = new Vector3(96f, 8f, 42f);
+        bank.transform.localScale = new Vector3(width, 8f, depth);
 
         MeshRenderer renderer = bank.GetComponent<MeshRenderer>();
         if (renderer == null || renderer.sharedMaterial == null)
@@ -224,9 +239,31 @@ public sealed class BedroomExteriorWeather : MonoBehaviour
         fogInstance = new Material(renderer.sharedMaterial) { name = "Bedroom static fog (runtime)" };
         fogInstance.SetColor("_FogColor", new Color(0.22f, 0.27f, 0.34f, 1f));
         fogInstance.SetFloat("_NoiseScale", 0.16f);
-        // Fade the density in alongside the existing distance fog.
+        // Fade the local volume in without increasing scene-wide fog.
         fogInstance.SetFloat("_FogDensity", 0f);
         renderer.sharedMaterial = fogInstance;
+    }
+
+    // Keep a window-aligned rectangle inside the selected terrain without
+    // moving it toward the bedroom or enlarging its original footprint.
+    private bool FitWeatherFootprint(Vector3 centre, ref float width, ref float depth, float margin)
+    {
+        if (weatherTerrain == null) return true;
+        if (!weatherTerrain.isActiveAndEnabled || weatherTerrain.terrainData == null) return false;
+
+        Vector3 origin = weatherTerrain.GetPosition();
+        Vector3 size = weatherTerrain.terrainData.size;
+        float availableX = Mathf.Min(centre.x - origin.x, origin.x + size.x - centre.x) - margin;
+        float availableZ = Mathf.Min(centre.z - origin.z, origin.z + size.z - centre.z) - margin;
+        if (availableX <= 0f || availableZ <= 0f) return false;
+
+        float halfX = (Mathf.Abs(across.x) * width + Mathf.Abs(outward.x) * depth) * 0.5f;
+        float halfZ = (Mathf.Abs(across.z) * width + Mathf.Abs(outward.z) * depth) * 0.5f;
+        float scale = Mathf.Min(1f, availableX / Mathf.Max(halfX, 0.001f),
+            availableZ / Mathf.Max(halfZ, 0.001f));
+        width *= scale;
+        depth *= scale;
+        return width > 0f && depth > 0f;
     }
 
     private void OnDestroy()
