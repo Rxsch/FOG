@@ -853,25 +853,6 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
---- !u!114 &2300900050
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 169193636}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6a56188e82e74d7ea57a6c1494d90730, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  breathingClip: {fileID: 0}
-  volume: 0.65
-  fadeInSeconds: 1.5
-  fadeOutSeconds: 2
-  soundOrigin: {fileID: 1688828665}
-  minDistance: 2
-  maxDistance: 25
 --- !u!114 &169193639
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12142,6 +12123,25 @@ MonoBehaviour:
   rushTime: 0.15
   heartbeatSpeed: 1.2
   heartbeatAmount: 0.12
+--- !u!114 &2300900050
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 169193636}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a56188e82e74d7ea57a6c1494d90730, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  breathingClip: {fileID: 8300000, guid: 7b0307fe70da0aedaa6140031b432a7f, type: 3}
+  volume: 0.65
+  fadeInSeconds: 1.5
+  fadeOutSeconds: 2
+  soundOrigin: {fileID: 1688828665}
+  minDistance: 2
+  maxDistance: 25
 --- !u!1 &2300920040
 GameObject:
   m_ObjectHideFlags: 0
