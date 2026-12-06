@@ -11631,7 +11631,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8268540449901846109, guid: 0c9baa53cf9cdb34db34cc531f786a0d, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
-      value:
+      value: 
       objectReference: {fileID: 2100000, guid: 36d4ba51f131f468a96a7276cd3e07dd, type: 2}
     - target: {fileID: 8268540449901846109, guid: 0c9baa53cf9cdb34db34cc531f786a0d, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
@@ -13415,7 +13415,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!108 &2110912487
 Light:
   m_ObjectHideFlags: 0
@@ -13426,7 +13426,7 @@ Light:
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 1
-  m_Color: {r: 0.1254902, g: 0.15686275, b: 0.21960784, a: 1}
+  m_Color: {r: 0, g: 0, b: 0, a: 1}
   m_Intensity: 1
   m_Range: 10
   m_SpotAngle: 30
