@@ -245,6 +245,23 @@ public class CarouselCircuitPuzzle : MonoBehaviour
             ApplyPowerLighting(powered ? 1f : 0f);
     }
 
+    // Reuse the captured environmental lights and emissions without toggling
+    // the solved puzzle, its indicators, carousel animation, or the lantern.
+    public void SetMonsterBlinkLighting(bool lightsOn)
+    {
+        if (!IsSolved || carnivalLightingRoot == null)
+            return;
+
+        // The player may reach Puzzle 3 before the initial power fade finishes.
+        if (lightRestore != null)
+        {
+            StopCoroutine(lightRestore);
+            lightRestore = null;
+        }
+
+        ApplyPowerLighting(lightsOn ? 1f : 0f);
+    }
+
     void CapturePowerLighting()
     {
         // Scan only the carnival environment. The control-panel indicators are
