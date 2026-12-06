@@ -81,8 +81,17 @@ public class FogCodePanel : MonoBehaviour
         IsSolved = true;
         if (completeGameOnSolve)
         {
+            // Use the hospital cinematic added on main; keep the original panel as an editor fallback.
+            if (Application.CanStreamedLevelBeLoaded("Showcase"))
+            {
+                Close();
+                Time.timeScale = 0f; // Keep the enemy paused during the real-time fade. EndingCleanup resumes time.
+                FogSceneTransition.LoadScene("Showcase");
+                return;
+            }
+
             endingVisible = true;
-            return; // The existing Asylum enemy is left unchanged; the ending pauses play.
+            return;
         }
 
         Close();

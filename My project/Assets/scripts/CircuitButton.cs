@@ -7,6 +7,6 @@ public class CircuitButton : MonoBehaviour
 
     public void Press()
     {
-        puzzle.PressCircuit(circuitIndex);
+        if (puzzle != null) puzzle.PressCircuit(circuitIndex);
     }
 }

@@ -108,7 +108,7 @@ Material:
     - _RenderQueueType: 1
     - _RequireSplitLighting: 0
     - _Roughness: 2
-    - _Speed: 2
+    - _Speed: 0
     - _SrcBlend: 1
     - _StencilRef: 0
     - _StencilRefDepth: 8

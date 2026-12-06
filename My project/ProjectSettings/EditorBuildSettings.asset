@@ -30,8 +30,14 @@ EditorBuildSettings:
     path: Assets/Scenes/School.unity
     guid: 1f993f05bf7498a40855ffa90e55908e
   - enabled: 1
+    path: Assets/Scenes/Carnival_Combined.unity
+    guid: 0e28176d84dbe41f7979ef1ae149476f
+  - enabled: 1
     path: Assets/Ending/EndingScene.unity
     guid: 82186afd1d4c6ce4580e1f75c5024bd3
+  - enabled: 1
+    path: Assets/Ending/Showcase.unity
+    guid: 49cc05fd2f5bc7f409523add842d097a
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0
