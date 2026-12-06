@@ -90,7 +90,7 @@ public class WeepingAngel : MonoBehaviour
 
     void Update()
     {
-        if (hasCaughtPlayer) return;
+        if (hasCaughtPlayer || FogSceneTransition.IsClownDeathTransition) return;
 
         // Check if the angel reached the player
         Vector3 toPlayer = player.position - transform.position;
@@ -261,7 +261,8 @@ public class WeepingAngel : MonoBehaviour
         Cursor.visible = true;
 
         CarnivalProgressManager.RecordDeathCheckpoint();
-        SceneManager.LoadScene(deathSceneName);
+        if (!FogSceneTransition.TryLoadClownDeath(deathSceneName))
+            SceneManager.LoadScene(deathSceneName);
     }
 
     // Shows the catch and straight-chase distances in the Scene view when the clown is selected

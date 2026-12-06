@@ -7,6 +7,56 @@ using UnityEngine.UI;
 public sealed class FogSceneTransition : MonoBehaviour
 {
     private static bool transitionInProgress;
+    private static FogSceneTransition activeTransition;
+    private static bool clownDeathTransition;
+    private static bool pendingClownDeathScreen;
+
+    public static bool IsTransitionInProgress => transitionInProgress;
+    public static bool IsClownDeathTransition => clownDeathTransition;
+
+    // One-use marker: a death from another enemy must keep the normal death menu.
+    public static bool ConsumeClownDeathScreen()
+    {
+        bool pending = pendingClownDeathScreen;
+        pendingClownDeathScreen = false;
+        return pending;
+    }
+
+    public static bool TryLoadClownDeath(string sceneName)
+    {
+        if (clownDeathTransition) return true;
+
+        Scene current = SceneManager.GetActiveScene();
+        bool puzzle2 = current.name == "Carnival_Puzzle2";
+        if (current.name == "Carnival_Combined")
+        {
+            CarnivalProgressManager progress = FindFirstObjectByType<CarnivalProgressManager>();
+            puzzle2 = progress != null && progress.currentStage == 2;
+        }
+
+        if (!puzzle2 || sceneName != "DeathScene" ||
+            !Application.CanStreamedLevelBeLoaded(sceneName))
+            return false;
+
+        clownDeathTransition = true;
+        Time.timeScale = 0f;
+        foreach (PauseMenu menu in FindObjectsByType<PauseMenu>(FindObjectsSortMode.None))
+            if (menu.gameObject.scene == current) menu.enabled = false;
+
+        FogFeedbackOverlay.ClearTransientMessages();
+
+        // If the retry/entry fade is still playing, fade from its current alpha.
+        FogSceneTransition transition = activeTransition;
+        if (transition == null)
+            transition = CreateOverlay(0f);
+        else
+            transition.StopAllCoroutines();
+
+        transition.StartCoroutine(transition.FadeClownDeath(sceneName,
+            transition.GetComponent<CanvasGroup>()));
+        return true;
+    }
+
     private const float FadeSeconds = 0.35f;
 
     public static void LoadScene(string sceneName)
@@ -60,7 +110,8 @@ public sealed class FogSceneTransition : MonoBehaviour
         image.color = Color.black;
         image.raycastTarget = false;
 
-        return root.AddComponent<FogSceneTransition>();
+        activeTransition = root.AddComponent<FogSceneTransition>();
+        return activeTransition;
     }
 
     private IEnumerator Fade(string sceneName, CanvasGroup group)
@@ -79,6 +130,21 @@ public sealed class FogSceneTransition : MonoBehaviour
             yield return null;
             yield return FadeTo(group, 1f, 0f);
         }
+        Destroy(gameObject);
+    }
+
+    private IEnumerator FadeClownDeath(string sceneName, CanvasGroup group)
+    {
+        yield return FadeTo(group, group.alpha, 1f);
+        FogFeedbackOverlay.ClearTransientMessages();
+
+        pendingClownDeathScreen = true;
+        SceneManager.LoadScene(sceneName);
+        while (SceneManager.GetActiveScene().name != sceneName)
+            yield return null;
+
+        Time.timeScale = 1f;
+        yield return FadeFromBlackAfterLoad(group);
         Destroy(gameObject);
     }
 
@@ -118,6 +184,10 @@ public sealed class FogSceneTransition : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (activeTransition != this) return;
+        activeTransition = null;
         transitionInProgress = false;
+        clownDeathTransition = false;
+        pendingClownDeathScreen = false;
     }
 }

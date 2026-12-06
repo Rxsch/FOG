@@ -143,6 +143,8 @@ public class CarnivalProgressManager : MonoBehaviour
 
     void Update()
     {
+        if (FogSceneTransition.IsClownDeathTransition) return;
+
         // Keep fading the active line even after the puzzle has been solved.
         UpdateGirlVoiceFade();
 
