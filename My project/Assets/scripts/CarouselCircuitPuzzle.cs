@@ -8,6 +8,7 @@ public class CarouselCircuitPuzzle : MonoBehaviour
     public Material onMaterial;
     public Material offMaterial;
     [SerializeField] private bool emissiveIndicators;
+    [SerializeField, Range(0f, 8f)] private float indicatorGlowStrength = 0.65f;
 
     public Animator carouselAnimator;
 
@@ -122,7 +123,7 @@ public class CarouselCircuitPuzzle : MonoBehaviour
         if (indicator.HasProperty("_EmissionColor") && indicator.HasProperty("_BaseColor"))
         {
             indicator.EnableKeyword("_EMISSION");
-            indicator.SetColor("_EmissionColor", indicator.GetColor("_BaseColor") * 0.65f);
+            SetIndicatorEmission(indicator);
         }
         return indicator;
     }
@@ -333,6 +334,10 @@ public class CarouselCircuitPuzzle : MonoBehaviour
         if (pitchBlackUntilSolved)
             ApplyBlackoutLighting(brightness);
 
+        // The panel is always powered so red/green states remain readable in the dark.
+        SetIndicatorEmission(onIndicator);
+        SetIndicatorEmission(offIndicator);
+
         foreach (EmissionSlot slot in emissionSlots)
         {
             if (slot.renderer == null) continue;
@@ -363,10 +368,6 @@ public class CarouselCircuitPuzzle : MonoBehaviour
         RenderSettings.ambientGroundColor = ScaleAmbientColor(restoredAmbientGround, ambientStrength);
         RenderSettings.ambientIntensity = 1f;
         RenderSettings.reflectionIntensity = 0.1f * brightness;
-
-        // The switches reflect the dim ambient light and lantern, but do not glow until solved.
-        SetIndicatorEmission(onIndicator, brightness);
-        SetIndicatorEmission(offIndicator, brightness);
     }
 
     static Color ScaleAmbientColor(Color tint, float strength)
@@ -390,12 +391,12 @@ public class CarouselCircuitPuzzle : MonoBehaviour
     }
 #endif
 
-    void SetIndicatorEmission(Material indicator, float brightness)
+    void SetIndicatorEmission(Material indicator)
     {
         if (indicator == null || !indicator.HasProperty("_EmissionColor") ||
             !indicator.HasProperty("_BaseColor")) return;
 
-        indicator.SetColor("_EmissionColor", indicator.GetColor("_BaseColor") * (0.65f * brightness));
+        indicator.SetColor("_EmissionColor", indicator.GetColor("_BaseColor") * indicatorGlowStrength);
     }
 
     void SetMaterialFloat(int slot, string property, float value)

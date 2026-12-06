@@ -1147,6 +1147,7 @@ MonoBehaviour:
   onMaterial: {fileID: 2100000, guid: 0540da51facd24aa7aaa0cfa47c86f21, type: 2}
   offMaterial: {fileID: 2100000, guid: 1cbffcef713ef421b9eabd8988464449, type: 2}
   emissiveIndicators: 1
+  indicatorGlowStrength: 3
   carouselAnimator: {fileID: 660336591}
   horse1Material: {fileID: 2100000, guid: cfb5a16c25446461b8d3d026d0042145, type: 2}
   horse2Material: {fileID: 2100000, guid: 559bc67836b2f494b905e930edd9db48, type: 2}
@@ -13820,7 +13821,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalCameraData
   m_RenderShadows: 1
-  m_RequiresDepthTextureOption: 2
+  m_RequiresDepthTextureOption: 1
   m_RequiresOpaqueTextureOption: 2
   m_CameraType: 0
   m_Cameras: []
@@ -14035,6 +14036,60 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 2fe0e5196d59e1f7b9d4bfec8c7179d6, type: 3}
+--- !u!1 &2300920040
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2300920041}
+  - component: {fileID: 2300920042}
+  m_Layer: 0
+  m_Name: Carnival Boundary Fog
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2300920041
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2300920040}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2300920042
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2300920040}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f528c28a3bb64337b46a4d46d6df4dad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CarnivalBoundaryFog
+  carnivalArea: {fileID: 1748788425}
+  fogVolumePrefab: {fileID: 5189911153768628949, guid: 8b6f2470d83d6436ca49aa95c5ee4533, type: 3}
+  edgeInset: 2
+  wallThickness: 1
+  wallHeight: 20
+  fogHeight: 1.6
+  fogWidth: 7
+  fogDensity: 0.24
+  fogColor: {r: 0.14, g: 0.16, b: 0.19, a: 0.85}
+  fogNoiseScale: 0.35
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -14058,3 +14113,4 @@ SceneRoots:
   - {fileID: 2069176687}
   - {fileID: 130281197}
   - {fileID: 1713763727}
+  - {fileID: 2300920041}
