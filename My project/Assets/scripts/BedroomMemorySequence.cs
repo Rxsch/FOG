@@ -11,6 +11,9 @@ public sealed class BedroomMemorySequence : MonoBehaviour
     [SerializeField] private Transform note;
     [SerializeField] private Transform whiskyBottle;
     [SerializeField] private Vector3 whiskyFloorPosition = new Vector3(10.8f, 4.04f, 82.45f);
+    [SerializeField] private Transform[] extraWhiskyBottles;
+    [SerializeField] private Vector3[] extraWhiskyFloorPositions;
+    [SerializeField] private Transform[] floorClutter;
     [SerializeField] private Collider woodenDoor;
     [SerializeField] private BedroomTrafficLoop traffic;
     [SerializeField] private BedroomCardiacMonitor cardiacMonitor;
@@ -55,6 +58,7 @@ public sealed class BedroomMemorySequence : MonoBehaviour
     [SerializeField] private GameObject engineSmokePrefab;
     [Header("Bedroom exit")]
     [SerializeField] private GameObject doorHand;
+    [SerializeField] private GameObject defaultCrosshair;
     [SerializeField] private GameObject oldDoorText;
     [SerializeField] private string nextScene = "Carnival_Combined";
     [Tooltip("Maximum distance for an aimed door interaction.")]
@@ -81,6 +85,8 @@ public sealed class BedroomMemorySequence : MonoBehaviour
     // Keep the existing curve's control points independent of the new clip lengths.
     private const float SkidPathReferenceSeconds = 2.60f - 0.66f;
     private bool effectsPaused;
+    private bool zoomHintDismissed;
+    private bool hidDefaultCrosshair;
     private PauseMenu pauseMenu;
     private bool restorePauseMenu;
 
@@ -149,13 +155,27 @@ public sealed class BedroomMemorySequence : MonoBehaviour
 
     private void PlaceBottle()
     {
-        if (whiskyBottle == null) return;
-        Renderer[] renderers = whiskyBottle.GetComponentsInChildren<Renderer>();
+        PlaceProp(whiskyBottle, whiskyFloorPosition, true);
+        if (extraWhiskyBottles != null && extraWhiskyFloorPositions != null)
+        {
+            int count = Mathf.Min(extraWhiskyBottles.Length, extraWhiskyFloorPositions.Length);
+            for (int i = 0; i < count; i++)
+                PlaceProp(extraWhiskyBottles[i], extraWhiskyFloorPositions[i], true);
+        }
+        if (floorClutter != null)
+            foreach (Transform prop in floorClutter)
+                if (prop != null) PlaceProp(prop, new Vector3(prop.position.x, whiskyFloorPosition.y, prop.position.z), false);
+    }
+
+    private static void PlaceProp(Transform prop, Vector3 position, bool alignCentre)
+    {
+        if (prop == null) return;
+        Renderer[] renderers = prop.GetComponentsInChildren<Renderer>();
         if (renderers.Length == 0) return;
         Bounds bounds = renderers[0].bounds;
         foreach (Renderer renderer in renderers) bounds.Encapsulate(renderer.bounds);
-        whiskyBottle.position += new Vector3(whiskyFloorPosition.x - bounds.center.x,
-            whiskyFloorPosition.y - bounds.min.y, whiskyFloorPosition.z - bounds.center.z);
+        prop.position += new Vector3(alignCentre ? position.x - bounds.center.x : 0f,
+            position.y - bounds.min.y, alignCentre ? position.z - bounds.center.z : 0f);
     }
 
     private void Update()
@@ -177,6 +197,7 @@ public sealed class BedroomMemorySequence : MonoBehaviour
                 restorePauseMenu = false;
                 // Closing the message arms the memory exactly once. Looking at a
                 // particular point in the window is not an additional trigger.
+                zoomHintDismissed = false;
                 stage = Stage.WaitingForTraffic;
                 traffic.BeginSilence();
                 FogFeedbackOverlay.ShowNotice("Something is wrong outside.", 3f);
@@ -185,6 +206,8 @@ public sealed class BedroomMemorySequence : MonoBehaviour
         }
         if (Time.timeScale <= 0f || PauseMenu.IsPaused || FogInventoryHUD.IsJournalOpen ||
             FogCodePanel.IsModalOpen || (noteUI != null && noteUI.IsOpen)) return;
+
+        if (Input.GetMouseButton(1)) zoomHintDismissed = true;
 
         switch (stage)
         {
@@ -205,7 +228,8 @@ public sealed class BedroomMemorySequence : MonoBehaviour
                     FogFeedbackOverlay.RequestPrompt("THE DOOR IS LOCKED", 30);
                 break;
             case Stage.WaitingForTraffic:
-                FogFeedbackOverlay.RequestPrompt("LOOK OUT THE WINDOW", 25);
+                if (!zoomHintDismissed)
+                    FogFeedbackOverlay.RequestPrompt("RIGHT CLICK TO ZOOM", 25);
                 // Let the existing cars clear the road, then run automatically,
                 // even if the player is facing away or walking toward the door.
                 if (traffic.IsSilent)
@@ -215,6 +239,11 @@ public sealed class BedroomMemorySequence : MonoBehaviour
                 }
                 break;
             case Stage.Crash:
+                if (!zoomHintDismissed)
+                    FogFeedbackOverlay.RequestPrompt("RIGHT CLICK TO ZOOM", 25);
+                if (IsDoorInReach())
+                    FogFeedbackOverlay.RequestPrompt("THE DOOR IS LOCKED", 30);
+                break;
             case Stage.AfterCrash:
                 if (IsDoorInReach())
                     FogFeedbackOverlay.RequestPrompt("THE DOOR IS LOCKED", 30);
@@ -233,8 +262,27 @@ public sealed class BedroomMemorySequence : MonoBehaviour
                         else Debug.LogError("Bedroom exit scene is missing from Build Profiles: " + nextScene, this);
                     }
                 }
-                else FogFeedbackOverlay.RequestPrompt("SOMEONE IS AT THE DOOR", 20);
                 break;
+        }
+    }
+
+    // Run after legacy interaction scripts so the grab icon matches the actual exit state.
+    private void LateUpdate()
+    {
+        bool showHand = stage == Stage.Exit && Time.timeScale > 0f && !PauseMenu.IsPaused &&
+            !FogInventoryHUD.IsJournalOpen && !FogCodePanel.IsModalOpen &&
+            (noteUI == null || !noteUI.IsOpen) && IsDoorInReach();
+        if (doorHand != null && doorHand.activeSelf != showHand) doorHand.SetActive(showHand);
+        if (defaultCrosshair == null) return;
+        if (showHand && defaultCrosshair.activeSelf)
+        {
+            defaultCrosshair.SetActive(false);
+            hidDefaultCrosshair = true;
+        }
+        else if (!showHand && hidDefaultCrosshair)
+        {
+            defaultCrosshair.SetActive(true);
+            hidDefaultCrosshair = false;
         }
     }
 
