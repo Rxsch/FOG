@@ -5,6 +5,7 @@ Shader "FOG/StaticWorldFog"
         _FogColor ("Fog Color", Color) = (0.24, 0.32, 0.36, 1)
         _FogDensity ("Density", Range(0, 0.5)) = 0.13
         _NoiseScale ("World Noise Scale", Range(0.02, 2)) = 0.35
+        _FogEdgeFade ("Edge Fade (XYZ)", Vector) = (0.17, 0.17, 0.17, 0)
     }
 
     SubShader
@@ -39,6 +40,7 @@ Shader "FOG/StaticWorldFog"
                 float4 _FogColor;
                 float _FogDensity;
                 float _NoiseScale;
+                float4 _FogEdgeFade;
             CBUFFER_END
 
             struct Attributes
@@ -133,7 +135,8 @@ Shader "FOG/StaticWorldFog"
                     float t = entry + (i + 0.5) * stepLength;
                     float3 pOS = originOS + rayOS * t;
                     float3 edgeDistance = 0.5 - abs(pOS);
-                    float edge = smoothstep(0.0, 0.17, min(edgeDistance.x, min(edgeDistance.y, edgeDistance.z)));
+                    float3 fadeDistance = edgeDistance / max(_FogEdgeFade.xyz, 0.0001);
+                    float edge = smoothstep(0.0, 1.0, min(fadeDistance.x, min(fadeDistance.y, fadeDistance.z)));
                     float3 pWS = originWS + rayWS * t;
                     float cloud = FogNoise(pWS * _NoiseScale * float3(1.0, 1.6, 1.0));
                     float density = edge * lerp(0.35, 1.0, smoothstep(0.15, 0.85, cloud));
