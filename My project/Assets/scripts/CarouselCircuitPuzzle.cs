@@ -23,6 +23,9 @@ public class CarouselCircuitPuzzle : MonoBehaviour
     [Header("Carnival power restoration")]
     [SerializeField] private Transform carnivalLightingRoot;
     [SerializeField, Min(0f)] private float lightRestoreSeconds = 5f;
+    [SerializeField] private bool pitchBlackUntilSolved;
+    [SerializeField] private Color restoredAmbientEquator = new Color(0.114f, 0.125f, 0.133f, 1f);
+    [SerializeField] private Color restoredAmbientGround = new Color(0.047f, 0.043f, 0.035f, 1f);
 
     public bool IsSolved { get; private set; }
     public bool[] states = new bool[9];
@@ -230,8 +233,8 @@ public class CarouselCircuitPuzzle : MonoBehaviour
 
     void CapturePowerLighting()
     {
-        // Scan only the carnival environment. The control panel, player lantern,
-        // ambient directional light and later-stage objects keep their own behaviour.
+        // Scan only the carnival environment. The control-panel indicators are
+        // handled separately; the player lantern and later-stage objects stay untouched.
         foreach (Renderer renderer in carnivalLightingRoot.GetComponentsInChildren<Renderer>(true))
         {
             if (!(renderer is MeshRenderer) && !(renderer is SkinnedMeshRenderer)) continue;
@@ -309,6 +312,9 @@ public class CarouselCircuitPuzzle : MonoBehaviour
 
     void ApplyPowerLighting(float brightness)
     {
+        if (pitchBlackUntilSolved)
+            ApplyBlackoutLighting(brightness);
+
         foreach (EmissionSlot slot in emissionSlots)
         {
             if (slot.renderer == null) continue;
@@ -327,6 +333,31 @@ public class CarouselCircuitPuzzle : MonoBehaviour
         foreach (FixtureLight fixture in fixtureLights)
             if (fixture.light != null)
                 fixture.light.intensity = fixture.originalIntensity * brightness;
+    }
+
+    void ApplyBlackoutLighting(float brightness)
+    {
+        // The sky stays black at every stage. Only after solving does the
+        // environment regain its subtle original ambient fill and reflections.
+        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+        RenderSettings.ambientSkyColor = Color.black;
+        RenderSettings.ambientEquatorColor = Color.Lerp(Color.black, restoredAmbientEquator, brightness);
+        RenderSettings.ambientGroundColor = Color.Lerp(Color.black, restoredAmbientGround, brightness);
+        RenderSettings.ambientIntensity = brightness;
+        RenderSettings.reflectionIntensity = 0.1f * brightness;
+
+        // Before the solution, the red and green switches are ordinary lit
+        // surfaces: the player's lantern reveals them, not their own glow.
+        SetIndicatorEmission(onIndicator, brightness);
+        SetIndicatorEmission(offIndicator, brightness);
+    }
+
+    void SetIndicatorEmission(Material indicator, float brightness)
+    {
+        if (indicator == null || !indicator.HasProperty("_EmissionColor") ||
+            !indicator.HasProperty("_BaseColor")) return;
+
+        indicator.SetColor("_EmissionColor", indicator.GetColor("_BaseColor") * (0.65f * brightness));
     }
 
     void SetMaterialFloat(int slot, string property, float value)
