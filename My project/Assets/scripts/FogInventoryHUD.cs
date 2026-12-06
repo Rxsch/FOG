@@ -375,6 +375,24 @@ public sealed class FogInventoryHUD : MonoBehaviour
         return count;
     }
 
+    private static GUIStyle CreateClueHeadingStyle()
+    {
+        GUIStyle heading = new GUIStyle(GUI.skin.label);
+        heading.fontSize = 12;
+        heading.fontStyle = FontStyle.Bold;
+        heading.normal.textColor = new Color(0.85f, 0.76f, 0.58f);
+        return heading;
+    }
+
+    private static GUIStyle CreateClueBodyStyle()
+    {
+        GUIStyle body = new GUIStyle(GUI.skin.label);
+        body.fontSize = 14;
+        body.wordWrap = true;
+        body.normal.textColor = Color.white;
+        return body;
+    }
+
     private void DrawAsylumObjectives()
     {
         int count = CountUVClues();
@@ -384,14 +402,8 @@ public sealed class FogInventoryHUD : MonoBehaviour
         Color gold = new Color(0.85f, 0.76f, 0.58f);
         Color border = new Color(0.55f, 0.49f, 0.36f, 0.9f);
 
-        GUIStyle heading = new GUIStyle(GUI.skin.label);
-        heading.fontSize = 12;
-        heading.fontStyle = FontStyle.Bold;
-        heading.normal.textColor = gold;
-        GUIStyle body = new GUIStyle(GUI.skin.label);
-        body.fontSize = 14;
-        body.wordWrap = true;
-        body.normal.textColor = Color.white;
+        GUIStyle heading = CreateClueHeadingStyle();
+        GUIStyle body = CreateClueBodyStyle();
         GUIStyle digitStyle = new GUIStyle(GUI.skin.label);
         digitStyle.fontSize = 22;
         digitStyle.fontStyle = FontStyle.Bold;
@@ -447,14 +459,26 @@ public sealed class FogInventoryHUD : MonoBehaviour
         if (content == "CLUES")
             content += "\n  Explore to find clues";
 
-        int rows = content.Split('\n').Length;
-        float width = 230f;
-        float height = 20f + rows * 24f;
-        GUIStyle style = new GUIStyle(GUI.skin.box);
-        style.fontSize = 16;
-        style.alignment = TextAnchor.UpperLeft;
-        style.normal.textColor = new Color(0.92f, 0.91f, 0.85f);
-        GUI.Box(new Rect(Screen.width - width - 18f, 18f, width, height), content, style);
+        // Match the Asylum objective HUD's typography, spacing and colors.
+        string[] rows = content.Split('\n');
+        float width = Mathf.Min(310f, Screen.width - 36f);
+        float x = Screen.width - width - 18f + 12f;
+        float y = 26f;
+        float inner = width - 24f;
+        GUIStyle heading = CreateClueHeadingStyle();
+        GUIStyle body = CreateClueBodyStyle();
+
+        GUI.Label(new Rect(x, y, inner, 18f), rows[0], heading);
+        DrawIconRect(new Rect(x, y + 20f, inner, 1f),
+            new Color(0.55f, 0.49f, 0.36f, 0.9f));
+        y += 25f;
+        for (int i = 1; i < rows.Length; i++)
+        {
+            string line = rows[i].TrimStart();
+            float height = Mathf.Max(20f, body.CalcHeight(new GUIContent(line), inner));
+            GUI.Label(new Rect(x, y, inner, height), line, body);
+            y += height;
+        }
     }
 
     private void OnGUI()
