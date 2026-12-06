@@ -9821,6 +9821,15 @@ MonoBehaviour:
   ticketsSuccessSound: {fileID: 0}
   codeSuccessSound: {fileID: 0}
   successVolume: 0.1
+  girlVoice01: {fileID: 0}
+  girlVoice02: {fileID: 0}
+  girlVoice03: {fileID: 0}
+  girlVoice04: {fileID: 0}
+  girlVoice05: {fileID: 0}
+  girlVoice06: {fileID: 0}
+  girlVoice07: {fileID: 0}
+  girlVoiceInterval: 15
+  girlVoiceVolume: 0.5
   currentStage: 1
 --- !u!1 &1730432449
 GameObject:

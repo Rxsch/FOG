@@ -40,6 +40,20 @@ public class CarnivalProgressManager : MonoBehaviour
     [SerializeField] private AudioClip codeSuccessSound;
     [SerializeField, Range(0f, 1f)] private float successVolume = 0.35f;
 
+    [Header("Puzzle 1 - Girl Voice")]
+    [Tooltip("Optional clips. Fill them in the order you want them to play.")]
+    [SerializeField] private AudioClip girlVoice01;
+    [SerializeField] private AudioClip girlVoice02;
+    [SerializeField] private AudioClip girlVoice03;
+    [SerializeField] private AudioClip girlVoice04;
+    [SerializeField] private AudioClip girlVoice05;
+    [SerializeField] private AudioClip girlVoice06;
+    [SerializeField] private AudioClip girlVoice07;
+    [SerializeField, Min(0.1f)] private float girlVoiceInterval = 15f;
+    [SerializeField, Range(0f, 1f)] private float girlVoiceVolume = 0.5f;
+
+    private AudioSource girlVoiceSource;
+    private Coroutine girlVoiceRoutine;
     private AudioSource successSource;
     private float musicVolume;
     private Coroutine musicTransition;
@@ -106,6 +120,7 @@ public class CarnivalProgressManager : MonoBehaviour
         stage3TicketManager.SetActive(true);
 
         StartCoroutine(ShowFirstInstruction());
+        StartPuzzleOneVoices();
     }
 
     IEnumerator ShowFirstInstruction()
@@ -147,6 +162,7 @@ public class CarnivalProgressManager : MonoBehaviour
     void StartStage2(bool fromRetry = false)
     {
         currentStage = 2;
+        StopPuzzleOneVoiceSchedule();
         circuitInteractor.enabled = false;
         // The success audio lives on this manager, so disabling the ticket manager
         // no longer interrupts the chime.
@@ -207,6 +223,61 @@ public class CarnivalProgressManager : MonoBehaviour
         FogFeedbackOverlay.ShowSmokeMessage(stage3SmokeInstruction, 4f);
 
         Debug.Log("Carnival Stage 3 started.");
+    }
+
+    void StartPuzzleOneVoices()
+    {
+        AudioClip[] clips =
+        {
+            girlVoice01, girlVoice02, girlVoice03, girlVoice04,
+            girlVoice05, girlVoice06, girlVoice07
+        };
+
+        // Empty slots are skipped; no source or routine is needed if all are empty.
+        bool hasClip = false;
+        foreach (AudioClip clip in clips)
+            if (clip != null) hasClip = true;
+        if (!hasClip) return;
+
+        girlVoiceSource = gameObject.AddComponent<AudioSource>();
+        girlVoiceSource.playOnAwake = false;
+        girlVoiceSource.spatialBlend = 0f;
+        girlVoiceSource.loop = false;
+        girlVoiceRoutine = StartCoroutine(PlayPuzzleOneVoices(clips));
+    }
+
+    IEnumerator PlayPuzzleOneVoices(AudioClip[] clips)
+    {
+        foreach (AudioClip clip in clips)
+        {
+            if (clip == null) continue;
+
+            // Wait 15 gameplay seconds from the start of the previous line (or scene).
+            yield return new WaitForSeconds(Mathf.Max(0.1f, girlVoiceInterval));
+
+            // Longer lines finish before another starts.
+            while (girlVoiceSource.isPlaying && currentStage == 1 && !circuitPuzzle.IsSolved)
+                yield return null;
+
+            // The stage transition may not have run yet on this frame.
+            if (currentStage != 1 || circuitPuzzle.IsSolved)
+                break;
+
+            girlVoiceSource.volume = girlVoiceVolume;
+            girlVoiceSource.clip = clip;
+            girlVoiceSource.Play();
+        }
+        girlVoiceRoutine = null;
+    }
+
+    void StopPuzzleOneVoiceSchedule()
+    {
+        if (girlVoiceRoutine != null)
+        {
+            StopCoroutine(girlVoiceRoutine);
+            girlVoiceRoutine = null;
+        }
+        // Do not stop the AudioSource: the current phrase must finish naturally.
     }
 
     void InitializeSuccessSounds()
