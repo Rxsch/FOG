@@ -178,8 +178,13 @@ MonoBehaviour:
       m_Calls: []
   m_text: QUIT
   m_isRightToLeft: 0
+<<<<<<< Updated upstream
   m_fontAsset: {fileID: 11400000, guid: 59732ad43861149c3abca809fb6145fb, type: 2}
   m_sharedMaterial: {fileID: 6278914080783600694, guid: 59732ad43861149c3abca809fb6145fb, type: 2}
+=======
+  m_fontAsset: {fileID: 11400000, guid: 6e43aafaca97a8b409dc563b66dca0a5, type: 2}
+  m_sharedMaterial: {fileID: 6869980530058479865, guid: 6e43aafaca97a8b409dc563b66dca0a5, type: 2}
+>>>>>>> Stashed changes
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -434,8 +439,13 @@ MonoBehaviour:
       m_Calls: []
   m_text: FOG
   m_isRightToLeft: 0
+<<<<<<< Updated upstream
   m_fontAsset: {fileID: 11400000, guid: 59732ad43861149c3abca809fb6145fb, type: 2}
   m_sharedMaterial: {fileID: 6278914080783600694, guid: 59732ad43861149c3abca809fb6145fb, type: 2}
+=======
+  m_fontAsset: {fileID: 11400000, guid: 6e43aafaca97a8b409dc563b66dca0a5, type: 2}
+  m_sharedMaterial: {fileID: 6869980530058479865, guid: 6e43aafaca97a8b409dc563b66dca0a5, type: 2}
+>>>>>>> Stashed changes
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -569,10 +579,15 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Start
+  m_text: START
   m_isRightToLeft: 0
+<<<<<<< Updated upstream
   m_fontAsset: {fileID: 11400000, guid: 59732ad43861149c3abca809fb6145fb, type: 2}
   m_sharedMaterial: {fileID: 6278914080783600694, guid: 59732ad43861149c3abca809fb6145fb, type: 2}
+=======
+  m_fontAsset: {fileID: 11400000, guid: 6e43aafaca97a8b409dc563b66dca0a5, type: 2}
+  m_sharedMaterial: {fileID: 6869980530058479865, guid: 6e43aafaca97a8b409dc563b66dca0a5, type: 2}
+>>>>>>> Stashed changes
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -596,8 +611,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 150
-  m_fontSizeBase: 150
+  m_fontSize: 100
+  m_fontSizeBase: 100
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -1180,6 +1195,28 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MenuStuff
   nextSceneName: Bedroom
+  clownDeathBackground: {fileID: 0}
+  clownDeathStab: {fileID: 0}
+  clownDeathStabStartSeconds: 0
+  clownDeathStabVolume: 1
+  clownDeathLoop: {fileID: 0}
+  clownDeathLoopVolume: 0.5
+  clownDeathLoopFadeIn: 1.5
+  clownDeathLoopFadeOut: 1
+  monsterDeathInitial: {fileID: 0}
+  monsterDeathInitialStartSeconds: 0
+  monsterDeathInitialVolume: 1
+  monsterDeathLoop: {fileID: 0}
+  monsterDeathLoopVolume: 0.5
+  monsterDeathLoopFadeIn: 1.5
+  monsterDeathLoopFadeOut: 1
+  asylumDeathInitial: {fileID: 0}
+  asylumDeathInitialStartSeconds: 0
+  asylumDeathInitialVolume: 1
+  asylumDeathLoop: {fileID: 0}
+  asylumDeathLoopVolume: 0.5
+  asylumDeathLoopFadeIn: 1.5
+  asylumDeathLoopFadeOut: 1
 --- !u!1 &1953114452
 GameObject:
   m_ObjectHideFlags: 0

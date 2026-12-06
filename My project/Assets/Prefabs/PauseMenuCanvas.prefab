@@ -130,6 +130,7 @@ MonoBehaviour:
   pausePanel: {fileID: 2008978903158703823}
   optionsPanel: {fileID: 928552714557109389}
   mainMenuSceneName: MainMenu
+  volumeSlider: {fileID: 0}
 --- !u!1 &2008978903158703823
 GameObject:
   m_ObjectHideFlags: 0
@@ -561,6 +562,7 @@ MonoBehaviour:
   pausePanel: {fileID: 0}
   optionsPanel: {fileID: 0}
   mainMenuSceneName: MainMenu
+  volumeSlider: {fileID: 0}
 --- !u!1 &4751583517897773451
 GameObject:
   m_ObjectHideFlags: 0
@@ -1004,8 +1006,13 @@ MonoBehaviour:
       m_Calls: []
   m_text: Options
   m_isRightToLeft: 0
+<<<<<<< Updated upstream
   m_fontAsset: {fileID: 11400000, guid: 59732ad43861149c3abca809fb6145fb, type: 2}
   m_sharedMaterial: {fileID: 6278914080783600694, guid: 59732ad43861149c3abca809fb6145fb, type: 2}
+=======
+  m_fontAsset: {fileID: 11400000, guid: 6e43aafaca97a8b409dc563b66dca0a5, type: 2}
+  m_sharedMaterial: {fileID: 6869980530058479865, guid: 6e43aafaca97a8b409dc563b66dca0a5, type: 2}
+>>>>>>> Stashed changes
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1907,8 +1914,13 @@ MonoBehaviour:
       m_Calls: []
   m_text: Resume
   m_isRightToLeft: 0
+<<<<<<< Updated upstream
   m_fontAsset: {fileID: 11400000, guid: 59732ad43861149c3abca809fb6145fb, type: 2}
   m_sharedMaterial: {fileID: 6278914080783600694, guid: 59732ad43861149c3abca809fb6145fb, type: 2}
+=======
+  m_fontAsset: {fileID: 11400000, guid: 6e43aafaca97a8b409dc563b66dca0a5, type: 2}
+  m_sharedMaterial: {fileID: 6869980530058479865, guid: 6e43aafaca97a8b409dc563b66dca0a5, type: 2}
+>>>>>>> Stashed changes
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []

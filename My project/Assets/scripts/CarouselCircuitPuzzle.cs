@@ -52,6 +52,16 @@ public class CarouselCircuitPuzzle : MonoBehaviour
 
         UpdateVisuals();
         CheckSolved();
+<<<<<<< Updated upstream
+=======
+
+        if (!IsSolved)
+        {
+            int lit = 0;
+            foreach (bool state in states)
+                if (state) lit++;
+        }
+>>>>>>> Stashed changes
     }
 
     void Toggle(int index)
