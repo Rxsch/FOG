@@ -737,6 +737,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 7047464929666956578, guid: 24813ffca58290549b7220dbab2719f1, type: 3}
       insertIndex: -1
       addedObject: {fileID: 169193638}
+    - targetCorrespondingSourceObject: {fileID: 7047464929666956578, guid: 24813ffca58290549b7220dbab2719f1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2300900050}
   m_SourcePrefab: {fileID: 100100000, guid: 24813ffca58290549b7220dbab2719f1, type: 3}
 --- !u!4 &169193635 stripped
 Transform:
@@ -850,6 +853,25 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &2300900050
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 169193636}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a56188e82e74d7ea57a6c1494d90730, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  breathingClip: {fileID: 0}
+  volume: 0.65
+  fadeInSeconds: 1.5
+  fadeOutSeconds: 2
+  soundOrigin: {fileID: 1688828665}
+  minDistance: 2
+  maxDistance: 25
 --- !u!114 &169193639
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -181,17 +181,25 @@ public sealed class FogSceneTransition : MonoBehaviour
 
     private IEnumerator FadeOutForSceneExit(CanvasGroup group, float start)
     {
-        // Fade Asylum music in parallel with the existing black overlay.
-        // Finish the selected audio fade before loading death or ending audio.
+        // Fade scene audio in parallel with the existing black overlay.
+        // Finish any active audio fade before loading the next scene.
         AsylumMusic music = null;
-        if (SceneManager.GetActiveScene().name == "Asylum")
+        BeastBreathingAudio breathing = null;
+        string sceneName = SceneManager.GetActiveScene().name;
+        if (sceneName == "Asylum")
         {
             music = FindFirstObjectByType<AsylumMusic>();
             if (music != null) music.FadeForExit();
         }
+        else if (sceneName == "Carnival_Combined" || sceneName == "Carnival_Puzzle3")
+        {
+            breathing = FindFirstObjectByType<BeastBreathingAudio>();
+            if (breathing != null) breathing.FadeForExit();
+        }
 
         yield return FadeTo(group, start, 1f);
-        while (music != null && music.IsFadingOut)
+        while ((music != null && music.IsFadingOut) ||
+               (breathing != null && breathing.IsFadingOut))
             yield return null;
     }
 

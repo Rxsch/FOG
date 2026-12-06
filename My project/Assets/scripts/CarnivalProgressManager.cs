@@ -736,6 +736,11 @@ public class CarnivalProgressManager : MonoBehaviour
     {
         currentStage = 4;
         StopStage3Music();
+        if (patrolEnemies != null)
+        {
+            BeastBreathingAudio breathing = patrolEnemies.GetComponentInChildren<BeastBreathingAudio>(true);
+            if (breathing != null) breathing.FadeForExit();
+        }
         if (codeSuccessSound != null && successSource != null)
             successSource.PlayOneShot(codeSuccessSound, successVolume);
 
