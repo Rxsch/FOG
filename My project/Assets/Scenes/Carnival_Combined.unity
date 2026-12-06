@@ -9824,8 +9824,8 @@ MonoBehaviour:
   girlVoice01: {fileID: 8300000, guid: 7dcdae01b31ff3a9aa5a97bcdb9f8792, type: 3}
   girlVoice02: {fileID: 8300000, guid: 5a6aa480a515f16b08214f646215bca5, type: 3}
   girlVoice03: {fileID: 8300000, guid: a14fcc2c34c529dfdb230611df9ada25, type: 3}
-  girlVoice04: {fileID: 0}
-  girlVoice05: {fileID: 0}
+  girlVoice04: {fileID: 8300000, guid: 651cb2c14e1aee1cb8a95e72597a0542, type: 3}
+  girlVoice05: {fileID: 8300000, guid: 1962a0b7319121cd7abc57dd840f4758, type: 3}
   girlVoice06: {fileID: 0}
   girlVoice07: {fileID: 0}
   girlVoiceInterval: 1
