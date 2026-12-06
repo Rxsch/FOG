@@ -990,9 +990,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MenuStuff
   nextSceneName: Carnival
   clownDeathBackground: {fileID: 1805998233}
-  clownDeathStab: {fileID: 0}
+  clownDeathStab: {fileID: 8300000, guid: 73aa37b5df68924bc8b5299ff5b5cdb7, type: 3}
   clownDeathStabVolume: 1
-  clownDeathLoop: {fileID: 0}
+  clownDeathLoop: {fileID: 8300000, guid: 08889733ba1185b13aebe8d3a33ba096, type: 3}
   clownDeathLoopVolume: 0.5
   clownDeathLoopFadeIn: 1.5
   clownDeathLoopFadeOut: 1
