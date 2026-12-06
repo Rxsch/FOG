@@ -17,7 +17,7 @@ public sealed class BedroomMemorySequence : MonoBehaviour
     [SerializeField] private BedroomExteriorWeather weather;
     [Tooltip("Separate tyre screech recording.")]
     [SerializeField] private AudioClip tyreScreech;
-    [Tooltip("Separate crash impact recording, played at tree contact.")]
+    [Tooltip("Crash.mp3: final tyre squeal followed by the impact and its tail.")]
     [SerializeField] private AudioClip collision;
     [SerializeField] private AudioClip doorKnocks;
 
@@ -26,8 +26,12 @@ public sealed class BedroomMemorySequence : MonoBehaviour
     [SerializeField, Min(0f)] private float screechStartSeconds = 1.90f;
     [Tooltip("The loud final squeal, when the car starts its turn toward the tree.")]
     [SerializeField, Min(0f)] private float screechFinalTurnSeconds = 4.48f;
-    [Tooltip("End of the tyre squeal; start the separate impact here.")]
+    [Tooltip("Reference end of the original tyre squeal. Keeps the existing driving timing.")]
     [SerializeField, Min(0.1f)] private float screechEndSeconds = 6.22f;
+    [Tooltip("Start position in Crash.mp3, skipping its nearly silent introduction.")]
+    [SerializeField, Min(0f)] private float collisionStartSeconds = 0.65f;
+    [Tooltip("Position of the main boom in Crash.mp3. The bumper contacts the tree at this sample.")]
+    [SerializeField, Min(0f)] private float collisionImpactSeconds = 1.80f;
     [SerializeField, Min(1f)] private float approachSpeed = 13.5f;
     [Tooltip("Approach speed multiplier. The two sound effects play at normal pitch.")]
     [SerializeField, Range(1f, 3f)] private float crashPlaybackSpeed = 2f;
@@ -68,7 +72,7 @@ public sealed class BedroomMemorySequence : MonoBehaviour
     private NoteUI noteUI;
     private BedroomTrafficCarFactory carFactory;
     private Transform crashCar;
-    private AudioSource roadSound, doorSound, crashEngine;
+    private AudioSource roadSound, collisionSound, doorSound, crashEngine;
     private Vector3 windowCentre, windowInward, crashCentre, roadDirection, roadRight;
     private float lane;
     private Vector3 impactHeading, impactCarPosition;
@@ -106,6 +110,8 @@ public sealed class BedroomMemorySequence : MonoBehaviour
         }
         roadSound = CreateEmitter("Memory road audio", crashCentre + Vector3.up, 17f, 90f, 0.95f);
         roadSound.gameObject.AddComponent<AudioLowPassFilter>().cutoffFrequency = 4800f;
+        collisionSound = CreateEmitter("Memory crash audio", crashCentre + Vector3.up, 17f, 90f, 0.95f);
+        collisionSound.gameObject.AddComponent<AudioLowPassFilter>().cutoffFrequency = 4800f;
         weather.Initialize(windowCentre, -windowInward, Mathf.Min(traffic.RoadStart.y, crashTree.position.y));
         PreloadClip(tyreScreech);
         PreloadClip(collision);
@@ -159,6 +165,7 @@ public sealed class BedroomMemorySequence : MonoBehaviour
         {
             effectsPaused = paused;
             SetAudioPaused(roadSound, paused);
+            SetAudioPaused(collisionSound, paused);
             SetAudioPaused(doorSound, paused);
             SetAudioPaused(crashEngine, paused);
         }
@@ -356,8 +363,8 @@ public sealed class BedroomMemorySequence : MonoBehaviour
         Quaternion hitHeading = Quaternion.LookRotation(impactHeading, Vector3.up);
         crashCar.SetPositionAndRotation(start, roadHeading);
 
-        // Screech.mp3 has two early squeals and a louder final skid. Play the
-        // active portion at normal pitch, with the impact on the separate clip.
+        // Keep the earlier squeals and original skid timing. The final part of
+        // the skid transitions into Crash.mp3, which has its own squeal and boom.
         bool hasScreech = tyreScreech != null && tyreScreech.loadState != AudioDataLoadState.Failed &&
             tyreScreech.length >= 0.25f;
         float clipLength = hasScreech ? tyreScreech.length : Mathf.Max(6.22f, screechEndSeconds);
@@ -369,6 +376,17 @@ public sealed class BedroomMemorySequence : MonoBehaviour
         float wobbleWithScreech = turnCue - startCue;
         int screechStartSample = hasScreech
             ? Mathf.Clamp(Mathf.RoundToInt(startCue * tyreScreech.frequency), 0, tyreScreech.samples - 1) : 0;
+        bool hasCollision = collision != null && collision.loadState != AudioDataLoadState.Failed &&
+            collision.frequency > 0 && collision.samples > 0;
+        int impactSample = hasCollision
+            ? Mathf.Clamp(Mathf.RoundToInt(collisionImpactSeconds * collision.frequency), 0, collision.samples - 1) : 0;
+        // Limit the lead-in to the available driving time, preserving the authored path.
+        int collisionStartSample = hasCollision
+            ? Mathf.Clamp(Mathf.RoundToInt(Mathf.Max(collisionStartSeconds,
+                (float)impactSample / collision.frequency - screechDuration) * collision.frequency), 0, impactSample) : 0;
+        float impactLead = hasCollision ? (float)(impactSample - collisionStartSample) / collision.frequency : 0f;
+        float crossfadeDuration = Mathf.Min(0.55f, impactLead * 0.6f);
+        const float roadVolume = 0.95f;
         const float finalSpeed = 0.44f;
         float brakeTravelTime = brakeDuration * (1f + finalSpeed) * 0.5f;
 
@@ -393,10 +411,14 @@ public sealed class BedroomMemorySequence : MonoBehaviour
         float preBrakeTime = approachTravelTime;
         float contactTime = preBrakeTime + brakeDuration;
         float soundStart = contactTime - screechDuration;
+        float collisionSoundStart = contactTime - impactLead;
         int restingHeartRate = cardiacMonitor.HeartRate;
 
         crashEngine = StartEngine(crashCar, approachEngine, 0.96f);
-        bool soundStarted = false, followAudio = false, brakesOn = false;
+        bool soundStarted = false, collisionStarted = false, followAudio = false, brakesOn = false;
+        AudioSource clockSource = null;
+        int clockStartSample = 0;
+        float clockAnchor = 0f;
         float elapsed = 0f;
         float previousAudioSeconds = -1f, stalledAudioSeconds = 0f;
         float slipSign = Mathf.Sign(Vector3.SignedAngle(impactHeading, roadDirection, Vector3.up));
@@ -417,23 +439,29 @@ public sealed class BedroomMemorySequence : MonoBehaviour
                 if (hasScreech)
                 {
                     roadSound.clip = tyreScreech;
+                    roadSound.volume = roadVolume;
                     roadSound.Play();
                     roadSound.timeSamples = screechStartSample;
+                    clockSource = roadSound;
+                    clockStartSample = screechStartSample;
+                    clockAnchor = soundStart;
                     followAudio = true;
                 }
             }
 
             if (followAudio)
             {
-                // Use the sample clock for the entire audible screech. If the
-                // sound cannot play, fall back to game time instead of hanging.
+                // Follow whichever clip currently drives the movement. The final
+                // skid follows Crash.mp3's samples all the way to its main boom.
                 float audioSeconds = Mathf.Max(0f,
-                    (float)(roadSound.timeSamples - screechStartSample) / tyreScreech.frequency);
-                if (roadSound.isPlaying && audioSeconds > previousAudioSeconds + 0.001f)
+                    (float)(clockSource.timeSamples - clockStartSample) / clockSource.clip.frequency);
+                if (clockSource.isPlaying && audioSeconds > previousAudioSeconds + 0.001f)
                 {
                     previousAudioSeconds = audioSeconds;
                     stalledAudioSeconds = 0f;
-                    elapsed = Mathf.Max(elapsed, soundStart + audioSeconds);
+                    elapsed = Mathf.Max(elapsed, clockAnchor + audioSeconds);
+                    if (clockSource == collisionSound && clockSource.timeSamples >= impactSample)
+                        elapsed = contactTime;
                 }
                 else
                 {
@@ -442,7 +470,35 @@ public sealed class BedroomMemorySequence : MonoBehaviour
                 }
             }
 
+            // Begin the new clip BEFORE contact; never replay its lead-in at impact.
+            if (!collisionStarted && hasCollision && impactLead > 0f && elapsed >= collisionSoundStart)
+            {
+                elapsed = collisionSoundStart;
+                collisionStarted = true;
+                collisionSound.transform.position = crashCar.position + Vector3.up * 0.4f;
+                collisionSound.clip = collision;
+                collisionSound.pitch = 1f;
+                collisionSound.loop = false;
+                collisionSound.volume = hasScreech && roadSound.isPlaying ? 0f : roadVolume;
+                collisionSound.Play();
+                collisionSound.timeSamples = collisionStartSample;
+                clockSource = collisionSound;
+                clockStartSample = collisionStartSample;
+                clockAnchor = collisionSoundStart;
+                previousAudioSeconds = -1f;
+                stalledAudioSeconds = 0f;
+                followAudio = true;
+            }
+
             float current = Mathf.Min(elapsed, contactTime);
+            if (collisionStarted)
+            {
+                float blend = crossfadeDuration > 0f && roadSound.isPlaying
+                    ? Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((current - collisionSoundStart) / crossfadeDuration)) : 1f;
+                collisionSound.volume = roadVolume * blend;
+                roadSound.volume = roadVolume * (1f - blend);
+                if (blend >= 1f && roadSound.isPlaying) roadSound.Stop();
+            }
             float braking = Mathf.Clamp(current - preBrakeTime, 0f, brakeDuration);
             float phase = braking / brakeDuration;
             float distance;
@@ -499,6 +555,7 @@ public sealed class BedroomMemorySequence : MonoBehaviour
             crashCar.SetPositionAndRotation(position, rotation);
             carFactory.RollWheels(crashCar, distance, steering);
             if (soundStarted) roadSound.transform.position = crashCar.position + Vector3.up * 0.4f;
+            if (collisionStarted) collisionSound.transform.position = crashCar.position + Vector3.up * 0.4f;
             UpdateEngine(crashEngine, crashCar, phase);
 
             if (current >= contactTime) break;
@@ -507,16 +564,30 @@ public sealed class BedroomMemorySequence : MonoBehaviour
                 elapsed += Time.deltaTime;
         }
 
-        // The separate impact sound starts on the same frame the nose touches
-        // the trunk, damage appears and the engine begins smoking.
+        // Contact is now the boom cue inside Crash.mp3, not the start of the file.
+        // Damage, smoke and 150 BPM appear on the same frame as tree contact.
         crashCar.SetPositionAndRotation(impactCarPosition, hitHeading);
-        roadSound.transform.position = crashCentre + Vector3.up * 0.75f;
+        collisionSound.transform.position = crashCentre + Vector3.up * 0.75f;
         cardiacMonitor.SetHeartRate(crashHeartRate);
         if (crashEngine != null) crashEngine.Stop();
         roadSound.Stop();
-        roadSound.clip = collision;
-        if (collision != null && collision.loadState != AudioDataLoadState.Failed)
-            roadSound.Play();
+        collisionSound.volume = roadVolume;
+        if (hasCollision)
+        {
+            if (!collisionStarted || !collisionSound.isPlaying)
+            {
+                // Missing/stalled lead-in: still play the boom at contact.
+                collisionSound.clip = collision;
+                collisionSound.Play();
+                collisionSound.timeSamples = impactSample;
+            }
+            else if (!followAudio)
+            {
+                // If the sample clock stalled, realign the continuing audio to contact.
+                collisionSound.timeSamples = impactSample;
+            }
+            // Otherwise the clip is already at the boom. Let its tail play naturally.
+        }
 
         carFactory.ApplyCrashDamage(crashCar, 0.94f, impactSide);
         StartEngineSmoke(crashCar);
@@ -539,7 +610,7 @@ public sealed class BedroomMemorySequence : MonoBehaviour
 
         // Finish the impact before the three-second outdoor fog fade and knocks.
         // Bounded waits ensure a stalled audio source cannot keep the door locked.
-        yield return WaitForAudioEnd(roadSound, collision != null ? collision.length + 0.5f : 0f);
+        yield return WaitForAudioEnd(collisionSound, hasCollision ? collision.length + 0.5f : 0f);
         yield return weather.FadeInFog();
         if (doorKnocks != null && doorKnocks.loadState != AudioDataLoadState.Failed)
         {

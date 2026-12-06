@@ -19241,11 +19241,13 @@ MonoBehaviour:
   cardiacMonitor: {fileID: 2410000118}
   weather: {fileID: 2420000063}
   tyreScreech: {fileID: 8300000, guid: 18725b8a3ff374479b658206a4109751, type: 3}
-  collision: {fileID: 8300000, guid: 365d83f4e523042ba83e178cff98ca65, type: 3}
+  collision: {fileID: 8300000, guid: 42bcd9629b37727c0be506783fe85aa0, type: 3}
   doorKnocks: {fileID: 8300000, guid: 4e026750f9a6390f1af61ed80a0fa7d8, type: 3}
   screechStartSeconds: 1.9
   screechFinalTurnSeconds: 4.48
   screechEndSeconds: 6.22
+  collisionStartSeconds: 0.65
+  collisionImpactSeconds: 1.8
   approachSpeed: 40
   crashPlaybackSpeed: 2.67
   approachEngine: {fileID: 8300000, guid: 3c8beaf72c544ac6b48076eb5f0e44c1, type: 3}
