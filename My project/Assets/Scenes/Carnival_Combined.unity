@@ -5145,7 +5145,10 @@ MonoBehaviour:
   playerCamera: {fileID: 2125823740}
   interactionDistance: 3
   defaultCrosshair: {fileID: 1395521052}
+  grabCrosshair: {fileID: 492890641}
   hoverScale: 1.6
+  circuitPuzzle: {fileID: 230056069}
+  panelResetButton: {fileID: 1495827480}
 --- !u!1 &1108656660
 GameObject:
   m_ObjectHideFlags: 0
