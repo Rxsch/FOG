@@ -6,6 +6,7 @@ public class CircuitPlayerInteractor : MonoBehaviour
     public float interactionDistance = 3f;
 
     public RectTransform defaultCrosshair;
+    public GameObject grabCrosshair;
     public float hoverScale = 1.6f;
 
     private Vector3 originalScale;
@@ -18,7 +19,8 @@ public class CircuitPlayerInteractor : MonoBehaviour
 
     void Update()
     {
-        if (playerCamera == null || Time.timeScale == 0f)
+        if (playerCamera == null || Time.timeScale <= 0f ||
+            PauseMenu.IsPaused || FogCodePanel.IsModalOpen)
         {
             ResetCrosshair();
             return;
@@ -31,13 +33,19 @@ public class CircuitPlayerInteractor : MonoBehaviour
             playerCamera.transform.forward
         );
 
-        if (Physics.Raycast(ray, out RaycastHit hit, interactionDistance))
+        if (Physics.Raycast(ray, out RaycastHit hit, interactionDistance,
+            Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
         {
             CircuitButton circuitButton =
                 hit.collider.GetComponentInParent<CircuitButton>();
 
             PuzzleResetButton resetButton =
                 hit.collider.GetComponentInParent<PuzzleResetButton>();
+
+            if (circuitButton != null && (circuitButton.puzzle == null || circuitButton.puzzle.IsSolved))
+                circuitButton = null;
+            if (resetButton != null && resetButton.puzzle == null)
+                resetButton = null;
 
             if (circuitButton != null || resetButton != null)
             {
@@ -58,6 +66,9 @@ public class CircuitPlayerInteractor : MonoBehaviour
             }
         }
 
+        if (defaultCrosshair == null && grabCrosshair != null)
+            grabCrosshair.SetActive(lookingAtInteractable);
+
         if (defaultCrosshair != null)
         {
             defaultCrosshair.localScale = lookingAtInteractable
@@ -70,6 +81,8 @@ public class CircuitPlayerInteractor : MonoBehaviour
     {
         if (defaultCrosshair != null)
             defaultCrosshair.localScale = originalScale;
+        if (defaultCrosshair == null && grabCrosshair != null)
+            grabCrosshair.SetActive(false);
     }
 
     void OnDisable()
