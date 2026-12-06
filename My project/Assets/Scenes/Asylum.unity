@@ -1375,9 +1375,6 @@ PrefabInstance:
       addedObject: {fileID: 1940292144}
     - targetCorrespondingSourceObject: {fileID: 6351972635962259136, guid: 83dc3f18145cfbf4eb4ae9be6ffa9a84, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 2300010012}
-    - targetCorrespondingSourceObject: {fileID: 6351972635962259136, guid: 83dc3f18145cfbf4eb4ae9be6ffa9a84, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 2300010017}
     - targetCorrespondingSourceObject: {fileID: 3577662594754764238, guid: 83dc3f18145cfbf4eb4ae9be6ffa9a84, type: 3}
       insertIndex: -1
@@ -1433,8 +1430,8 @@ MonoBehaviour:
     serializedVersion: 0
     m_Bits: 1
   m_ScaleMode: 0
-  m_Offset: {x: 0, y: 0, z: 0.5}
-  m_Size: {x: 1, y: 1, z: 1}
+  m_Offset: {x: 0, y: 0, z: 0.15}
+  m_Size: {x: 1, y: 1, z: 0.3}
   m_FadeFactor: 1
   version: 1
   m_DecalLayerMask: 1
@@ -1447,7 +1444,7 @@ Transform:
   m_GameObject: {fileID: 263005932}
   serializedVersion: 2
   m_LocalRotation: {x: -0.19407587, y: 0.8225549, z: -0.52410465, w: -0.10513045}
-  m_LocalPosition: {x: -2.193, y: 4.849, z: -9.723}
+  m_LocalPosition: {x: -2.186, y: 4.642, z: -9.821}
   m_LocalScale: {x: 0.8695652, y: 0.86956525, z: 0.86956525}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2014,8 +2011,8 @@ MonoBehaviour:
     serializedVersion: 0
     m_Bits: 1
   m_ScaleMode: 0
-  m_Offset: {x: 0, y: 0, z: 0.5}
-  m_Size: {x: 1, y: 1, z: 1}
+  m_Offset: {x: 0, y: 0, z: 0.05}
+  m_Size: {x: 1, y: 1, z: 0.1}
   m_FadeFactor: 1
   version: 1
   m_DecalLayerMask: 1
@@ -2028,7 +2025,7 @@ Transform:
   m_GameObject: {fileID: 386229256}
   serializedVersion: 2
   m_LocalRotation: {x: -0.09229586, y: 0.70105743, z: -0.70105743, w: -0.09229586}
-  m_LocalPosition: {x: -26.393, y: 4.465, z: -27.658}
+  m_LocalPosition: {x: -26.393, y: 4.4915, z: -27.658}
   m_LocalScale: {x: 0.8695652, y: 0.86956525, z: 0.86956525}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2441,8 +2438,8 @@ MonoBehaviour:
     serializedVersion: 0
     m_Bits: 1
   m_ScaleMode: 0
-  m_Offset: {x: 0, y: 0, z: 0.5}
-  m_Size: {x: 1, y: 1, z: 1}
+  m_Offset: {x: 0, y: 0, z: 0.15}
+  m_Size: {x: 1, y: 1, z: 0.3}
   m_FadeFactor: 1
   version: 1
   m_DecalLayerMask: 1
@@ -3350,8 +3347,8 @@ MonoBehaviour:
     serializedVersion: 0
     m_Bits: 1
   m_ScaleMode: 0
-  m_Offset: {x: 0, y: 0, z: 0.5}
-  m_Size: {x: 1, y: 1, z: 1}
+  m_Offset: {x: 0, y: 0, z: 0.25}
+  m_Size: {x: 1, y: 1, z: 0.5}
   m_FadeFactor: 1
   version: 1
   m_DecalLayerMask: 1
@@ -5810,7 +5807,7 @@ MonoBehaviour:
   openAngle: -90
   openSpeed: 250
   interactionDistance: 3
-  codePanel: {fileID: 2300010012}
+  codePanel: {fileID: 0}
 --- !u!1001 &1962985523
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6164,8 +6161,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5d96ea5b05767724181b73b62a7b79a1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StalkerAI
-  player: {fileID: 0}
-  playerCamera: {fileID: 0}
+  player: {fileID: 113090365}
+  playerCamera: {fileID: 163957545}
   body: {fileID: 1427796344}
   animator: {fileID: 1427796346}
   speedParam: Speed
@@ -6400,24 +6397,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2300010012
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1940292139}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9111cd393cf44e4dba837eab1133c002, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::FogCodePanel
-  correctCode: 48267
-  heading: ASYLUM EXIT - UV ACCESS
-  clueText: Five hidden numbers. Follow their order in the ultraviolet light.
-  requireUvEvidence: 1
-  completeGameOnSolve: 1
-  hintIcons: []
 --- !u!65 &2300010017
 BoxCollider:
   m_ObjectHideFlags: 0
