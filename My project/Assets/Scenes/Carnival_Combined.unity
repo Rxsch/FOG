@@ -3125,7 +3125,7 @@ PrefabInstance:
     - target: {fileID: 6043524083263937586, guid: 80705ed6ac6514c3f951fa48c164d079, type: 3}
       propertyPath: customFont
       value: 
-      objectReference: {fileID: 12800000, guid: 5113dab7a735c10489018f2ce3c49aaa, type: 3}
+      objectReference: {fileID: 12800000, guid: 128cfc721f6754d8abcdf51ca265274f, type: 3}
     - target: {fileID: 8258306624146830341, guid: 80705ed6ac6514c3f951fa48c164d079, type: 3}
       propertyPath: m_sharedMaterial
       value: 
