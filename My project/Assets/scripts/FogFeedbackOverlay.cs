@@ -116,6 +116,7 @@ public sealed class FogFeedbackOverlay : MonoBehaviour
         label.raycastTarget = false;
         label.text = "";
         label.gameObject.SetActive(false);
+        FogTypography.Apply(label, FogTextRole.Body);
         return label;
     }
 
@@ -144,7 +145,7 @@ public sealed class FogFeedbackOverlay : MonoBehaviour
 
         smokeLabel = CreateLabel("Smoke Message", 0.82f, 48f);
         smokeLabel.rectTransform.sizeDelta = new Vector2(1300f, 180f);
-        smokeLabel.fontStyle = FontStyles.Bold;
+        smokeLabel.fontStyle = FontStyles.Normal;
         smokeLabel.color = new Color(0.86f, 0.88f, 0.89f, 1f);
     }
 
