@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -13,12 +14,14 @@ public sealed class FogTypography : MonoBehaviour
     private static Font[] fonts = new Font[4];
     private static TMP_FontAsset[] assets = new TMP_FontAsset[4];
     private static bool applying;
+    private static bool[] failedRoles = new bool[4];
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetCache()
     {
         fonts = new Font[4];
         assets = new TMP_FontAsset[4];
+        failedRoles = new bool[4];
         applying = false;
     }
 
@@ -87,7 +90,12 @@ public sealed class FogTypography : MonoBehaviour
         asset.name = Names[index] + " Runtime SDF";
         asset.isMultiAtlasTexturesEnabled = true;
         if (TMP_Settings.defaultFontAsset != null)
+        {
+            // Newly created runtime font assets may not have a fallback list.
+            if (asset.fallbackFontAssetTable == null)
+                asset.fallbackFontAssetTable = new List<TMP_FontAsset>();
             asset.fallbackFontAssetTable.Add(TMP_Settings.defaultFontAsset);
+        }
         assets[index] = asset;
         return asset;
     }
@@ -111,12 +119,16 @@ public sealed class FogTypography : MonoBehaviour
 
     public static void Apply(TMP_Text label, FogTextRole role)
     {
-        if (label == null || applying) return;
-        TMP_FontAsset font = AssetFor(role);
-        if (font == null || label.font == font) return;
+        if (label == null || applying || failedRoles[(int)role]) return;
         applying = true;
+        TMP_FontAsset previousFont = null;
+        Material previousMaterial = null;
         try
         {
+            previousFont = label.font;
+            previousMaterial = label.fontSharedMaterial;
+            TMP_FontAsset font = AssetFor(role);
+            if (font == null || label.font == font) return;
             label.font = font;
             label.fontSharedMaterial = font.material;
             label.fontStyle &= ~FontStyles.Bold;
@@ -125,6 +137,26 @@ public sealed class FogTypography : MonoBehaviour
                 label.fontSizeMax = label.fontSize;
                 label.fontSizeMin = Mathf.Max(10f, label.fontSize * 0.7f);
                 label.enableAutoSizing = true;
+            }
+        }
+        catch (System.Exception error)
+        {
+            // A cosmetic font failure must not abort a note or interaction.
+            // Keep the label's existing font and avoid retrying every frame.
+            failedRoles[(int)role] = true;
+            Debug.LogWarning("FOG typography: retaining the existing font for " +
+                role + ". " + error.Message, label);
+            if (previousFont != null && label.font != previousFont)
+            {
+                try
+                {
+                    label.font = previousFont;
+                    label.fontSharedMaterial = previousMaterial;
+                }
+                catch (System.Exception restoreError)
+                {
+                    Debug.LogWarning("FOG typography: " + restoreError.Message, label);
+                }
             }
         }
         finally { applying = false; }

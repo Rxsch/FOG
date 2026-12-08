@@ -88,6 +88,8 @@ public sealed class BedroomMemorySequence : MonoBehaviour
     private enum Stage { Explore, Reading, WaitingForTraffic, Crash, AfterCrash, Exit, Leaving }
     private Stage stage;
     private NoteUI noteUI;
+    private Collider noteCollider;
+    private const float NoteReach = 3.3f;
     private BedroomTrafficCarFactory carFactory;
     private Transform crashCar;
     private AudioSource roadSound, collisionSound, doorSound, crashEngine;
@@ -123,11 +125,13 @@ public sealed class BedroomMemorySequence : MonoBehaviour
             return;
         }
 
+        noteCollider = note.GetComponent<Collider>();
         FindWindow();
         PlaceBottle();
         roadDirection = (traffic.RoadEnd - traffic.RoadStart).normalized;
         roadRight = Vector3.Cross(Vector3.up, roadDirection).normalized;
         lane = traffic.LaneOffset;
+        Physics.SyncTransforms();
         if (!FindTreeImpact())
         {
             Debug.LogError("The Bedroom crash tree needs a trunk collider.", this);
@@ -138,15 +142,16 @@ public sealed class BedroomMemorySequence : MonoBehaviour
         roadSound.gameObject.AddComponent<AudioLowPassFilter>().cutoffFrequency = 4800f;
         collisionSound = CreateEmitter("Memory crash audio", crashCentre + Vector3.up, 17f, 90f, 0.95f);
         collisionSound.gameObject.AddComponent<AudioLowPassFilter>().cutoffFrequency = 4800f;
+        // The note UI must exist before optional exterior effects and audio initialization.
+        BuildNoteUI();
+        pauseMenu = FindFirstObjectByType<PauseMenu>();
+        doorSound = CreateEmitter("Wooden door knocks", woodenDoor.bounds.center, 3f, 16f, 1f);
         weather.Initialize(windowCentre, -windowInward, Mathf.Min(traffic.RoadStart.y, crashTree.position.y));
         PreloadClip(tyreScreech);
         PreloadClip(collision);
         PreloadClip(doorKnocks);
         PreloadClip(approachEngine);
         PreloadClip(afterCrashMusic);
-        doorSound = CreateEmitter("Wooden door knocks", woodenDoor.bounds.center, 3f, 16f, 1f);
-        BuildNoteUI();
-        pauseMenu = FindFirstObjectByType<PauseMenu>();
     }
 
     private void FindWindow()
@@ -225,16 +230,11 @@ public sealed class BedroomMemorySequence : MonoBehaviour
         switch (stage)
         {
             case Stage.Explore:
-                if (IsLookingAt(note))
+                if (IsLookingAtNote())
                 {
-                    FogFeedbackOverlay.RequestPrompt("E  READ MESSAGE", 35);
-                    if (Input.GetButtonDown("Interact"))
-                    {
-                        stage = Stage.Reading;
-                        restorePauseMenu = pauseMenu != null && pauseMenu.enabled;
-                        if (restorePauseMenu) pauseMenu.enabled = false;
-                        noteUI.Show(Message);
-                    }
+                    FogFeedbackOverlay.RequestPrompt("PRESS E TO READ", 35);
+                    if (Input.GetKeyDown(KeyCode.E) || Input.GetButtonDown("Interact"))
+                        OpenBedroomMessage();
                 }
                 else if (IsDoorInReach())
                     FogFeedbackOverlay.RequestPrompt("THE DOOR IS LOCKED", 30);
@@ -298,13 +298,38 @@ public sealed class BedroomMemorySequence : MonoBehaviour
         }
     }
 
-    private bool IsLookingAt(Transform target)
+    private void OpenBedroomMessage()
     {
-        if (target == null) return false;
+        if (noteUI == null) BuildNoteUI();
+        if (!noteUI.IsReady) return;
+
+        noteUI.Show(Message);
+        if (!noteUI.IsOpen) return;
+
+        // Arm the sequence only after the panel really opened.
+        stage = Stage.Reading;
+        restorePauseMenu = pauseMenu != null && pauseMenu.enabled;
+        if (restorePauseMenu) pauseMenu.enabled = false;
+    }
+
+    private bool IsLookingAtNote()
+    {
+        if (note == null || playerCamera == null || !note.gameObject.activeInHierarchy) return false;
+
         Ray ray = new Ray(playerCamera.transform.position, playerCamera.transform.forward);
-        return Physics.Raycast(ray, out RaycastHit hit, 3.3f, Physics.DefaultRaycastLayers,
-            QueryTriggerInteraction.Ignore) &&
-            (hit.transform == target || hit.transform.IsChildOf(target));
+        bool hasHit = Physics.Raycast(ray, out RaycastHit hit, NoteReach,
+            Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        if (hasHit && (hit.transform == note || hit.transform.IsChildOf(note))) return true;
+
+        // The paper sits on the imported room mesh. Its wall can be hit a few
+        // centimetres before the paper's thin collider. Test the paper itself,
+        // but never reach through furniture or a wall farther in front of it.
+        if (noteCollider == null || !noteCollider.enabled ||
+            !noteCollider.Raycast(ray, out RaycastHit noteHit, NoteReach)) return false;
+
+        return !hasHit || hit.distance >= noteHit.distance ||
+            (room != null && (hit.transform == room || hit.transform.IsChildOf(room)) &&
+             noteHit.distance - hit.distance <= 0.25f);
     }
 
     private bool IsDoorInReach()
