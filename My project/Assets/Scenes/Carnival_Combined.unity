@@ -20,9 +20,9 @@ RenderSettings:
   m_FogDensity: 0.01
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.048, g: 0.052, b: 0.064, a: 1}
-  m_AmbientEquatorColor: {r: 0.0456, g: 0.05, b: 0.0532, a: 1}
-  m_AmbientGroundColor: {r: 0.0188, g: 0.0172, b: 0.014, a: 1}
+  m_AmbientSkyColor: {r: 0.1254902, g: 0.14117648, b: 0.1882353, a: 1}
+  m_AmbientEquatorColor: {r: 0.09411765, g: 0.105882354, b: 0.13333334, a: 1}
+  m_AmbientGroundColor: {r: 0.047058824, g: 0.050980393, b: 0.0627451, a: 1}
   m_AmbientIntensity: 1
   m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.1254902, g: 0.15686275, b: 0.21960784, a: 1}
@@ -11571,7 +11571,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!108 &2110912487
 Light:
   m_ObjectHideFlags: 0
@@ -11579,11 +11579,11 @@ Light:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2110912486}
-  m_Enabled: 0
+  m_Enabled: 1
   serializedVersion: 12
   m_Type: 1
   m_Color: {r: 0.9, g: 0.9, b: 0.9, a: 1}
-  m_Intensity: 0
+  m_Intensity: 0.1
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
