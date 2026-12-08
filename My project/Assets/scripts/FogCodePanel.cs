@@ -133,12 +133,17 @@ public class FogCodePanel : MonoBehaviour
 
         GUIStyle title = new GUIStyle(GUI.skin.label);
         title.fontSize = 25;
-        title.fontStyle = FontStyle.Bold;
+        title.font = FogTypography.FontFor(endingVisible ? FogTextRole.Title : FogTextRole.Body);
+        title.fontStyle = FontStyle.Normal;
         title.alignment = TextAnchor.MiddleCenter;
         title.normal.textColor = Color.white;
 
         GUIStyle body = new GUIStyle(GUI.skin.label);
         body.fontSize = 18;
+        body.font = FogTypography.FontFor(FogTextRole.Body);
+        GUIStyle button = new GUIStyle(GUI.skin.button);
+        button.font = FogTypography.FontFor(FogTextRole.Button);
+        button.fontSize = 16;
         body.wordWrap = true;
         body.alignment = TextAnchor.MiddleCenter;
         body.normal.textColor = new Color(0.9f, 0.9f, 0.86f);
@@ -150,7 +155,7 @@ public class FogCodePanel : MonoBehaviour
             GUI.Label(new Rect(panel.x + 30f, panel.y + 95f, width - 60f, 95f),
                 "The memories finally make sense.\nThe nightmare is over.", body);
             if (GUI.Button(new Rect(panel.x + 95f, panel.y + 215f, width - 190f, 50f),
-                "RETURN TO MAIN MENU"))
+                "RETURN TO MAIN MENU", button))
             {
                 Close();
                 FogSceneTransition.LoadScene("mainMenu");
@@ -202,21 +207,21 @@ public class FogCodePanel : MonoBehaviour
         {
             float bx = panel.x + 38f + (n % 3) * (buttonWidth + 14f);
             float by = panel.y + 202f + (n / 3) * 60f;
-            if (GUI.Button(new Rect(bx, by, buttonWidth, 49f), (n + 1).ToString()))
+            if (GUI.Button(new Rect(bx, by, buttonWidth, 49f), (n + 1).ToString(), button))
                 AddDigit((char)('1' + n));
         }
 
         float bottomY = panel.y + 388f;
-        if (GUI.Button(new Rect(panel.x + 38f, bottomY, buttonWidth, 49f), "CLEAR"))
+        if (GUI.Button(new Rect(panel.x + 38f, bottomY, buttonWidth, 49f), "CLEAR", button))
             entry = "";
-        if (GUI.Button(new Rect(panel.x + 52f + buttonWidth, bottomY, buttonWidth, 49f), "0"))
+        if (GUI.Button(new Rect(panel.x + 52f + buttonWidth, bottomY, buttonWidth, 49f), "0", button))
             AddDigit('0');
-        if (GUI.Button(new Rect(panel.x + 66f + 2f * buttonWidth, bottomY, buttonWidth, 49f), "ENTER"))
+        if (GUI.Button(new Rect(panel.x + 66f + 2f * buttonWidth, bottomY, buttonWidth, 49f), "ENTER", button))
             Submit();
 
         GUI.Label(new Rect(panel.x + 20f, panel.y + 446f, width - 40f, 38f), message, body);
         if (GUI.Button(new Rect(panel.x + 125f, panel.y + 493f, width - 250f, 36f),
-            "CANCEL  (ESC)"))
+            "CANCEL  (ESC)", button))
             Close();
     }
 }

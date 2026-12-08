@@ -136,8 +136,9 @@ public sealed class FogInventoryHUD : MonoBehaviour
     private static GUIStyle CreateClueHeadingStyle()
     {
         GUIStyle heading = new GUIStyle(GUI.skin.label);
+        heading.font = FogTypography.FontFor(FogTextRole.Body);
         heading.fontSize = 12;
-        heading.fontStyle = FontStyle.Bold;
+        heading.fontStyle = FontStyle.Normal;
         heading.normal.textColor = new Color(0.85f, 0.76f, 0.58f);
         return heading;
     }
@@ -145,6 +146,7 @@ public sealed class FogInventoryHUD : MonoBehaviour
     private static GUIStyle CreateClueBodyStyle()
     {
         GUIStyle body = new GUIStyle(GUI.skin.label);
+        body.font = FogTypography.FontFor(FogTextRole.Body);
         body.fontSize = 14;
         body.wordWrap = true;
         body.normal.textColor = Color.white;
@@ -163,8 +165,9 @@ public sealed class FogInventoryHUD : MonoBehaviour
         GUIStyle heading = CreateClueHeadingStyle();
         GUIStyle body = CreateClueBodyStyle();
         GUIStyle digitStyle = new GUIStyle(GUI.skin.label);
+        digitStyle.font = FogTypography.FontFor(FogTextRole.Body);
         digitStyle.fontSize = 22;
-        digitStyle.fontStyle = FontStyle.Bold;
+        digitStyle.fontStyle = FontStyle.Normal;
         digitStyle.alignment = TextAnchor.MiddleCenter;
 
         float x = panel.x + 12f;
