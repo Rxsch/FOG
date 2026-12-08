@@ -547,6 +547,7 @@ public class PauseMenu : MonoBehaviour
         text.horizontalOverflow = HorizontalWrapMode.Overflow;
         text.verticalOverflow = VerticalWrapMode.Truncate;
         text.text = value;
+        FogTypography.Apply(text);
         return text;
     }
 
@@ -756,6 +757,7 @@ public class PauseMenu : MonoBehaviour
             label.fontSize = 20;
         }
         label.text = text;
+        FogTypography.Apply(label);
         return button;
     }
 
@@ -780,6 +782,7 @@ public class PauseMenu : MonoBehaviour
         label.horizontalOverflow = HorizontalWrapMode.Overflow;
         label.verticalOverflow = VerticalWrapMode.Truncate;
         label.text = text;
+        FogTypography.Apply(label);
         return label;
     }
 
