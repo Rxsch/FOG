@@ -18,29 +18,8 @@ public class PauseMenu : MonoBehaviour
     [SerializeField] private Slider volumeSlider;
 
     private const string VolumePreference = "FOG.MasterVolume";
-    private const string SensitivityPreference = "FOG.CameraSensitivity";
-    private const string MovementSpeedPreference = "FOG.PlayerMovementSpeed";
-    private const string InvertLookPreference = "FOG.InvertLookY";
-    private const string FullscreenPreference = "FOG.Fullscreen";
-    private const string VSyncPreference = "FOG.VSync";
-
-    private const float MinSensitivity = 0.25f;
-    private const float MaxSensitivity = 3f;
-    private const float MinMovementSpeed = 0.5f;
-    private const float MaxMovementSpeed = 2f;
-
     public static bool IsPaused { get; private set; }
 
-    private Slider cameraSensitivitySlider;
-    private Slider movementSpeedSlider;
-    private Text cameraSensitivityValueLabel;
-    private Text movementSpeedValueLabel;
-    private bool invertLookY;
-    private bool fullscreenEnabled;
-    private bool vSyncEnabled;
-    private Text invertLookLabel;
-    private Text fullscreenLabel;
-    private Text vSyncLabel;
     private bool menuReady;
     private GameObject controlsPanel;
     private GameObject mainMenuConfirmationPanel;
@@ -49,8 +28,6 @@ public class PauseMenu : MonoBehaviour
     private static void RestoreSavedSettingsAtLaunch()
     {
         AudioListener.volume = Mathf.Clamp01(PlayerPrefs.GetFloat(VolumePreference, 1f));
-        Screen.fullScreen = PlayerPrefs.GetInt(FullscreenPreference, Screen.fullScreen ? 1 : 0) == 1;
-        QualitySettings.vSyncCount = PlayerPrefs.GetInt(VSyncPreference, QualitySettings.vSyncCount > 0 ? 1 : 0) == 1 ? 1 : 0;
     }
 
     private void Start()
@@ -74,24 +51,29 @@ public class PauseMenu : MonoBehaviour
             volumeSlider.onValueChanged.AddListener(SetVolume);
         }
 
-        invertLookY = PlayerPrefs.GetInt(InvertLookPreference, 0) == 1;
-        fullscreenEnabled = PlayerPrefs.GetInt(FullscreenPreference, Screen.fullScreen ? 1 : 0) == 1;
-        vSyncEnabled = PlayerPrefs.GetInt(VSyncPreference, QualitySettings.vSyncCount > 0 ? 1 : 0) == 1;
-        Screen.fullScreen = fullscreenEnabled;
-        QualitySettings.vSyncCount = vSyncEnabled ? 1 : 0;
-
-        BuildCameraOptions();
-        BuildSystemOptions();
+        CreateResetButton();
         BuildPauseExtras();
         NormalizeMenuLayout();
-        ApplyCustomFont();
-        ApplyPlayerSettings();
+        ApplyCustomFontFallback();
         Resume();
         menuReady = true;
     }
 
+    private void ApplyCustomFontFallback()
+    {
+        if (customFont == null || FogTypography.FontFor(FogTextRole.Body) != null) return;
+        foreach (GameObject panel in new[] { pausePanel, optionsPanel })
+            foreach (Text text in panel.GetComponentsInChildren<Text>(true))
+                text.font = customFont;
+    }
+
     private void Update()
     {
+        // A note owns Escape until it has closed. The frame guard handles
+        // either Update order, so Escape cannot also open Pause.
+        if (NoteUI.Instance != null &&
+            (NoteUI.Instance.IsOpen || NoteUI.Instance.closedFrame == Time.frameCount)) return;
+
         if (IsPaused) NavigateWithTab();
         if (controlsPanel != null && controlsPanel.activeSelf)
         {
@@ -192,14 +174,14 @@ public class PauseMenu : MonoBehaviour
         LayoutButton(pausePanel, "OptionsButton", "OPTIONS", 40f);
         LayoutButton(pausePanel, "ControlsButton", "CONTROLS", -40f);
         LayoutButton(pausePanel, "MainMenuButton", "MAIN MENU", -120f);
-        LayoutButton(optionsPanel, "ResetOptionsButton", "RESET TO DEFAULTS", -200f);
-        LayoutButton(optionsPanel, "BackButton", "BACK", -280f);
+        LayoutButton(optionsPanel, "ResetOptionsButton", "RESET TO DEFAULTS", -30f);
+        LayoutButton(optionsPanel, "BackButton", "BACK", -110f);
 
         if (volumeSlider != null) volumeSlider.gameObject.SetActive(false);
         Transform oldLabel = optionsPanel.transform.Find("volumetext");
         if (oldLabel != null) oldLabel.gameObject.SetActive(false);
         Text volumeValue;
-        volumeSlider = CreateOptionSlider("MasterVolumeSlider", "Volume", 140f,
+        volumeSlider = CreateOptionSlider("MasterVolumeSlider", "Volume", 85f,
             0f, 1f, AudioListener.volume, out volumeValue);
         volumeValue.text = Mathf.RoundToInt(AudioListener.volume * 100f) + "%";
         volumeSlider.onValueChanged.AddListener(value =>
@@ -208,14 +190,6 @@ public class PauseMenu : MonoBehaviour
             volumeValue.text = Mathf.RoundToInt(value * 100f) + "%";
         });
         volumeValueLabel = volumeValue;
-    }
-
-    private void ApplyCustomFont()
-    {
-        if (customFont == null) return;
-        foreach (GameObject panel in new[] { pausePanel, optionsPanel })
-            foreach (Text text in panel.GetComponentsInChildren<Text>(true))
-                text.font = customFont;
     }
 
     private Text volumeValueLabel;
@@ -246,115 +220,6 @@ public class PauseMenu : MonoBehaviour
         label.text = caption;
         label.fontSize = 22;
         label.raycastTarget = false;
-    }
-
-    private void BuildCameraOptions()
-    {
-        float sensitivity = Mathf.Clamp(PlayerPrefs.GetFloat(SensitivityPreference, 1f), MinSensitivity, MaxSensitivity);
-        float movementSpeed = Mathf.Clamp(PlayerPrefs.GetFloat(MovementSpeedPreference, 1f), MinMovementSpeed, MaxMovementSpeed);
-
-        cameraSensitivitySlider = CreateOptionSlider(
-            "CameraSensitivitySlider", "Camera Sensitivity", 55f,
-            MinSensitivity, MaxSensitivity, sensitivity, out cameraSensitivityValueLabel);
-        movementSpeedSlider = CreateOptionSlider(
-            "PlayerMovementSpeedSlider", "Player Movement Speed", -30f,
-            MinMovementSpeed, MaxMovementSpeed, movementSpeed, out movementSpeedValueLabel);
-
-        if (cameraSensitivitySlider != null)
-        {
-            cameraSensitivitySlider.onValueChanged.AddListener(value =>
-            {
-                SetCameraSensitivity(value);
-                if (cameraSensitivityValueLabel != null) cameraSensitivityValueLabel.text = value.ToString("0.00") + "x";
-            });
-            if (cameraSensitivityValueLabel != null) cameraSensitivityValueLabel.text = sensitivity.ToString("0.00") + "x";
-        }
-
-        if (movementSpeedSlider != null)
-        {
-            movementSpeedSlider.onValueChanged.AddListener(value =>
-            {
-                SetPlayerMovementSpeed(value);
-                if (movementSpeedValueLabel != null) movementSpeedValueLabel.text = value.ToString("0.00") + "x";
-            });
-            if (movementSpeedValueLabel != null) movementSpeedValueLabel.text = movementSpeed.ToString("0.00") + "x";
-        }
-
-        Transform backButton = optionsPanel.transform.Find("BackButton");
-        if (backButton != null)
-        {
-            RectTransform backRect = backButton.GetComponent<RectTransform>();
-            if (backRect != null)
-            {
-                backRect.anchoredPosition = new Vector2(0f, -315f);
-                backRect.sizeDelta = new Vector2(300f, 78f);
-            }
-        }
-
-        CreateResetButton();
-    }
-
-    private void BuildSystemOptions()
-    {
-        CreateOptionToggle("InvertLookYToggle", "INVERT Y", new Vector2(-255f, -120f),
-            out invertLookLabel, ToggleInvertLookY, invertLookY);
-        CreateOptionToggle("FullscreenToggle", "FULLSCREEN", new Vector2(0f, -120f),
-            out fullscreenLabel, ToggleFullscreen, fullscreenEnabled);
-        CreateOptionToggle("VSyncToggle", "VSYNC", new Vector2(255f, -120f),
-            out vSyncLabel, ToggleVSync, vSyncEnabled);
-    }
-
-    private void CreateOptionToggle(
-        string objectName,
-        string label,
-        Vector2 position,
-        out Text valueLabel,
-        UnityEngine.Events.UnityAction onClick,
-        bool value)
-    {
-        Transform existing = optionsPanel.transform.Find(objectName);
-        Button button;
-        if (existing != null)
-        {
-            button = existing.GetComponent<Button>();
-            valueLabel = existing.Find("Label")?.GetComponent<Text>();
-        }
-        else
-        {
-            GameObject buttonObject = new GameObject(
-                objectName, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
-            buttonObject.transform.SetParent(optionsPanel.transform, false);
-            RectTransform buttonRect = buttonObject.GetComponent<RectTransform>();
-            buttonRect.anchorMin = new Vector2(0.5f, 0.5f);
-            buttonRect.anchorMax = new Vector2(0.5f, 0.5f);
-            buttonRect.anchoredPosition = position;
-            buttonRect.sizeDelta = new Vector2(185f, 42f);
-            buttonObject.GetComponent<Image>().color = new Color(0.2f, 0.24f, 0.22f, 1f);
-            button = buttonObject.GetComponent<Button>();
-            button.targetGraphic = buttonObject.GetComponent<Image>();
-
-            GameObject labelObject = new GameObject(
-                "Label", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
-            labelObject.transform.SetParent(buttonObject.transform, false);
-            RectTransform labelRect = labelObject.GetComponent<RectTransform>();
-            labelRect.anchorMin = Vector2.zero;
-            labelRect.anchorMax = Vector2.one;
-            labelRect.offsetMin = Vector2.zero;
-            labelRect.offsetMax = Vector2.zero;
-            valueLabel = labelObject.GetComponent<Text>();
-            valueLabel.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            valueLabel.fontSize = 16;
-            valueLabel.fontStyle = FontStyle.Bold;
-            valueLabel.color = Color.white;
-            valueLabel.alignment = TextAnchor.MiddleCenter;
-        }
-
-        if (button != null)
-        {
-            button.onClick.RemoveListener(onClick);
-            button.onClick.AddListener(onClick);
-        }
-        if (valueLabel != null) valueLabel.text = label + ": " + (value ? "ON" : "OFF");
     }
 
     private void CreateResetButton()
@@ -399,64 +264,9 @@ public class PauseMenu : MonoBehaviour
 
     private void ResetOptionsToDefaults()
     {
-        PlayerPrefs.SetFloat(VolumePreference, 1f);
-        PlayerPrefs.SetFloat(SensitivityPreference, 1f);
-        PlayerPrefs.SetFloat(MovementSpeedPreference, 1f);
-        PlayerPrefs.SetInt(InvertLookPreference, 0);
-        PlayerPrefs.SetInt(FullscreenPreference, 1);
-        PlayerPrefs.SetInt(VSyncPreference, 1);
-        PlayerPrefs.Save();
-
-        invertLookY = false;
-        fullscreenEnabled = true;
-        vSyncEnabled = true;
-        Screen.fullScreen = true;
-        QualitySettings.vSyncCount = 1;
-        UpdateSystemToggleLabels();
-
-        AudioListener.volume = 1f;
+        SetVolume(1f);
         if (volumeValueLabel != null) volumeValueLabel.text = "100%";
         if (volumeSlider != null) volumeSlider.SetValueWithoutNotify(1f);
-        if (cameraSensitivitySlider != null) cameraSensitivitySlider.SetValueWithoutNotify(1f);
-        if (movementSpeedSlider != null) movementSpeedSlider.SetValueWithoutNotify(1f);
-        if (cameraSensitivityValueLabel != null) cameraSensitivityValueLabel.text = "1.00x";
-        if (movementSpeedValueLabel != null) movementSpeedValueLabel.text = "1.00x";
-
-        ApplyPlayerSettings();
-    }
-
-    private void UpdateSystemToggleLabels()
-    {
-        if (invertLookLabel != null) invertLookLabel.text = "INVERT Y: " + (invertLookY ? "ON" : "OFF");
-        if (fullscreenLabel != null) fullscreenLabel.text = "FULLSCREEN: " + (fullscreenEnabled ? "ON" : "OFF");
-        if (vSyncLabel != null) vSyncLabel.text = "VSYNC: " + (vSyncEnabled ? "ON" : "OFF");
-    }
-
-    private void ToggleInvertLookY()
-    {
-        invertLookY = !invertLookY;
-        PlayerPrefs.SetInt(InvertLookPreference, invertLookY ? 1 : 0);
-        PlayerPrefs.Save();
-        UpdateSystemToggleLabels();
-        ApplyPlayerSettings();
-    }
-
-    private void ToggleFullscreen()
-    {
-        fullscreenEnabled = !fullscreenEnabled;
-        Screen.fullScreen = fullscreenEnabled;
-        PlayerPrefs.SetInt(FullscreenPreference, fullscreenEnabled ? 1 : 0);
-        PlayerPrefs.Save();
-        UpdateSystemToggleLabels();
-    }
-
-    private void ToggleVSync()
-    {
-        vSyncEnabled = !vSyncEnabled;
-        QualitySettings.vSyncCount = vSyncEnabled ? 1 : 0;
-        PlayerPrefs.SetInt(VSyncPreference, vSyncEnabled ? 1 : 0);
-        PlayerPrefs.Save();
-        UpdateSystemToggleLabels();
     }
 
     private Slider CreateOptionSlider(
@@ -559,6 +369,7 @@ public class PauseMenu : MonoBehaviour
         text.horizontalOverflow = HorizontalWrapMode.Overflow;
         text.verticalOverflow = VerticalWrapMode.Truncate;
         text.text = value;
+        FogTypography.Apply(text);
         return text;
     }
 
@@ -676,13 +487,13 @@ public class PauseMenu : MonoBehaviour
             new Vector2(0f, 278f), new Vector2(700f, 48f), TextAnchor.MiddleCenter, 27, true);
 
         string[] keys = {
-            "W / A / S / D", "Mouse", "Left Shift", "Space", "E",
+            "W / A / S / D", "Mouse", "Left Shift", "E",
             "F", "Escape", "0-9 / Enter"
         };
         string[] actions = {
-            "Move", "Look around", "Sprint", "Jump", "Interact, read, or open",
+            "Move", "Look around", "Sprint", "Interact, read, or open",
             "Toggle UV light",
-            "Pause / resume", "Enter / submit exit code"
+            "Pause / resume / close note", "Enter / submit exit code"
         };
 
         for (int i = 0; i < keys.Length; i++)
@@ -768,6 +579,7 @@ public class PauseMenu : MonoBehaviour
             label.fontSize = 20;
         }
         label.text = text;
+        FogTypography.Apply(label);
         return button;
     }
 
@@ -792,6 +604,7 @@ public class PauseMenu : MonoBehaviour
         label.horizontalOverflow = HorizontalWrapMode.Overflow;
         label.verticalOverflow = VerticalWrapMode.Truncate;
         label.text = text;
+        FogTypography.Apply(label);
         return label;
     }
 
@@ -816,28 +629,4 @@ public class PauseMenu : MonoBehaviour
         if (controlsPanel != null) controlsPanel.SetActive(false);
     }
 
-    private void SetCameraSensitivity(float value)
-    {
-        PlayerPrefs.SetFloat(SensitivityPreference, Mathf.Clamp(value, MinSensitivity, MaxSensitivity));
-        PlayerPrefs.Save();
-        ApplyPlayerSettings();
-    }
-
-    private void SetPlayerMovementSpeed(float value)
-    {
-        PlayerPrefs.SetFloat(MovementSpeedPreference, Mathf.Clamp(value, MinMovementSpeed, MaxMovementSpeed));
-        PlayerPrefs.Save();
-        ApplyPlayerSettings();
-    }
-
-    private void ApplyPlayerSettings()
-    {
-        StarterAssets.FirstPersonController controller =
-            FindFirstObjectByType<StarterAssets.FirstPersonController>();
-        if (controller == null) return;
-
-        controller.ApplyCameraSettings(
-            PlayerPrefs.GetFloat(SensitivityPreference, 1f),
-            PlayerPrefs.GetFloat(MovementSpeedPreference, 1f));
-    }
 }

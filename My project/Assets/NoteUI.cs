@@ -33,6 +33,7 @@ public class NoteUI : MonoBehaviour
             Debug.LogError("NoteUI needs both Panel and Body Text references.", this);
             return;
         }
+        FogTypography.Apply(bodyText, FogTextRole.Note);
         bodyText.text = text;
         panel.SetActive(true);
         openedFrame = Time.frameCount;
@@ -50,6 +51,6 @@ public class NoteUI : MonoBehaviour
     void Update()
     {
         if (!IsOpen || Time.frameCount == openedFrame) return;
-        if (Input.GetKeyDown(KeyCode.E)) Hide();
+        if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Escape)) Hide();
     }
 }

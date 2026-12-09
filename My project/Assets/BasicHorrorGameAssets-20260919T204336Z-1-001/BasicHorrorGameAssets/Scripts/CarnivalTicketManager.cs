@@ -118,6 +118,7 @@ public class CarnivalTicketManager : MonoBehaviour
         }
         GUIStyle style = new GUIStyle(GUI.skin.box);
         style.fontSize = 20;
+        style.font = FogTypography.FontFor(FogTextRole.Body);
         style.alignment = TextAnchor.MiddleLeft;
         style.normal.textColor = Color.white;
 
