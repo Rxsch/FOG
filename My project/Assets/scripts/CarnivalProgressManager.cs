@@ -134,19 +134,9 @@ public class CarnivalProgressManager : MonoBehaviour
         {
             if (clue == null) continue;
 
-            // The carousel's painted 7 belongs to the ride and stays visible from the start.
+            // The carousel's 3D number stays visible from the start.
             bool isCarouselNumber = clue.name == "carousel code";
             clue.SetActive(visible || isCarouselNumber);
-            if (isCarouselNumber)
-            {
-                var decal = clue.GetComponent<UnityEngine.Rendering.Universal.DecalProjector>();
-                if (decal != null)
-                {
-                    // The number occupies only a small part of its transparent texture.
-                    decal.uvScale = new Vector2(0.18f, 0.22f);
-                    decal.uvBias = new Vector2(0.39f, 0.33f);
-                }
-            }
         }
     }
 
