@@ -73,20 +73,6 @@ namespace StarterAssets
 		private GameObject _mainCamera;
 
 		private const float _threshold = 0.01f;
-		private const string _sensitivityPreference = "FOG.CameraSensitivity";
-		private const string _movementSpeedPreference = "FOG.PlayerMovementSpeed";
-		private const string _invertLookYPreference = "FOG.InvertLookY";
-		private float _cameraSensitivity = 1f;
-		private float _movementSpeedMultiplier = 1f;
-		private bool _invertLookY;
-
-		public void ApplyCameraSettings(float sensitivity, float movementSpeedMultiplier)
-		{
-			_cameraSensitivity = Mathf.Clamp(sensitivity, 0.25f, 3f);
-			_movementSpeedMultiplier = Mathf.Clamp(movementSpeedMultiplier, 0.5f, 2f);
-			_invertLookY = PlayerPrefs.GetInt(_invertLookYPreference, 0) == 1;
-		}
-
 		private bool IsCurrentDeviceMouse
 		{
 			get
@@ -121,9 +107,6 @@ namespace StarterAssets
 			// reset our timeouts on start
 			_jumpTimeoutDelta = JumpTimeout;
 			_fallTimeoutDelta = FallTimeout;
-			_cameraSensitivity = Mathf.Clamp(PlayerPrefs.GetFloat(_sensitivityPreference, 1f), 0.25f, 3f);
-			_movementSpeedMultiplier = Mathf.Clamp(PlayerPrefs.GetFloat(_movementSpeedPreference, 1f), 0.5f, 2f);
-			_invertLookY = PlayerPrefs.GetInt(_invertLookYPreference, 0) == 1;
 		}
 
 		private void Update()
@@ -153,9 +136,9 @@ namespace StarterAssets
 				//Don't multiply mouse input by Time.deltaTime
 				float deltaTimeMultiplier = IsCurrentDeviceMouse ? 1.0f : Time.deltaTime;
 				
-				float verticalLook = _invertLookY ? -_input.look.y : _input.look.y;
-				_cinemachineTargetPitch += verticalLook * RotationSpeed * _cameraSensitivity * deltaTimeMultiplier;
-				_rotationVelocity = _input.look.x * RotationSpeed * _cameraSensitivity * deltaTimeMultiplier;
+				float verticalLook = _input.look.y;
+				_cinemachineTargetPitch += verticalLook * RotationSpeed * deltaTimeMultiplier;
+				_rotationVelocity = _input.look.x * RotationSpeed * deltaTimeMultiplier;
 
 				// clamp our pitch rotation
 				_cinemachineTargetPitch = ClampAngle(_cinemachineTargetPitch, BottomClamp, TopClamp);
@@ -171,7 +154,7 @@ namespace StarterAssets
 		private void Move()
 		{
 			// set target speed based on move speed, sprint speed and if sprint is pressed
-			float targetSpeed = (_input.sprint ? SprintSpeed : MoveSpeed) * _movementSpeedMultiplier;
+			float targetSpeed = _input.sprint ? SprintSpeed : MoveSpeed;
 
 			// a simplistic acceleration and deceleration designed to be easy to remove, replace, or iterate upon
 

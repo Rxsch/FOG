@@ -51,6 +51,6 @@ public class NoteUI : MonoBehaviour
     void Update()
     {
         if (!IsOpen || Time.frameCount == openedFrame) return;
-        if (Input.GetKeyDown(KeyCode.E)) Hide();
+        if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Escape)) Hide();
     }
 }
