@@ -130,6 +130,8 @@ MonoBehaviour:
   pausePanel: {fileID: 2008978903158703823}
   optionsPanel: {fileID: 928552714557109389}
   mainMenuSceneName: MainMenu
+  customFont: {fileID: 12800000, guid: 128cfc721f6754d8abcdf51ca265274f, type: 3}
+  volumeSlider: {fileID: 0}
 --- !u!1 &2008978903158703823
 GameObject:
   m_ObjectHideFlags: 0
@@ -561,6 +563,8 @@ MonoBehaviour:
   pausePanel: {fileID: 0}
   optionsPanel: {fileID: 0}
   mainMenuSceneName: MainMenu
+  customFont: {fileID: 12800000, guid: 5113dab7a735c10489018f2ce3c49aaa, type: 3}
+  volumeSlider: {fileID: 0}
 --- !u!1 &4751583517897773451
 GameObject:
   m_ObjectHideFlags: 0
@@ -1907,8 +1911,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Resume
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 91f922b560e4f4fa8b0ab878d8bb363d, type: 2}
+  m_sharedMaterial: {fileID: -77492244608603386, guid: 91f922b560e4f4fa8b0ab878d8bb363d, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []

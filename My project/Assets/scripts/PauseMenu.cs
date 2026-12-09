@@ -11,6 +11,9 @@ public class PauseMenu : MonoBehaviour
     [Header("Main Menu Scene")]
     [SerializeField] private string mainMenuSceneName = "mainMenu";
 
+    [Header("Font")]
+    [SerializeField] private Font customFont;
+
     [Header("Audio (optional UI reference)")]
     [SerializeField] private Slider volumeSlider;
 
@@ -51,8 +54,17 @@ public class PauseMenu : MonoBehaviour
         CreateResetButton();
         BuildPauseExtras();
         NormalizeMenuLayout();
+        ApplyCustomFontFallback();
         Resume();
         menuReady = true;
+    }
+
+    private void ApplyCustomFontFallback()
+    {
+        if (customFont == null || FogTypography.FontFor(FogTextRole.Body) != null) return;
+        foreach (GameObject panel in new[] { pausePanel, optionsPanel })
+            foreach (Text text in panel.GetComponentsInChildren<Text>(true))
+                text.font = customFont;
     }
 
     private void Update()

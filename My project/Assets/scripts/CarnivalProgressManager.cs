@@ -131,7 +131,13 @@ public class CarnivalProgressManager : MonoBehaviour
     {
         if (codeClues == null) return;
         foreach (GameObject clue in codeClues)
-            if (clue != null) clue.SetActive(visible);
+        {
+            if (clue == null) continue;
+
+            // The carousel's 3D number stays visible from the start.
+            bool isCarouselNumber = clue.name == "carousel code";
+            clue.SetActive(visible || isCarouselNumber);
+        }
     }
 
     void Start()

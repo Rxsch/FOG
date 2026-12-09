@@ -3525,10 +3525,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3570055305109124802, guid: 80705ed6ac6514c3f951fa48c164d079, type: 3}
+      propertyPath: customFont
+      value: 
+      objectReference: {fileID: 12800000, guid: 5113dab7a735c10489018f2ce3c49aaa, type: 3}
     - target: {fileID: 5757925949102551925, guid: 80705ed6ac6514c3f951fa48c164d079, type: 3}
       propertyPath: m_Name
       value: PauseMenuCanvas
       objectReference: {fileID: 0}
+    - target: {fileID: 6043524083263937586, guid: 80705ed6ac6514c3f951fa48c164d079, type: 3}
+      propertyPath: customFont
+      value: 
+      objectReference: {fileID: 12800000, guid: 128cfc721f6754d8abcdf51ca265274f, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

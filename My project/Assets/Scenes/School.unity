@@ -355,8 +355,8 @@ MonoBehaviour:
     Then wake the flames, one
     by one.'
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 20c4380a19782aa45af2cfd47cad313a, type: 2}
+  m_sharedMaterial: {fileID: -1211961201613646620, guid: 20c4380a19782aa45af2cfd47cad313a, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -453,7 +453,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  - {fileID: -1211961201613646620, guid: 20c4380a19782aa45af2cfd47cad313a, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -3056,12 +3056,12 @@ PrefabInstance:
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 1326794255647148813, guid: 336ebd9f87c7d4f84a27a13cf1207e00, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 506331119}
     - targetCorrespondingSourceObject: {fileID: 6614017251104735445, guid: 336ebd9f87c7d4f84a27a13cf1207e00, type: 3}
       insertIndex: -1
       addedObject: {fileID: 506331118}
+    - targetCorrespondingSourceObject: {fileID: 1326794255647148813, guid: 336ebd9f87c7d4f84a27a13cf1207e00, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 506331119}
   m_SourcePrefab: {fileID: 100100000, guid: 336ebd9f87c7d4f84a27a13cf1207e00, type: 3}
 --- !u!1 &506331117 stripped
 GameObject:
@@ -3099,6 +3099,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DoorController
   openAngle: 90
   openTime: 1.5
+--- !u!1 &506331120 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6614017251104735445, guid: 336ebd9f87c7d4f84a27a13cf1207e00, type: 3}
+  m_PrefabInstance: {fileID: 506331116}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &509738745
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3373,8 +3378,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: New Text
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 20c4380a19782aa45af2cfd47cad313a, type: 2}
+  m_sharedMaterial: {fileID: -1211961201613646620, guid: 20c4380a19782aa45af2cfd47cad313a, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -10369,8 +10374,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: New Text
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: d09abe7e5f8a240a9b20eb3df060fe69, type: 2}
+  m_sharedMaterial: {fileID: 5461438149805204952, guid: d09abe7e5f8a240a9b20eb3df060fe69, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -35401,8 +35406,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: PRESS E OR ESC TO CLOSE
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 20c4380a19782aa45af2cfd47cad313a, type: 2}
+  m_sharedMaterial: {fileID: -1211961201613646620, guid: 20c4380a19782aa45af2cfd47cad313a, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -35567,10 +35572,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3570055305109124802, guid: 80705ed6ac6514c3f951fa48c164d079, type: 3}
+      propertyPath: customFont
+      value: 
+      objectReference: {fileID: 12800000, guid: 5113dab7a735c10489018f2ce3c49aaa, type: 3}
     - target: {fileID: 5757925949102551925, guid: 80705ed6ac6514c3f951fa48c164d079, type: 3}
       propertyPath: m_Name
       value: PauseMenuCanvas
       objectReference: {fileID: 0}
+    - target: {fileID: 6043524083263937586, guid: 80705ed6ac6514c3f951fa48c164d079, type: 3}
+      propertyPath: customFont
+      value: 
+      objectReference: {fileID: 12800000, guid: 128cfc721f6754d8abcdf51ca265274f, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -36264,8 +36277,3 @@ SceneRoots:
   - {fileID: 1692218442}
   - {fileID: 1092127010}
   - {fileID: 565013538}
---- !u!1 &506331120 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 6614017251104735445, guid: 336ebd9f87c7d4f84a27a13cf1207e00, type: 3}
-  m_PrefabInstance: {fileID: 506331116}
-  m_PrefabAsset: {fileID: 0}
