@@ -25,6 +25,8 @@ public class CarouselCircuitPuzzle : MonoBehaviour
     [SerializeField] private Transform carnivalLightingRoot;
     [SerializeField, Min(0f)] private float lightRestoreSeconds = 5f;
     [SerializeField, Range(0f, 3f)] private float restoredFixtureMultiplier = 1f;
+    [Tooltip("Keeps the carousel bulbs faintly visible while the circuit puzzle is unsolved.")]
+    [SerializeField, Range(0f, 1f)] private float carouselIdleGlow;
 
     [Header("Ambient visibility (before and after power)")]
     [Tooltip("Use the staged ambient fade. Set Unsolved Ambient Strength to zero for complete darkness.")]
@@ -356,14 +358,18 @@ public class CarouselCircuitPuzzle : MonoBehaviour
         {
             if (slot.renderer == null) continue;
 
+            // Show the carousel's shape before power is restored without lighting the rest of the carnival.
+            float slotBrightness = slot.renderer == carouselRenderer
+                ? Mathf.Max(brightness, carouselIdleGlow)
+                : brightness;
             // Retain other per-slot properties; do not modify shared material assets.
             slot.renderer.GetPropertyBlock(powerProperties, slot.index);
             if (slot.useEmissiveSwitch)
-                powerProperties.SetFloat("_Use_Emissive", brightness > 0f ? 1f : 0f);
+                powerProperties.SetFloat("_Use_Emissive", slotBrightness > 0f ? 1f : 0f);
             if (slot.powerProperty != null)
-                powerProperties.SetFloat(slot.powerProperty, slot.originalPower * fixtureBrightness);
+                powerProperties.SetFloat(slot.powerProperty, slot.originalPower * slotBrightness * restoredFixtureMultiplier);
             if (slot.colorProperty != null)
-                powerProperties.SetColor(slot.colorProperty, slot.originalColor * fixtureBrightness);
+                powerProperties.SetColor(slot.colorProperty, slot.originalColor * slotBrightness * restoredFixtureMultiplier);
             slot.renderer.SetPropertyBlock(powerProperties, slot.index);
         }
 
