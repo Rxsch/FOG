@@ -1,133 +1,152 @@
 # 🎮 FOG
 
-> A horror game developed in Unity for **CAP 4053 – AI for Game Programming** at the UCF.
+> A first-person psychological horror game developed for **CAP 4053 – AI for Game Programming** at the **University of Central Florida**.
 
 ## 📖 About
 
-FOG is a [short description of the game].
+FOG follows Miles Norman through unsettling environments shaped by his memories, guilt, and fears. Beginning in a hospital bedroom, the story unfolds through environmental clues, personal belongings, and scripted events.
 
-The player must [main objective] while dealing with [main challenge/enemies/environment].
+Players explore a carnival, a school, and an asylum, solving puzzles and surviving encounters with enemies that react to their movements and attention. Each location reveals another part of Miles's story.
 
-This project was developed as part of **CAP 4053 – AI for Game Programming** at **UCF**.
+The game combines exploration, environmental storytelling, atmospheric audio, and multiple enemy AI behaviors.
+
+<!-- Add gameplay screenshots here once image files have been uploaded to the repository. -->
 
 ## 🎮 Gameplay
 
-* [Main gameplay mechanic]
-* [Combat / exploration / survival mechanic]
-* [Enemy or NPC interactions]
-* [AI behavior]
-* [Other important mechanic]
+- **Explore connected environments:** Progress through the bedroom, carnival, school, and asylum.
+- **Solve environmental puzzles:** Discover hidden numbers, collect items, and interact with objects to unlock new areas.
+- **Survive enemy encounters:** Learn how different enemies detect and pursue the player.
+- **Use light to investigate:** Interact with torches and use a UV light to uncover clues.
+- **Uncover the story:** Read notes and discover details through environmental props and scripted sequences.
+- **Experience atmospheric horror:** Fog, lighting, soundtracks, spatial audio, and scene transitions build tension throughout the game.
 
 ### Controls
 
-| Action   | Key   |
-| -------- | ----- |
-| Move     | WASD  |
-| Look     | Mouse |
-| Jump     | Space |
-| Interact | E     |
+| Action | Input |
+| ------ | ----- |
+| Move | WASD |
+| Look around | Mouse |
+| Interact / read notes | E |
+| Close a note | E or Esc |
+| Pause / close menus | Esc |
+| Zoom during the bedroom sequence | Hold right mouse button |
+| Toggle UV light after picking it up | F |
 
+Some interactions are available only in specific scenes. Follow the on-screen prompts.
 
 ## 🤖 AI Features
 
-The game includes AI systems such as:
+FOG includes several enemy behaviors implemented in C#:
 
-* Enemy navigation
-* Pathfinding
-* Player detection
-* [State machine / behavior tree]
-* [Chasing / attacking / patrolling]
-
+- **NavMesh navigation:** Enemies use Unity's NavMesh system to move through the environment and navigate around obstacles.
+- **Patrol and pursuit:** Patrolling enemies detect the player through a vision cone and line-of-sight checks, chase them, and investigate their last known position after losing sight.
+- **Finite state machines:** Enemy behavior changes between states such as patrol, chase, investigate, roam, search, appear, and vanish.
+- **Observation-based movement:** Clown enemies stop while the player is looking at them and move when outside the player's view.
+- **Varied approaches:** Clowns use different speeds and approach directions to reduce clustering.
+- **Stalker behavior:** A stalker appears periodically, detects the player through sight and movement-based hearing, and searches after losing contact.
+- **Sanity-based aggression:** The stalker supports increased movement speed and more frequent appearances as player sanity decreases.
+- **Attack feedback:** Enemy encounters use animations, sounds, damage, and death transitions.
 
 ## 🛠️ Built With
 
-* **Unity** — Game Engine
-* **C#** — Programming
-* **Git / GitHub** — Version Control
-* [Blender] — 3D Modeling
-
+- **Unity 6000.3.25f1** — Game engine
+- **C#** — Gameplay and AI programming
+- **Universal Render Pipeline (URP)** — Rendering, lighting, and post-processing
+- **Unity NavMesh / AI Navigation** — Enemy navigation and pathfinding
+- **Blender** — 3D asset editing and preparation
+- **Git / GitHub** — Version control and team collaboration
 
 ## 👥 Team
 
-|      Member            |   Role          |
-| ---------------------- | --------------- |
-| Daniel Rangosch        | Project Manager |
-| Aileen Seidl           | [Role]          |
-| Arliette Cordova       | [Role]          |
-| Dariana Sanchez Juarez | [Role]          |
-| Polina Kovalenko       | [Role]          |
+| Member | Role |
+| ------ | ---- |
+| Daniel Rangosch | Project Manager / Gameplay Developer |
+| Aileen Seidl | Monster System Developer |
+| Arliette Cordova | Environment and Level Designer |
+| Dariana Sanchez Juarez | Game Mechanics Developer |
+| Polina Kovalenko | Player Programmer |
 
 ## 🚀 How to Run
 
-### Requirements
+### Play the Windows Build
 
-* Unity 6000.3.25f1 LTS
-* Windows PC
-* [Other requirements]
+**[⬇️ Download FOG for Windows — Google Drive](https://drive.google.com/drive/u/0/folders/1TcN-TFSxj_AWpfuFklQstP5D5JldWdul)**
 
-### Setup
+1. Download and extract the complete Windows build.
+2. Keep the executable, its accompanying data folder, and all included files together.
+3. Launch the game's `.exe` file.
 
-1. Clone this repository.
+Unity is not required to play the standalone build.
+
+### Open the Unity Project
+
+#### Requirements
+
+- Unity Hub
+- **Unity Editor 6000.3.25f1**
+- Git
+- Windows Build Support if creating a Windows build
+
+#### Setup
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/Rxsch/FOG.git
+   ```
+
 2. Open **Unity Hub**.
 3. Select **Add → Add project from disk**.
-4. Select the project folder.
-5. Open the project using **Unity 6000.3.25f1 LTS**.
-6. Open the main scene.
-7. Press **Play**.
+4. Select the **My project** folder inside the cloned repository.
+5. Open the project with **Unity 6000.3.25f1**.
+6. Allow Unity to import assets and resolve packages.
+7. Open **Assets/Scenes/mainMenu.unity**.
+8. Press **Play**.
 
-## 📸 Screenshots
-
-*
-*
+Start from the main menu to experience the intended story progression.
 
 ## 📁 Project Structure
 
+Key project locations:
+
 ```text
-Assets/
-├── Scenes/
-├── Scripts/
-├── Prefabs/
-├── Materials/
-├── Models/
-├── Audio/
-└── Animations/
+FOG/
+├── README.md
+└── My project/
+    ├── Assets/
+    │   ├── Scenes/       # Main menu and gameplay scenes
+    │   ├── scripts/      # Gameplay, audio, UI, and progression
+    │   ├── Enemy AIs/    # Enemy behavior scripts and assets
+    │   └── Ending/       # Ending and showcase scenes
+    ├── Packages/         # Unity package dependencies
+    └── ProjectSettings/  # Editor, rendering, and build settings
 ```
+
+Additional scripts and imported asset packages are stored elsewhere under `Assets/`.
 
 ## 📌 Project Status
 
-**Current Status:** In Development
-
-### Completed
-
-* [XXXX]
-* 
-* 
-
-### In Progress
-
-* [XXXX]
-* 
-
-### Planned
-
-* [XXXXX]
-* 
+**Current Status:** Finished. Playable academic project with connected levels, implemented enemy AI, and a complete story progression.
 
 ## 🎓 Course
 
-**CAP 4053 – AI for Game Programming**
+**CAP 4053 – AI for Game Programming**  
 **University of Central Florida (UCF)**
 
 ## 📄 Credits
 
-Assets from the BasicHorrorGameAssets package provided alongside the User1 Productions horror game tutorial.
+The project includes assets from the **BasicHorrorGameAssets** package provided alongside the User1 Productions horror game tutorial.
 
-Tutorial: How To Make A Horror Game In Unity From Start To Finish
-Creator: User1 Productions
-YouTube: https://www.youtube.com/watch?v=CG81OmTgv-4
+- **Tutorial:** How To Make A Horror Game In Unity From Start To Finish
+- **Creator:** User1 Productions
+- **Video:** https://www.youtube.com/watch?v=CG81OmTgv-4
 
-The assets are included in this student project for educational purposes.
+<!-- Add credits for other third-party assets and audio used in the project.
+For each item, include its name, creator, source URL, and applicable license or attribution. -->
+
+Additional third-party models, textures, fonts, and audio remain the property of their respective creators and are subject to their original licenses.
 
 ---
 
-Developed by Team 8 for UCF CAP 4053.
+Developed by **Team 8** for **UCF CAP 4053**.
