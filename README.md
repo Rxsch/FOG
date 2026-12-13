@@ -28,10 +28,10 @@ The game combines exploration, environmental storytelling, atmospheric audio, an
 | Move | WASD |
 | Look around | Mouse |
 | Interact / read notes | E |
-| Close a note | E or Esc |
+| Close note | E or Esc |
 | Pause / close menus | Esc |
-| Zoom during the bedroom sequence | Hold right mouse button |
-| Toggle UV light after picking it up | F |
+| Zoom | Hold right mouse button |
+| Toggle UV light| F |
 
 Some interactions are available only in specific scenes. Follow the on-screen prompts.
 
