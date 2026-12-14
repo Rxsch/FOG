@@ -12,9 +12,13 @@ The game combines exploration, environmental storytelling, atmospheric audio, an
 
 ## 📸 Screenshots
 
-Screenshots from the finished game will appear here. The repository does not yet
-contain verified gameplay captures; see [the capture guide](docs/screenshots/README.md)
-for the planned shots and how to add them without importing them into Unity.
+### Carnival
+
+![Carnival grounds in FOG](docs/screenshots/fog-carnival.jpg)
+
+### Asylum
+
+![Karlheinz Asylum in FOG](docs/screenshots/fog-asylum.jpg)
 
 | Location | Planned capture |
 | -------- | --------------- |
