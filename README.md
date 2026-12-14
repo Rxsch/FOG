@@ -88,11 +88,11 @@ FOG includes several enemy behaviors implemented in C#:
 
 ### Play the Windows Build
 
-**[⬇️ Download FOG for Windows — Google Drive](https://drive.google.com/drive/u/0/folders/1TcN-TFSxj_AWpfuFklQstP5D5JldWdul)**
+**[⬇️ Download FOG for Windows — GitHub Release v1.0.0](https://github.com/rangosch/FOG/releases/tag/v1.0.0)**
 
-1. Download and extract the complete Windows build.
-2. Keep the executable, its accompanying data folder, and all included files together.
-3. Launch the game's `.exe` file.
+1. Under **Assets** on the release page, download `Build.FOG.zip` (the **Source code** archives are not the playable build).
+2. Extract the complete ZIP and keep all included folders and files together.
+3. Run `My project.exe` from the extracted folder.
 
 Unity is not required to play the standalone build.
 
