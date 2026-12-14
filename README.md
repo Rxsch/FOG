@@ -10,7 +10,20 @@ Players explore a carnival, a school, and an asylum, solving puzzles and survivi
 
 The game combines exploration, environmental storytelling, atmospheric audio, and multiple enemy AI behaviors.
 
-<!-- Add gameplay screenshots here once image files have been uploaded to the repository. -->
+## 📸 Screenshots
+
+Screenshots from the finished game will appear here. The repository does not yet
+contain verified gameplay captures; see [the capture guide](docs/screenshots/README.md)
+for the planned shots and how to add them without importing them into Unity.
+
+| Location | Planned capture |
+| -------- | --------------- |
+| Bedroom | Hospital room and the start of the story |
+| Carnival | Carousel and carnival grounds |
+| School | Hallway or classroom |
+| Asylum | Interior exploration |
+| Puzzles | A puzzle in progress |
+| Enemy encounters | An encounter during gameplay |
 
 ## 🎮 Gameplay
 
@@ -93,7 +106,7 @@ Unity is not required to play the standalone build.
 1. Clone the repository:
 
    ```bash
-   git clone https://github.com/Rxsch/FOG.git
+   git clone https://github.com/rangosch/FOG.git
    ```
 
 2. Open **Unity Hub**.
@@ -113,6 +126,7 @@ Key project locations:
 ```text
 FOG/
 ├── README.md
+├── docs/screenshots/  # Verified gameplay captures, outside Unity Assets
 └── My project/
     ├── Assets/
     │   ├── Scenes/       # Main menu and gameplay scenes
